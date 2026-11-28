@@ -214,6 +214,11 @@ Set `TRUST_PROXY="true"` di `.env` agar rate limit membaca IP asli dari header
 `X-Forwarded-For`. Login dibatasi 10 percobaan gagal per 15 menit, endpoint
 publik pembayaran dibatasi 20 pengiriman per jam.
 
+Bila aplikasi tetap di PC dan ingin diakses dari luar jaringan tanpa VPS, ikuti
+panduan di [`deploy/ACCESS-ONLINE.md`](deploy/ACCESS-ONLINE.md): Tailscale Funnel
+(alamat `*.ts.net`) atau Cloudflare Tunnel (`billing.kaliwarunet.my.id`).
+Keduanya gratis dan tidak membuka port `3000` ke internet.
+
 ## Mengganti ENCRYPTION_KEY
 
 Password router dienkripsi memakai `ENCRYPTION_KEY`. Bila kunci diganti,

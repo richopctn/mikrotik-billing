@@ -1,0 +1,10 @@
+# Salin ke %USERPROFILE%\.cloudflared\config.yml lalu isi UUID dan path credentials.
+# Jangan arahkan hostname utama kaliwarunet.my.id ke sini: dipakai halaman isolir.
+
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: 'C:\Users\REPLACE_USER\.cloudflared\REPLACE_WITH_TUNNEL_UUID.json'
+
+ingress:
+  - hostname: billing.kaliwarunet.my.id
+    service: http://localhost:3000
+  - service: http_status:404

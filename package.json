@@ -13,6 +13,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "seed": "tsx prisma/seed.ts",
     "backup": "tsx scripts/backup-now.ts",
+    "admin:password": "tsx scripts/set-admin-password.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
