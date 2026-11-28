@@ -1,0 +1,135 @@
+import net from 'node:net';
+import { Router } from 'express';
+import { z } from 'zod';
+import { asyncHandler } from '../lib/async-handler';
+import { validateBody } from '../lib/validate';
+import { requireAuth } from '../middleware/auth';
+import {
+  activateCustomer,
+  createCustomer,
+  getCustomer,
+  listCustomers,
+  removeCustomer,
+  suspendCustomer,
+  syncCustomerStatus,
+  updateCustomer,
+} from '../services/customer.service';
+
+const router = Router();
+router.use(requireAuth);
+
+const codeSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9._-]{2,50}$/, 'Kode hanya boleh huruf, angka, titik, underscore, dan dash');
+
+const createSchema = z.object({
+  code: codeSchema,
+  name: z.string().min(1),
+  phone: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
+  ipAddress: z.string().refine((value) => net.isIP(value) > 0, 'Alamat IP tidak valid'),
+  macAddress: z.string().nullable().optional(),
+  routerId: z.number().int().positive(),
+  planId: z.number().int().positive().nullable().optional(),
+  status: z.enum(['PENDING', 'ACTIVE', 'EXPIRED', 'SUSPENDED']).optional(),
+  activeUntil: z.coerce.date().nullable().optional(),
+  notes: z.string().nullable().optional(),
+});
+
+function positiveInt(value: unknown, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+router.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    res.json({
+      success: true,
+      data: await listCustomers({
+        search: optionalString(req.query.search),
+        status: optionalString(req.query.status),
+        routerId: req.query.routerId ? positiveInt(req.query.routerId, 0) : undefined,
+        planId: req.query.planId ? positiveInt(req.query.planId, 0) : undefined,
+        page: positiveInt(req.query.page, 1),
+        limit: positiveInt(req.query.limit, 20),
+      }),
+    });
+  }),
+);
+
+router.post(
+  '/',
+  validateBody(createSchema),
+  asyncHandler(async (req, res) => {
+    const actor = req.admin?.username ?? 'admin';
+    res.status(201).json({ success: true, data: await createCustomer(req.body, actor) });
+  }),
+);
+
+router.get(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    res.json({ success: true, data: await getCustomer(Number(req.params.id)) });
+  }),
+);
+
+router.put(
+  '/:id',
+  validateBody(createSchema.partial()),
+  asyncHandler(async (req, res) => {
+    const actor = req.admin?.username ?? 'admin';
+    res.json({
+      success: true,
+      data: await updateCustomer(Number(req.params.id), req.body, actor),
+    });
+  }),
+);
+
+router.delete(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    await removeCustomer(Number(req.params.id), req.admin?.username ?? 'admin');
+    res.json({ success: true, message: 'Pelanggan dihapus' });
+  }),
+);
+
+router.post(
+  '/:id/sync',
+  asyncHandler(async (req, res) => {
+    res.json({
+      success: true,
+      data: await syncCustomerStatus(Number(req.params.id), req.admin?.username ?? 'admin'),
+    });
+  }),
+);
+
+router.post(
+  '/:id/activate',
+  asyncHandler(async (req, res) => {
+    res.json({
+      success: true,
+      data: await activateCustomer(Number(req.params.id), req.admin?.username ?? 'admin'),
+    });
+  }),
+);
+
+router.post(
+  '/:id/suspend',
+  asyncHandler(async (req, res) => {
+    res.json({
+      success: true,
+      data: await suspendCustomer(
+        Number(req.params.id),
+        req.admin?.username ?? 'admin',
+        'SUSPENDED',
+      ),
+    });
+  }),
+);
+
+export default router;

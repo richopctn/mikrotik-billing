@@ -1,0 +1,12 @@
+services:
+  billing:
+    build: .
+    container_name: mikrotik-billing
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./prisma:/app/prisma
+      - ./uploads:/app/uploads

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MikroTik Billing</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="login-screen" class="screen center">
+      <form id="login-form" class="card narrow">
+        <h1>MikroTik Billing</h1>
+        <p class="muted">Billing pelanggan static IP · RouterOS 6 &amp; 7</p>
+        <label>Username<input name="username" value="admin" required /></label>
+        <label>Password<input name="password" type="password" required /></label>
+        <button type="submit">Login</button>
+        <button type="button" id="show-public" class="ghost">Kirim bukti pembayaran</button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </div>
+
+    <div id="public-screen" class="screen center hidden">
+      <form id="public-form" class="card narrow">
+        <h1>Kirim Bukti Bayar</h1>
+        <p class="muted">Masukkan kode pelanggan dan jumlah pembayaran.</p>
+        <label>Kode pelanggan<input name="code" required placeholder="PLG001" /></label>
+        <label>Jumlah (Rp)<input name="amount" type="number" min="1" required /></label>
+        <label>Bank / sumber dana<input name="bankName" placeholder="BCA" /></label>
+        <label>No. referensi<input name="referenceNo" placeholder="TRX123" /></label>
+        <label>Catatan<input name="note" /></label>
+        <label>Bukti bayar (JPG/PNG/PDF, maks 2 MB)<input name="proof" type="file" accept="image/*,.pdf" required /></label>
+        <button type="submit">Kirim</button>
+        <button type="button" id="back-login" class="ghost">Kembali ke login</button>
+      </form>
+    </div>
+
+    <div id="app-screen" class="screen hidden">
+      <header>
+        <div>
+          <strong>MikroTik Billing</strong>
+          <span class="muted">Static IP · ROS 6/7</span>
+        </div>
+        <div>
+          <span id="admin-name" class="muted"></span>
+          <button id="logout" class="ghost small">Logout</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <nav>
+          <button data-section="dashboard" class="active">Dashboard</button>
+          <button data-section="customers">Pelanggan</button>
+          <button data-section="payments">Pembayaran</button>
+          <button data-section="plans">Paket</button>
+          <button data-section="routers">Router</button>
+          <button data-section="logs">Log aktivitas</button>
+        </nav>
+
+        <main>
+          <section id="section-dashboard" class="section">
+            <h2>Dashboard</h2>
+            <div id="stats" class="grid"></div>
+            <h3>Jatuh tempo 7 hari ke depan</h3>
+            <div class="table-wrap">
+              <table id="expiring-table">
+                <thead><tr><th>Kode</th><th>Nama</th><th>Paket</th><th>Aktif s/d</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <h3>Pembayaran terbaru</h3>
+            <div class="table-wrap">
+              <table id="recent-payment-table">
+                <thead><tr><th>ID</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Waktu bayar</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="section-customers" class="section hidden">
+            <div class="row-between">
+              <h2>Pelanggan</h2>
+              <div>
+                <input id="customer-search" placeholder="Cari kode/nama/IP" />
+                <button id="customer-reload" class="ghost small">Refresh</button>
+                <button id="customer-add">Tambah pelanggan</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="customers-table">
+                <thead><tr><th>Kode</th><th>Nama</th><th>IP</th><th>Router</th><th>Paket</th><th>Status</th><th>Aktif s/d</th><th>Aksi</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="section-payments" class="section hidden">
+            <div class="row-between">
+              <h2>Pembayaran</h2>
+              <div>
+                <select id="payment-filter">
+                  <option value="">Semua status</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+                <button id="payment-reload" class="ghost small">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="payments-table">
+                <thead><tr><th>ID</th><th>Pelanggan</th><th>Jumlah</th><th>Metode</th><th>Status</th><th>Bayar</th><th>Aksi</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="section-plans" class="section hidden">
+            <div class="row-between">
+              <h2>Paket</h2>
+              <button id="plan-add">Tambah paket</button>
+            </div>
+            <div class="table-wrap">
+              <table id="plans-table">
+                <thead><tr><th>Nama</th><th>Harga</th><th>Masa aktif</th><th>Max limit</th><th>Router</th><th>Aksi</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="section-routers" class="section hidden">
+            <div class="row-between">
+              <h2>Router MikroTik</h2>
+              <button id="router-add">Tambah router</button>
+            </div>
+            <div class="table-wrap">
+              <table id="routers-table">
+                <thead><tr><th>Nama</th><th>Host</th><th>Port</th><th>TLS</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="section-logs" class="section hidden">
+            <h2>Log aktivitas</h2>
+            <div class="table-wrap">
+              <table id="logs-table">
+                <thead><tr><th>Waktu</th><th>Aksi</th><th>Aktor</th><th>Pelanggan</th><th>Detail</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="modal" class="modal hidden">
+      <div class="card">
+        <h2 id="modal-title"></h2>
+        <form id="modal-form"></form>
+        <button type="button" id="modal-cancel" class="ghost">Tutup</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

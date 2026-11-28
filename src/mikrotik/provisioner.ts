@@ -1,0 +1,226 @@
+import type { RouterOSAPI } from 'node-routeros';
+import { logger } from '../lib/logger';
+import type { RosRow } from '../types/ros';
+import {
+  credentialsFromRouter,
+  rosWrite,
+  withRouterApi,
+  withRouterLock,
+  type RouterCredentials,
+} from './client';
+import type { RouterDevice } from '@prisma/client';
+
+export type ProvisionAction = 'activate' | 'suspend' | 'remove';
+
+export interface ProvisionTarget {
+  code: string;
+  name: string;
+  ipAddress: string;
+  activeList: string;
+  expiredList: string;
+  queuePrefix: string;
+  maxLimit: string;
+  burstLimit?: string | null;
+  burstThreshold?: string | null;
+  burstTime?: string | null;
+}
+
+export interface KnownRouterIds {
+  addressListId?: string | null;
+  expiredListId?: string | null;
+  queueId?: string | null;
+}
+
+export interface ProvisionResult {
+  addressListId?: string;
+  expiredListId?: string;
+  queueId?: string;
+}
+
+const commentFor = (target: ProvisionTarget) =>
+  `billing:${target.code} ${target.name}`.slice(0, 90);
+
+const queueNameFor = (target: ProvisionTarget) =>
+  `${target.queuePrefix}${target.code}`;
+
+async function findAddressListId(
+  api: RouterOSAPI,
+  list: string,
+  address: string,
+): Promise<string | undefined> {
+  const rows = (await rosWrite(api, '/ip/firewall/address-list/print', [
+    `?list=${list}`,
+    `?address=${address}`,
+  ])) as RosRow[];
+  return rows[0]?.['.id'];
+}
+
+async function findQueueId(api: RouterOSAPI, name: string): Promise<string | undefined> {
+  const rows = (await rosWrite(api, '/queue/simple/print', [
+    `?name=${name}`,
+  ])) as RosRow[];
+  return rows[0]?.['.id'];
+}
+
+async function tryWrite(
+  api: RouterOSAPI,
+  command: string,
+  params: string[],
+): Promise<boolean> {
+  try {
+    await rosWrite(api, command, params);
+    return true;
+  } catch (error) {
+    logger.warn(`Gagal menjalankan ${command}, akan dicoba ulang`, {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
+}
+
+function queueParams(target: ProvisionTarget, disabled: boolean): string[] {
+  const params = [
+    `=name=${queueNameFor(target)}`,
+    `=target=${target.ipAddress}/32`,
+    `=max-limit=${target.maxLimit}`,
+    `=disabled=${disabled ? 'yes' : 'no'}`,
+    `=comment=${commentFor(target)}`,
+  ];
+
+  if (target.burstLimit) params.push(`=burst-limit=${target.burstLimit}`);
+  if (target.burstThreshold) params.push(`=burst-threshold=${target.burstThreshold}`);
+  if (target.burstTime) params.push(`=burst-time=${target.burstTime}`);
+
+  return params;
+}
+
+/**
+ * ROS 6 dan ROS 7 sama-sama memakai menu /ip/firewall/address-list dan
+ * /queue/simple lewat protokol API, jadi satu implementasi ini dipakai keduanya.
+ */
+async function apply(
+  api: RouterOSAPI,
+  target: ProvisionTarget,
+  action: ProvisionAction,
+  known: KnownRouterIds,
+): Promise<ProvisionResult> {
+  const result: ProvisionResult = {};
+  const comment = commentFor(target);
+  const queueName = queueNameFor(target);
+
+  let activeId = known.addressListId ?? undefined;
+  let expiredId = known.expiredListId ?? undefined;
+  let queueId = known.queueId ?? undefined;
+
+  if (activeId && !(await findAddressListId(api, target.activeList, target.ipAddress))) {
+    activeId = undefined;
+  }
+  if (expiredId && !(await findAddressListId(api, target.expiredList, target.ipAddress))) {
+    expiredId = undefined;
+  }
+  if (queueId && !(await findQueueId(api, queueName))) queueId = undefined;
+
+  if (action === 'activate') {
+    if (expiredId) {
+      await rosWrite(api, '/ip/firewall/address-list/remove', [`=.id=${expiredId}`]);
+      expiredId = undefined;
+    }
+
+    if (activeId) {
+      await rosWrite(api, '/ip/firewall/address-list/set', [
+        `=.id=${activeId}`,
+        `=comment=${comment}`,
+      ]);
+    } else {
+      const rows = await rosWrite(api, '/ip/firewall/address-list/add', [
+        `=list=${target.activeList}`,
+        `=address=${target.ipAddress}`,
+        `=comment=${comment}`,
+      ]);
+      activeId = rows[0]?.ret;
+    }
+
+    if (queueId) {
+      const success = await tryWrite(api, '/queue/simple/set', [
+        `=.id=${queueId}`,
+        ...queueParams(target, false),
+      ]);
+      if (!success) queueId = undefined;
+    }
+    if (!queueId) queueId = await findQueueId(api, queueName);
+    if (queueId) {
+      await rosWrite(api, '/queue/simple/set', [
+        `=.id=${queueId}`,
+        ...queueParams(target, false),
+      ]);
+    } else {
+      const rows = await rosWrite(api, '/queue/simple/add', queueParams(target, false));
+      queueId = rows[0]?.ret;
+    }
+
+    result.addressListId = activeId;
+    result.queueId = queueId;
+    return result;
+  }
+
+  if (action === 'suspend') {
+    if (activeId) {
+      await rosWrite(api, '/ip/firewall/address-list/remove', [`=.id=${activeId}`]);
+      activeId = undefined;
+    }
+
+    if (!expiredId) {
+      const rows = await rosWrite(api, '/ip/firewall/address-list/add', [
+        `=list=${target.expiredList}`,
+        `=address=${target.ipAddress}`,
+        `=comment=EXPIRED - ${comment}`,
+      ]);
+      expiredId = rows[0]?.ret;
+    }
+
+    if (!queueId) queueId = await findQueueId(api, queueName);
+    if (queueId) {
+      await tryWrite(api, '/queue/simple/set', [
+        `=.id=${queueId}`,
+        `=disabled=yes`,
+      ]);
+    }
+
+    result.expiredListId = expiredId;
+    result.queueId = queueId;
+    return result;
+  }
+
+  if (activeId) await rosWrite(api, '/ip/firewall/address-list/remove', [`=.id=${activeId}`]);
+  if (expiredId) await rosWrite(api, '/ip/firewall/address-list/remove', [`=.id=${expiredId}`]);
+
+  if (!queueId) queueId = await findQueueId(api, queueName);
+  if (queueId) await rosWrite(api, '/queue/simple/remove', [`=.id=${queueId}`]);
+
+  return result;
+}
+
+export async function syncCustomer(
+  router: RouterDevice,
+  target: ProvisionTarget,
+  action: ProvisionAction,
+  known: KnownRouterIds = {},
+): Promise<ProvisionResult> {
+  return withRouterLock(router.id, () =>
+    withRouterApi(credentialsFromRouter(router), async (api) =>
+      apply(api, target, action, known),
+    ),
+  );
+}
+
+export async function syncCustomerWithCredentials(
+  routerId: number,
+  credentials: RouterCredentials,
+  target: ProvisionTarget,
+  action: ProvisionAction,
+  known: KnownRouterIds = {},
+): Promise<ProvisionResult> {
+  return withRouterLock(routerId, () =>
+    withRouterApi(credentials, async (api) => apply(api, target, action, known)),
+  );
+}

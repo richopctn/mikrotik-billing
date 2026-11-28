@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model RouterDevice {
+  id                  Int        @id @default(autoincrement())
+  name                String     @unique
+  host                String
+  port                Int        @default(8728)
+  user                String
+  passwordEncrypted   String
+  useTls              Boolean    @default(false)
+  rejectUnauthorized  Boolean    @default(false)
+  activeList          String     @default("billing-active")
+  expiredList         String     @default("billing-expired")
+  queuePrefix         String     @default("bill-")
+  status              String     @default("UNKNOWN")
+  lastCheckedAt       DateTime?
+  lastError           String?
+  customers           Customer[]
+  plans               Plan[]
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+}
+
+model Plan {
+  id              Int        @id @default(autoincrement())
+  name            String
+  price           Int
+  durationDays    Int
+  maxLimit        String     @default("1M/2M")
+  burstLimit      String?
+  burstThreshold  String?
+  burstTime       String?
+  description     String?
+  isActive        Boolean    @default(true)
+  routerId        Int?
+  router          RouterDevice? @relation(fields: [routerId], references: [id], onDelete: SetNull)
+  customers       Customer[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model Customer {
+  id            Int        @id @default(autoincrement())
+  code          String     @unique
+  name          String
+  phone         String?
+  email         String?
+  ipAddress     String
+  macAddress    String?
+  routerId      Int
+  router        RouterDevice @relation(fields: [routerId], references: [id])
+  planId        Int?
+  plan          Plan?      @relation(fields: [planId], references: [id], onDelete: SetNull)
+  status        String     @default("PENDING")
+  activeUntil   DateTime?
+  addressListId String?
+  queueId       String?
+  lastSyncAt    DateTime?
+  lastSyncError String?
+  notes         String?
+  payments      Payment[]
+  auditLogs     AuditLog[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([ipAddress])
+  @@index([status])
+}
+
+model Payment {
+  id              Int       @id @default(autoincrement())
+  customerId      Int
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  amount          Int
+  method          String    @default("MANUAL")
+  status          String    @default("PENDING")
+  proofPath       String?
+  bankName        String?
+  referenceNo     String?
+  paidAt          DateTime?
+  periodStart     DateTime?
+  periodEnd       DateTime?
+  note            String?
+  reviewedBy      Int?
+  reviewedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+  @@index([customerId])
+}
+
+model AuditLog {
+  id         Int       @id @default(autoincrement())
+  action     String
+  entity     String
+  entityId   Int?
+  actor      String
+  detail     String?
+  customerId Int?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
+
+  @@index([entity, entityId])
+}

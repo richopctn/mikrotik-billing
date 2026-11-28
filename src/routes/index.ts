@@ -1,0 +1,22 @@
+import { Router } from 'express';
+import auditRoutes from './audit.routes';
+import authRoutes from './auth.routes';
+import customerRoutes from './customer.routes';
+import dashboardRoutes from './dashboard.routes';
+import paymentRoutes from './payment.routes';
+import planRoutes from './plan.routes';
+import publicRoutes from './public.routes';
+import routerRoutes from './router.routes';
+
+const router = Router();
+
+router.use('/auth', authRoutes);
+router.use('/public', publicRoutes);
+router.use('/dashboard', dashboardRoutes);
+router.use('/routers', routerRoutes);
+router.use('/plans', planRoutes);
+router.use('/customers', customerRoutes);
+router.use('/payments', paymentRoutes);
+router.use('/audit-logs', auditRoutes);
+
+export default router;
