@@ -4,12 +4,14 @@ import {
 } from './core.js';
 
 const STORAGE_KEY = 'billing_customer_filters';
+const VIEW_KEY = 'billing_customer_view';
 const FILTER_KEYS = ['search', 'status', 'routerId', 'page', 'limit'];
 
 const filters = { search: '', status: '', routerId: '', page: 1, limit: 25 };
 const selectedIds = new Set();
 const rowsById = new Map();
 let searchTimer = null;
+let viewMode = localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'cards';
 
 const bulkLabels = {
   activate: 'diaktifkan',
@@ -56,10 +58,11 @@ function applyFiltersToInputs() {
 
 function updateSelectionUi() {
   const checks = Array.from(document.querySelectorAll('.customer-check'));
-  const selectAll = $('#customers-select-all');
   const checkedCount = checks.filter((input) => input.checked).length;
-  selectAll.checked = checks.length > 0 && checkedCount === checks.length;
-  selectAll.indeterminate = checkedCount > 0 && checkedCount < checks.length;
+  document.querySelectorAll('[data-customer-select-all]').forEach((selectAll) => {
+    selectAll.checked = checks.length > 0 && checkedCount === checks.length;
+    selectAll.indeterminate = checkedCount > 0 && checkedCount < checks.length;
+  });
 
   const bulk = $('#customer-bulk');
   bulk.classList.toggle('hidden', selectedIds.size === 0);
@@ -178,65 +181,119 @@ async function showSyncError(row) {
   );
 }
 
-export async function loadCustomers() {
-  const params = new URLSearchParams();
-  if (filters.search) params.set('search', filters.search);
-  if (filters.status) params.set('status', filters.status);
-  if (filters.routerId) params.set('routerId', filters.routerId);
-  params.set('page', String(filters.page));
-  params.set('limit', String(filters.limit));
+function initials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  return parts.slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
+}
 
-  const [data, stats] = await Promise.all([
-    api(`/customers?${params.toString()}`),
-    api('/customers/stats'),
-  ]);
+function openCustomerDetail(row) {
+  const fields = [
+    ['Kode', row.code],
+    ['Nama', row.name],
+    ['Telepon', row.phone || '-'],
+    ['Email', row.email || '-'],
+    ['IP statis', row.ipAddress],
+    ['MAC address', row.macAddress || '-'],
+    ['Router', row.router?.name || '-'],
+    ['Paket', row.plan?.name || '-'],
+    ['Status', row.status || '-'],
+    ['Aktif s/d', fmtDate(row.activeUntil)],
+    ['Sinkron terakhir', fmtDate(row.lastSyncAt)],
+    ['Catatan', row.notes || '-'],
+  ];
+  openContentModal(
+    `Detail pelanggan ${escapeHtml(row.code)}`,
+    `<div class="customer-card-detail"><div class="detail-grid">${fields
+      .map(([label, value]) => `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>`)
+      .join('')}</div></div>`,
+    '640px',
+  );
+}
 
-  renderStats('#customer-stats', [
-    { label: 'Total pelanggan', value: stats.total, icon: 'users', tone: '' },
-    { label: 'Active', value: stats.ACTIVE, icon: 'check', tone: 'green' },
-    { label: 'Pending', value: stats.PENDING, icon: 'alert', tone: 'amber' },
-    { label: 'Suspended', value: stats.SUSPENDED, icon: 'lock', tone: 'red' },
-    { label: 'Expired', value: stats.EXPIRED, icon: 'calendar', tone: 'cyan' },
-  ]);
+function renderCustomerCards(rows, actions) {
+  const wrap = $('#customer-cards');
+  wrap.innerHTML = '';
 
-  const rows = data.data.map((row, index) => ({
-    ...row,
-    no: (data.page - 1) * data.limit + index + 1,
-  }));
+  if (!rows.length) {
+    wrap.innerHTML = `<div class="customer-empty">${icon('users')}<p>Belum ada pelanggan yang cocok dengan filter ini.</p></div>`;
+    return;
+  }
 
-  rowsById.clear();
-  rows.forEach((row) => rowsById.set(Number(row.id), row));
+  rows.forEach((row) => {
+    const card = document.createElement('article');
+    card.className = 'customer-card';
+    card.dataset.status = String(row.status || '');
+    card.dataset.id = String(row.id);
 
-  renderTable('#customers-table', [
-    {
-      key: 'select',
-      html: (row) => `<input type="checkbox" class="customer-check" value="${escapeHtml(row.id)}" aria-label="Pilih ${escapeHtml(row.code)}" />`,
-    },
-    { key: 'no', label: 'No' },
-    {
-      key: 'name',
-      label: 'Pelanggan',
-      html: (row) => `<div class="cell-main">${escapeHtml(row.name)}</div>${row.phone ? `<div class="cell-sub">${escapeHtml(row.phone)}</div>` : ''}`,
-    },
-    {
-      key: 'ipAddress',
-      label: 'IP / MAC',
-      html: (row) => `<div class="cell-main">${escapeHtml(row.ipAddress)}</div>${row.macAddress ? `<div class="cell-sub">MAC ${escapeHtml(row.macAddress)}</div>` : ''}`,
-    },
-    { key: 'router', label: 'Router', render: (row) => row.router?.name || '-' },
-    { key: 'plan', label: 'Paket', render: (row) => row.plan?.name || '-' },
-    {
-      key: 'status',
-      label: 'Status',
-      html: (row) => {
-        const badge = `<span class="badge ${escapeHtml(row.status)}">${icon(statusIcons[row.status] || 'activity')}${escapeHtml(row.status || '-')}</span>`;
-        return row.lastSyncError
-          ? `${badge}<button type="button" class="sync-error-link" data-sync-error="${escapeHtml(row.id)}" title="${escapeHtml(row.lastSyncError)}">${icon('alert')}</button>`
-          : badge;
-      },
-    },
-    { key: 'activeUntil', label: 'Aktif s/d', render: (row) => fmtDate(row.activeUntil) },
-  ], rows, [
+    const badge = `<span class="badge ${escapeHtml(row.status || '')}">${icon(statusIcons[row.status] || 'activity')}${escapeHtml(row.status || '-')}</span>`;
+    const syncButton = row.lastSyncError
+      ? `<button type="button" class="sync-error-link" data-sync-error="${escapeHtml(row.id)}" title="${escapeHtml(row.lastSyncError)}">${icon('alert')}</button>`
+      : '';
+
+    card.innerHTML = `
+      <div class="customer-card-head">
+        <input type="checkbox" class="customer-check" value="${escapeHtml(row.id)}" aria-label="Pilih ${escapeHtml(row.code)}" />
+        <div class="customer-avatar">${escapeHtml(initials(row.name))}</div>
+        <div class="customer-card-name">
+          <strong>${escapeHtml(row.name)}</strong>
+          <span>${escapeHtml(row.code)}${row.phone ? ` · ${escapeHtml(row.phone)}` : ''}</span>
+        </div>
+        <div class="customer-card-status">${badge}${syncButton}</div>
+      </div>
+      <div class="customer-card-meta">
+        <div><span>IP statis</span><strong><span class="customer-card-ip">${escapeHtml(row.ipAddress)}</span></strong></div>
+        <div><span>MAC</span><strong>${escapeHtml(row.macAddress || '-')}</strong></div>
+        <div><span>Router</span><strong>${escapeHtml(row.router?.name || '-')}</strong></div>
+        <div><span>Paket</span><strong>${escapeHtml(row.plan?.name || '-')}</strong></div>
+        <div><span>Aktif s/d</span><strong>${escapeHtml(fmtDate(row.activeUntil))}</strong></div>
+        <div><span>No</span><strong>${escapeHtml(row.no)}</strong></div>
+      </div>
+      <div class="customer-card-actions"></div>`;
+
+    const checkbox = card.querySelector('.customer-check');
+    checkbox.checked = selectedIds.has(Number(row.id));
+
+    const syncErrorButton = card.querySelector('[data-sync-error]');
+    if (syncErrorButton) {
+      syncErrorButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        showSyncError(row);
+      });
+    }
+
+    const actionWrap = card.querySelector('.customer-card-actions');
+    actions.forEach((action) => {
+      if (action.visible && !action.visible(row)) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      if (action.className) button.className = action.className;
+      button.innerHTML = icon(action.icon || 'check', action.label);
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        action.run(row);
+      });
+      actionWrap.appendChild(button);
+    });
+
+    card.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('input, button, a, label')) return;
+      openCustomerDetail(row);
+    });
+
+    wrap.appendChild(card);
+  });
+}
+
+function applyViewMode() {
+  const cards = viewMode !== 'table';
+  $('#customer-cards-wrap').classList.toggle('hidden', !cards);
+  $('#customer-table-wrap').classList.toggle('hidden', cards);
+  $('#customer-view-cards').classList.toggle('active', cards);
+  $('#customer-view-table').classList.toggle('active', !cards);
+}
+
+function getRowActions() {
+  return [
     {
       label: 'Sinkron',
       icon: 'refresh',
@@ -316,7 +373,74 @@ export async function loadCustomers() {
         }
       },
     },
+  ];
+}
+
+export async function loadCustomers() {
+  const params = new URLSearchParams();
+  if (filters.search) params.set('search', filters.search);
+  if (filters.status) params.set('status', filters.status);
+  if (filters.routerId) params.set('routerId', filters.routerId);
+  params.set('page', String(filters.page));
+  params.set('limit', String(filters.limit));
+
+  const [data, stats] = await Promise.all([
+    api(`/customers?${params.toString()}`),
+    api('/customers/stats'),
   ]);
+
+  renderStats('#customer-stats', [
+    { label: 'Total pelanggan', value: stats.total, icon: 'users', tone: '' },
+    { label: 'Active', value: stats.ACTIVE, icon: 'check', tone: 'green' },
+    { label: 'Pending', value: stats.PENDING, icon: 'alert', tone: 'amber' },
+    { label: 'Suspended', value: stats.SUSPENDED, icon: 'lock', tone: 'red' },
+    { label: 'Expired', value: stats.EXPIRED, icon: 'calendar', tone: 'cyan' },
+  ]);
+
+  const rows = data.data.map((row, index) => ({
+    ...row,
+    no: (data.page - 1) * data.limit + index + 1,
+  }));
+
+  rowsById.clear();
+  rows.forEach((row) => rowsById.set(Number(row.id), row));
+
+  const actions = getRowActions();
+
+  // Tampilan kartu adalah default; tabel tetap tersedia lewat toggle.
+  renderCustomerCards(rows, actions);
+  applyViewMode();
+
+  renderTable('#customers-table', [
+    {
+      key: 'select',
+      html: (row) => `<input type="checkbox" class="customer-check" value="${escapeHtml(row.id)}" aria-label="Pilih ${escapeHtml(row.code)}" />`,
+    },
+    { key: 'no', label: 'No' },
+    {
+      key: 'name',
+      label: 'Pelanggan',
+      html: (row) => `<span class="table-avatar">${escapeHtml(initials(row.name))}</span><div style="display:inline-block;vertical-align:middle"><div class="cell-main">${escapeHtml(row.name)}</div><div class="cell-sub">${escapeHtml(row.code)}${row.phone ? ` · ${escapeHtml(row.phone)}` : ''}</div></div>`,
+    },
+    {
+      key: 'ipAddress',
+      label: 'IP / MAC',
+      html: (row) => `<div class="cell-main"><span class="customer-card-ip">${escapeHtml(row.ipAddress)}</span></div>${row.macAddress ? `<div class="cell-sub">MAC ${escapeHtml(row.macAddress)}</div>` : ''}`,
+    },
+    { key: 'router', label: 'Router', render: (row) => row.router?.name || '-' },
+    { key: 'plan', label: 'Paket', render: (row) => row.plan?.name || '-' },
+    {
+      key: 'status',
+      label: 'Status',
+      html: (row) => {
+        const badge = `<span class="badge ${escapeHtml(row.status)}">${icon(statusIcons[row.status] || 'activity')}${escapeHtml(row.status || '-')}</span>`;
+        return row.lastSyncError
+          ? `${badge}<button type="button" class="sync-error-link" data-sync-error="${escapeHtml(row.id)}" title="${escapeHtml(row.lastSyncError)}">${icon('alert')}</button>`
+          : badge;
+      },
+    },
+    { key: 'activeUntil', label: 'Aktif s/d', render: (row) => fmtDate(row.activeUntil) },
+  ], rows, actions);
 
   const warnings = [];
   (data.data || []).forEach((row) => {
@@ -357,6 +481,7 @@ export function initCustomers() {
   filters.limit = allowedLimits.includes(Number(filters.limit)) ? Number(filters.limit) : 25;
   applyFiltersToInputs();
   persistFilters();
+  applyViewMode();
 
   $('#customer-add').addEventListener('click', () => customerForm(null));
   $('#customer-reload').addEventListener('click', () => reloadCustomers());
@@ -396,14 +521,18 @@ export function initCustomers() {
     reloadCustomers();
   });
 
-  $('#customers-table').addEventListener('change', (event) => {
+  const handleCheck = (event) => {
     const target = event.target;
     if (!(target instanceof HTMLInputElement) || !target.matches('.customer-check')) return;
     const id = Number(target.value);
     if (target.checked) selectedIds.add(id);
     else selectedIds.delete(id);
     updateSelectionUi();
+  };
+  ['#customers-table', '#customer-cards'].forEach((selector) => {
+    $(selector).addEventListener('change', handleCheck);
   });
+
   $('#customers-table').addEventListener('click', (event) => {
     const button = event.target instanceof Element
       ? event.target.closest('[data-sync-error]')
@@ -412,7 +541,8 @@ export function initCustomers() {
     const row = rowsById.get(Number(button.dataset.syncError));
     if (row) showSyncError(row);
   });
-  $('#customers-select-all').addEventListener('change', (event) => {
+
+  const handleSelectAll = (event) => {
     document.querySelectorAll('.customer-check').forEach((input) => {
       input.checked = event.target.checked;
       const id = Number(input.value);
@@ -420,6 +550,20 @@ export function initCustomers() {
       else selectedIds.delete(id);
     });
     updateSelectionUi();
+  };
+  document.querySelectorAll('[data-customer-select-all]').forEach((input) => {
+    input.addEventListener('change', handleSelectAll);
+  });
+
+  $('#customer-view-cards').addEventListener('click', () => {
+    viewMode = 'cards';
+    localStorage.setItem(VIEW_KEY, viewMode);
+    applyViewMode();
+  });
+  $('#customer-view-table').addEventListener('click', () => {
+    viewMode = 'table';
+    localStorage.setItem(VIEW_KEY, viewMode);
+    applyViewMode();
   });
   $('#customer-bulk').addEventListener('click', (event) => {
     const button = event.target instanceof Element

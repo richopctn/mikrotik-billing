@@ -214,7 +214,7 @@
             <div id="customer-warning" class="hidden"></div>
             <div id="customer-stats" class="grid customer-stats"></div>
 
-            <section class="panel">
+            <section class="panel customer-panel">
               <div class="panel-head row-between">
                 <div class="toolbar">
                   <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="customer-search" placeholder="Cari kode/nama/IP/telepon" /></div>
@@ -233,7 +233,13 @@
                   </select>
                   <button id="customer-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
                 </div>
-                <span id="customer-page-info" class="muted">-</span>
+                <div class="row-between customer-head-right">
+                  <span id="customer-page-info" class="muted">-</span>
+                  <div class="view-toggle" role="group" aria-label="Tampilan data pelanggan">
+                    <button type="button" id="customer-view-cards" class="small active"><svg class="icon"><use href="#i-grid"/></svg><span>Kartu</span></button>
+                    <button type="button" id="customer-view-table" class="ghost small"><svg class="icon"><use href="#i-file"/></svg><span>Tabel</span></button>
+                  </div>
+                </div>
               </div>
               <div id="customer-bulk" class="bulk-toolbar hidden">
                 <span id="customer-bulk-count" class="muted">0 dipilih</span>
@@ -242,9 +248,18 @@
                 <button type="button" class="small ghost" data-bulk="sync"><svg class="icon"><use href="#i-refresh"/></svg><span>Sinkron</span></button>
                 <button type="button" class="small danger" data-bulk="delete"><svg class="icon"><use href="#i-trash"/></svg><span>Hapus</span></button>
               </div>
-              <div class="table-wrap">
+
+              <div id="customer-cards-wrap">
+                <div class="customer-cards-head row-between">
+                  <label class="check-label"><input type="checkbox" id="customer-select-all-card" data-customer-select-all /><span>Pilih semua pada halaman ini</span></label>
+                  <span class="muted">Klik kartu untuk melihat detail lengkap.</span>
+                </div>
+                <div id="customer-cards" class="customer-cards"></div>
+              </div>
+
+              <div id="customer-table-wrap" class="table-wrap customer-table-wrap hidden">
                 <table id="customers-table">
-                  <thead><tr><th><input type="checkbox" id="customers-select-all" aria-label="Pilih semua pada halaman ini" /></th><th>No</th><th>Pelanggan</th><th>IP / MAC</th><th>Router</th><th>Paket</th><th>Status</th><th>Aktif s/d</th><th>Aksi</th></tr></thead>
+                  <thead><tr><th><input type="checkbox" id="customers-select-all" data-customer-select-all aria-label="Pilih semua pada halaman ini" /></th><th>No</th><th>Pelanggan</th><th>IP / MAC</th><th>Router</th><th>Paket</th><th>Status</th><th>Aktif s/d</th><th>Aksi</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
