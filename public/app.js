@@ -520,8 +520,13 @@ async function loadCustomers() {
     { label: 'Expired', value: stats.EXPIRED, icon: 'calendar', tone: 'cyan' },
   ]);
 
+  const rows = data.data.map((row, index) => ({
+    ...row,
+    no: (data.page - 1) * data.limit + index + 1,
+  }));
+
   renderTable('#customers-table', [
-    { key: 'code', label: 'Kode' },
+    { key: 'no', label: 'No' },
     {
       key: 'name',
       label: 'Pelanggan',
@@ -536,7 +541,7 @@ async function loadCustomers() {
     { key: 'plan', label: 'Paket', render: (row) => row.plan?.name || '-' },
     { key: 'status', label: 'Status', badge: true },
     { key: 'activeUntil', label: 'Aktif s/d', render: (row) => fmtDate(row.activeUntil) },
-  ], data.data, [
+  ], rows, [
     {
       label: 'Sinkron',
       icon: 'refresh',
