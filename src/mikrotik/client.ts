@@ -1,7 +1,27 @@
 import type { RouterDevice } from '@prisma/client';
-import { RouterOSAPI } from 'node-routeros';
+import { Channel, RouterOSAPI } from 'node-routeros';
 import { decryptSecret } from '../lib/crypto';
 import type { RosResponse } from '../types/ros';
+
+/**
+ * RouterOS 7 mengirim `!empty` saat print tidak menemukan baris.
+ * node-routeros 1.6.9 menganggapnya reply asing, lalu menutup channel lebih
+ * awal sehingga `!done` berikutnya memicu UNREGISTEREDTAG dan proses mati.
+ * Kita abaikan `!empty` dan biarkan `!done` yang menyelesaikan permintaan.
+ */
+const channelPrototype = Channel.prototype as unknown as {
+  processPacket(packet: string[]): void;
+};
+const originalProcessPacket = channelPrototype.processPacket;
+
+if (!(originalProcessPacket as unknown as { __billingEmptyPatch?: boolean }).__billingEmptyPatch) {
+  const patched = function (this: unknown, packet: string[]): void {
+    if (packet[0] === '!empty') return;
+    originalProcessPacket.call(this, packet);
+  };
+  (patched as unknown as { __billingEmptyPatch: boolean }).__billingEmptyPatch = true;
+  channelPrototype.processPacket = patched;
+}
 
 export interface RouterCredentials {
   host: string;

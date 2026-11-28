@@ -108,17 +108,11 @@ async function apply(
   const comment = commentFor(target);
   const queueName = queueNameFor(target);
 
-  let activeId = known.addressListId ?? undefined;
-  let expiredId = known.expiredListId ?? undefined;
-  let queueId = known.queueId ?? undefined;
-
-  if (activeId && !(await findAddressListId(api, target.activeList, target.ipAddress))) {
-    activeId = undefined;
-  }
-  if (expiredId && !(await findAddressListId(api, target.expiredList, target.ipAddress))) {
-    expiredId = undefined;
-  }
-  if (queueId && !(await findQueueId(api, queueName))) queueId = undefined;
+  // Selalu cari entri yang sudah ada di router. Ini membuat sinkronisasi
+  // idempoten walaupun ID di database hilang atau belum tersimpan.
+  let activeId = await findAddressListId(api, target.activeList, target.ipAddress);
+  let expiredId = await findAddressListId(api, target.expiredList, target.ipAddress);
+  let queueId = await findQueueId(api, queueName);
 
   if (action === 'activate') {
     if (expiredId) {

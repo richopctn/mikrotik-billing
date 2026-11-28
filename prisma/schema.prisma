@@ -71,6 +71,7 @@ model Customer {
   status        String     @default("PENDING")
   activeUntil   DateTime?
   addressListId String?
+  expiredListId String?
   queueId       String?
   lastSyncAt    DateTime?
   lastSyncError String?
