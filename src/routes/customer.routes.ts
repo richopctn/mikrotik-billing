@@ -8,6 +8,7 @@ import {
   activateCustomer,
   createCustomer,
   getCustomer,
+  getCustomerStats,
   listCustomers,
   removeCustomer,
   suspendCustomer,
@@ -68,6 +69,13 @@ router.post(
   asyncHandler(async (req, res) => {
     const actor = req.admin?.username ?? 'admin';
     res.status(201).json({ success: true, data: await createCustomer(req.body, actor) });
+  }),
+);
+
+router.get(
+  '/stats',
+  asyncHandler(async (_req, res) => {
+    res.json({ success: true, data: await getCustomerStats() });
   }),
 );
 

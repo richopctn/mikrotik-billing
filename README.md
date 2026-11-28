@@ -220,7 +220,8 @@ curl -X POST http://localhost:3000/api/public/payments \
 | GET/POST | `/api/routers` | Daftar/tambah router |
 | POST | `/api/routers/:id/test` | Test koneksi API |
 | GET/POST | `/api/plans` | Daftar/tambah paket |
-| GET/POST | `/api/customers` | Daftar/tambah pelanggan |
+| GET/POST | `/api/customers` | Daftar/tambah pelanggan (search, status, routerId, page, limit) |
+| GET | `/api/customers/stats` | Jumlah pelanggan per status |
 | POST | `/api/customers/:id/{sync,activate,suspend}` | Aksi pelanggan |
 | GET/POST | `/api/payments` | Daftar/tambah pembayaran |
 | POST | `/api/payments/:id/{approve,reject}` | Verifikasi pembayaran |

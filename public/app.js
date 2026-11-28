@@ -8,6 +8,7 @@ const state = {
 };
 
 let trafficTimer = null;
+const customerState = { page: 1 };
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -148,10 +149,18 @@ function renderTable(tableSelector, columns, rows, actions = []) {
       const td = document.createElement('td');
       td.className = 'actions';
       actions.forEach((action) => {
+        if (action.visible && !action.visible(row)) return;
         const button = document.createElement('button');
         button.type = 'button';
-        button.innerHTML = icon(action.icon || 'check', action.label);
-        if (action.className) button.className = action.className;
+        button.innerHTML = action.iconOnly
+          ? icon(action.icon || 'check')
+          : icon(action.icon || 'check', action.label);
+        if (action.iconOnly) {
+          button.title = action.label;
+          button.setAttribute('aria-label', action.label);
+          button.classList.add('icon-only');
+        }
+        if (action.className) button.className += ` ${action.className}`;
         button.addEventListener('click', () => action.run(row));
         td.appendChild(button);
       });
@@ -274,6 +283,14 @@ async function loadMeta() {
   const [routers, plans] = await Promise.all([api('/routers'), api('/plans')]);
   state.routers = routers;
   state.plans = plans;
+
+  const filter = $('#customer-router-filter');
+  const selected = filter.value;
+  filter.innerHTML = [
+    '<option value="">Semua router</option>',
+    ...routers.map((router) => `<option value="${router.id}">${escapeHtml(router.name)}</option>`),
+  ].join('');
+  filter.value = routers.some((router) => String(router.id) === selected) ? selected : '';
 }
 
 function logout() {
@@ -479,13 +496,42 @@ function customerForm(row) {
 }
 
 async function loadCustomers() {
+  const params = new URLSearchParams();
   const search = $('#customer-search').value.trim();
-  const data = await api(`/customers?search=${encodeURIComponent(search)}&limit=100`);
+  const status = $('#customer-status-filter').value;
+  const routerId = $('#customer-router-filter').value;
+
+  if (search) params.set('search', search);
+  if (status) params.set('status', status);
+  if (routerId) params.set('routerId', routerId);
+  params.set('page', String(customerState.page));
+  params.set('limit', $('#customer-limit').value);
+
+  const [data, stats] = await Promise.all([
+    api(`/customers?${params.toString()}`),
+    api('/customers/stats'),
+  ]);
+
+  renderStats('#customer-stats', [
+    { label: 'Total pelanggan', value: stats.total, icon: 'users', tone: '' },
+    { label: 'Active', value: stats.ACTIVE, icon: 'check', tone: 'green' },
+    { label: 'Pending', value: stats.PENDING, icon: 'alert', tone: 'amber' },
+    { label: 'Suspended', value: stats.SUSPENDED, icon: 'lock', tone: 'red' },
+    { label: 'Expired', value: stats.EXPIRED, icon: 'calendar', tone: 'cyan' },
+  ]);
 
   renderTable('#customers-table', [
     { key: 'code', label: 'Kode' },
-    { key: 'name', label: 'Nama' },
-    { key: 'ipAddress', label: 'IP' },
+    {
+      key: 'name',
+      label: 'Pelanggan',
+      html: (row) => `<div class="cell-main">${escapeHtml(row.name)}</div>${row.phone ? `<div class="cell-sub">${escapeHtml(row.phone)}</div>` : ''}`,
+    },
+    {
+      key: 'ipAddress',
+      label: 'IP / MAC',
+      html: (row) => `<div class="cell-main">${escapeHtml(row.ipAddress)}</div>${row.macAddress ? `<div class="cell-sub">MAC ${escapeHtml(row.macAddress)}</div>` : ''}`,
+    },
     { key: 'router', label: 'Router', render: (row) => row.router?.name || '-' },
     { key: 'plan', label: 'Paket', render: (row) => row.plan?.name || '-' },
     { key: 'status', label: 'Status', badge: true },
@@ -494,6 +540,7 @@ async function loadCustomers() {
     {
       label: 'Sinkron',
       icon: 'refresh',
+      iconOnly: true,
       run: async (row) => {
         try {
           await api(`/customers/${row.id}/sync`, { method: 'POST' });
@@ -508,6 +555,8 @@ async function loadCustomers() {
       label: 'Aktifkan',
       icon: 'check',
       className: 'ok',
+      iconOnly: true,
+      visible: (row) => row.status !== 'ACTIVE',
       run: async (row) => {
         try {
           await api(`/customers/${row.id}/activate`, { method: 'POST' });
@@ -522,6 +571,8 @@ async function loadCustomers() {
       label: 'Suspend',
       icon: 'lock',
       className: 'danger',
+      iconOnly: true,
+      visible: (row) => row.status === 'ACTIVE',
       run: async (row) => {
         if (!confirm(`Nonaktifkan ${row.code}?`)) return;
         try {
@@ -535,12 +586,14 @@ async function loadCustomers() {
     {
       label: 'Edit',
       icon: 'edit',
+      iconOnly: true,
       run: (row) => customerForm(row),
     },
     {
       label: 'Hapus',
       icon: 'trash',
       className: 'danger',
+      iconOnly: true,
       run: async (row) => {
         if (!confirm(`Hapus pelanggan ${row.code}?`)) return;
         try {
@@ -552,6 +605,14 @@ async function loadCustomers() {
       },
     },
   ]);
+
+  const start = data.total === 0 ? 0 : (data.page - 1) * data.limit + 1;
+  const end = Math.min(data.page * data.limit, data.total);
+  $('#customer-page-info').textContent =
+    `${start}–${end} dari ${data.total} pelanggan · halaman ${data.page}`;
+  $('#customer-prev').disabled = data.page <= 1;
+  $('#customer-next').disabled = end >= data.total;
+  customerState.page = data.page;
 }
 
 function planForm(row) {
@@ -934,10 +995,31 @@ document.querySelectorAll('nav button').forEach((button) => {
   button.addEventListener('click', () => showSection(button.dataset.section));
 });
 
+function reloadCustomers(resetPage = false) {
+  if (resetPage) customerState.page = 1;
+  loadCustomers().catch((e) => showToast(e.message, true));
+}
+
 $('#customer-add').addEventListener('click', () => customerForm(null));
-$('#customer-reload').addEventListener('click', () => loadCustomers().catch((e) => showToast(e.message, true)));
+$('#customer-reload').addEventListener('click', () => reloadCustomers());
+$('#customer-search').addEventListener('input', () => {
+  customerState.page = 1;
+});
 $('#customer-search').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') loadCustomers().catch((e) => showToast(e.message, true));
+  if (event.key === 'Enter') reloadCustomers();
+});
+['#customer-status-filter', '#customer-router-filter', '#customer-limit'].forEach((selector) => {
+  $(selector).addEventListener('change', () => reloadCustomers(true));
+});
+$('#customer-prev').addEventListener('click', () => {
+  if (customerState.page > 1) {
+    customerState.page -= 1;
+    reloadCustomers();
+  }
+});
+$('#customer-next').addEventListener('click', () => {
+  customerState.page += 1;
+  reloadCustomers();
 });
 
 $('#plan-add').addEventListener('click', () => planForm(null));

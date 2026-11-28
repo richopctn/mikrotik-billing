@@ -323,6 +323,21 @@ main { min-width: 0; }
 .meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--cyan)); }
 .meter.up i { background: linear-gradient(90deg, var(--ok), #14b8a6); }
 
+/* ---------- Data pelanggan ---------- */
+.customer-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 16px; }
+.customer-stats .stat { padding: 13px 15px; box-shadow: none; }
+.customer-stats .stat strong { font-size: 19px; }
+.customer-stats .stat-icon { width: 34px; height: 34px; }
+
+.pagination { margin-top: 14px; gap: 12px; }
+.pagination button { min-width: 116px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.cell-main { font-weight: 600; }
+.cell-sub { margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 400; }
+td.actions button.icon-only { padding: 6px 8px; }
+td.actions button.icon-only .icon { width: 15px; height: 15px; }
+
 .table-wrap {
   overflow-x: auto;
   background: var(--surface);

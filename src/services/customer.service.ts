@@ -142,6 +142,23 @@ export async function listCustomers(params: ListCustomerParams = {}) {
   return { data, total, page, limit };
 }
 
+export async function getCustomerStats() {
+  const grouped = await prisma.customer.groupBy({
+    by: ['status'],
+    _count: { _all: true },
+  });
+  const counts = new Map(grouped.map((row) => [row.status, row._count._all]));
+  const count = (status: string) => counts.get(status) ?? 0;
+
+  return {
+    total: grouped.reduce((sum, row) => sum + row._count._all, 0),
+    ACTIVE: count('ACTIVE'),
+    PENDING: count('PENDING'),
+    SUSPENDED: count('SUSPENDED'),
+    EXPIRED: count('EXPIRED'),
+  };
+}
+
 export async function getCustomer(id: number) {
   return findDetailed(id);
 }
