@@ -73,6 +73,7 @@ model Customer {
   addressListId String?
   expiredListId String?
   queueId       String?
+  queueName     String?
   lastSyncAt    DateTime?
   lastSyncError String?
   notes         String?

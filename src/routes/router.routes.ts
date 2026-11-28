@@ -11,6 +11,10 @@ import {
   listRouters,
   updateRouter,
 } from '../services/router.service';
+import {
+  importRouterCustomers,
+  previewRouterImport,
+} from '../services/router-import.service';
 
 const router = Router();
 router.use(requireAuth);
@@ -70,6 +74,30 @@ router.post(
   '/:id/test',
   asyncHandler(async (req, res) => {
     res.json({ success: true, data: await checkRouter(Number(req.params.id)) });
+  }),
+);
+
+router.get(
+  '/:id/import/preview',
+  asyncHandler(async (req, res) => {
+    res.json({ success: true, data: await previewRouterImport(Number(req.params.id)) });
+  }),
+);
+
+router.post(
+  '/:id/import',
+  validateBody(
+    z.object({
+      queueIds: z.array(z.string().min(1)).min(1),
+    }),
+  ),
+  asyncHandler(async (req, res) => {
+    const result = await importRouterCustomers(
+      Number(req.params.id),
+      req.body.queueIds,
+      req.admin?.username ?? 'admin',
+    );
+    res.json({ success: true, data: result });
   }),
 );
 

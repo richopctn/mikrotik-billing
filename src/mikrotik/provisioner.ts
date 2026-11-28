@@ -16,6 +16,8 @@ export interface ProvisionTarget {
   code: string;
   name: string;
   ipAddress: string;
+  /** Nama queue hasil import tetap dipakai supaya sinkron tidak membuat duplikat. */
+  queueName?: string | null;
   activeList: string;
   expiredList: string;
   queuePrefix: string;
@@ -41,7 +43,7 @@ const commentFor = (target: ProvisionTarget) =>
   `billing:${target.code} ${target.name}`.slice(0, 90);
 
 const queueNameFor = (target: ProvisionTarget) =>
-  `${target.queuePrefix}${target.code}`;
+  target.queueName || `${target.queuePrefix}${target.code}`;
 
 async function findAddressListId(
   api: RouterOSAPI,

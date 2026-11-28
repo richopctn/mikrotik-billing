@@ -324,7 +324,10 @@ export async function suspendCustomer(
 
 export async function syncCustomerStatus(id: number, actor = 'admin') {
   const customer = await findDetailed(id);
-  const isExpired = customer.status === 'ACTIVE' && (customer.activeUntil?.getTime() ?? 0) <= Date.now();
+  const isExpired =
+    customer.status === 'ACTIVE' &&
+    customer.activeUntil !== null &&
+    customer.activeUntil.getTime() <= Date.now();
 
   if (isExpired) {
     await prisma.customer.update({ where: { id }, data: { status: 'EXPIRED' } });

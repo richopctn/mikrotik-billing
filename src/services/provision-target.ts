@@ -11,6 +11,7 @@ export function buildProvisionTarget(
     code: customer.code,
     name: customer.name,
     ipAddress: customer.ipAddress,
+    queueName: customer.queueName,
     activeList: router.activeList,
     expiredList: router.expiredList,
     queuePrefix: router.queuePrefix,

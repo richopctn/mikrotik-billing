@@ -139,10 +139,12 @@ function renderTable(tableSelector, columns, rows, actions = []) {
 function closeModal() {
   $('#modal').classList.add('hidden');
   $('#modal-form').onsubmit = null;
+  $('.modal-card').style.maxWidth = '';
 }
 
 function openForm(title, fields, values, onSubmit) {
   $('#modal-title').textContent = title;
+  $('.modal-card').style.maxWidth = '';
   const form = $('#modal-form');
   form.innerHTML = '';
 
@@ -556,6 +558,120 @@ function routerForm(row) {
   });
 }
 
+async function openImport(router) {
+  showToast('Membaca queue dari router...');
+  let preview;
+  try {
+    preview = await api(`/routers/${router.id}/import/preview`);
+  } catch (error) {
+    showToast(error.message, true);
+    return;
+  }
+
+  $('#modal-title').textContent = `Import pelanggan dari ${router.name}`;
+  $('.modal-card').style.maxWidth = '920px';
+  const form = $('#modal-form');
+  form.innerHTML = '';
+
+  const note = document.createElement('p');
+  note.className = 'muted import-note';
+  note.textContent =
+    `${preview.summary.totalQueues} queue ditemukan · ${preview.summary.importable} bisa diimpor · ` +
+    `${preview.summary.disabled} nonaktif · ${preview.summary.duplicate} sudah ada · ` +
+    `${preview.skipped.length} dilewati. Paket otomatis memakai harga Rp0 dan masa aktif 30 hari (bisa diedit).`;
+  form.appendChild(note);
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'import-toolbar';
+  toolbar.innerHTML = `
+    <button type="button" data-import="all">${icon('check', 'Pilih semua aktif')}</button>
+    <button type="button" data-import="none">${icon('x', 'Kosongkan pilihan')}</button>
+  `;
+  form.appendChild(toolbar);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'table-wrap import-list';
+  const rows = preview.candidates.length
+    ? preview.candidates.map((item) => {
+        const active = !item.disabled && item.maxLimit !== '0/0';
+        const reason = item.reason
+          ? `<span class="import-reason">${escapeHtml(item.reason)}</span>`
+          : '';
+        const iconName = item.status === 'ACTIVE' ? 'check' : 'lock';
+        return `
+          <tr>
+            <td><input type="checkbox" name="queueIds" value="${escapeHtml(item.queueId)}"
+              data-active="${active ? '1' : '0'}" ${item.selected ? 'checked' : ''}
+              ${item.duplicate ? 'disabled' : ''} /></td>
+            <td>${escapeHtml(item.queueName)}</td>
+            <td>${escapeHtml(item.ipAddress)}</td>
+            <td>${escapeHtml(item.planName)}</td>
+            <td>${escapeHtml(item.suggestedCode)}</td>
+            <td><span class="badge ${escapeHtml(item.status)}">${icon(iconName)}${escapeHtml(item.status)}</span>${reason}</td>
+          </tr>
+        `;
+      }).join('')
+    : '<tr><td colspan="6">Belum ada queue yang bisa diimpor</td></tr>';
+
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th></th><th>Nama queue</th><th>IP</th><th>Paket</th><th>Kode</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+  form.appendChild(wrap);
+
+  toolbar.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-import]');
+    if (!button) return;
+    const selectAll = button.dataset.import === 'all';
+    form.querySelectorAll('input[name="queueIds"]').forEach((input) => {
+      if (input.disabled) return;
+      input.checked = selectAll ? input.dataset.active === '1' : false;
+    });
+  });
+
+  const actions = document.createElement('div');
+  actions.className = 'form-actions';
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.innerHTML = icon('download', 'Import terpilih');
+  actions.appendChild(submit);
+  form.appendChild(actions);
+
+  $('#modal').classList.remove('hidden');
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const queueIds = Array.from(form.querySelectorAll('input[name="queueIds"]:checked'))
+      .map((input) => input.value);
+    if (!queueIds.length) {
+      showToast('Pilih minimal satu pelanggan', true);
+      return;
+    }
+
+    submit.disabled = true;
+    try {
+      const result = await api(`/routers/${router.id}/import`, {
+        method: 'POST',
+        body: { queueIds },
+      });
+      showToast(
+        `${result.imported} pelanggan diimpor` +
+        (result.plansCreated ? ` · ${result.plansCreated} paket dibuat` : ''),
+      );
+      closeModal();
+      await loadMeta();
+      await loadCustomers();
+      await loadRouters();
+    } catch (error) {
+      showToast(error.message, true);
+    } finally {
+      submit.disabled = false;
+    }
+  };
+}
+
 async function loadRouters() {
   const data = await api('/routers');
   renderTable('#routers-table', [
@@ -579,6 +695,7 @@ async function loadRouters() {
         }
       },
     },
+    { label: 'Import', icon: 'download', run: (row) => openImport(row) },
     { label: 'Edit', icon: 'edit', run: (row) => routerForm(row) },
     {
       label: 'Hapus',

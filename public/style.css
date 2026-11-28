@@ -299,6 +299,14 @@ td.actions button:first-child { margin-left: 0; }
 .modal-card h2 { margin-bottom: 18px; }
 .modal-card > button { margin-top: 6px; }
 
+.import-note { margin: 0 0 12px; }
+.import-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.import-toolbar button { padding: 7px 11px; font-size: 12px; box-shadow: none; }
+.import-list { max-height: 46vh; overflow: auto; margin-bottom: 16px; }
+.import-list th, .import-list td { padding: 8px 10px; font-size: 12px; }
+.import-list input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+.import-reason { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+
 .toast {
   position: fixed;
   right: 24px;
