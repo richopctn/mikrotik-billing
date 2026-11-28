@@ -1,0 +1,161 @@
+import { promises as dns } from 'node:dns';
+import type { RouterOSAPI } from 'node-routeros';
+import { env } from '../config/env';
+import {
+  DEFAULT_ISOLATION_URL,
+  ISOLATION_MARK,
+  isolationFilterRules,
+  isolationHostnames,
+} from '../lib/isolation';
+import { logger } from '../lib/logger';
+import type { RosResponse } from '../types/ros';
+import { rosWrite } from './client';
+
+const FALLBACK_IPS = [
+  '185.199.108.153',
+  '185.199.109.153',
+  '185.199.110.153',
+  '185.199.111.153',
+];
+
+const unique = (values: string[]) => Array.from(new Set(values.filter(Boolean)));
+
+function isolationUrl(): string {
+  return env.ISOLATION_URL || DEFAULT_ISOLATION_URL;
+}
+
+function isManaged(row: RosResponse, mark = ISOLATION_MARK): boolean {
+  return String(row.comment ?? '').startsWith(mark);
+}
+
+async function allowedIps(): Promise<string[]> {
+  const configured = unique(
+    env.ISOLATION_IPS.split(',')
+      .map((value) => value.trim())
+      .filter(Boolean),
+  );
+  if (configured.length) return configured;
+
+  try {
+    const host = new URL(isolationUrl()).hostname;
+    const resolved = unique(await dns.resolve4(host));
+    if (resolved.length) return resolved;
+  } catch (error) {
+    logger.warn('Gagal resolve IP halaman isolir, memakai daftar default', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+  return FALLBACK_IPS;
+}
+
+async function ensureAllowedAddressList(
+  api: RouterOSAPI,
+  ips: string[],
+): Promise<void> {
+  const list = env.ISOLATION_ALLOWED_LIST;
+  const rows = await rosWrite(api, '/ip/firewall/address-list/print', [`?list=${list}`]);
+
+  for (const row of rows.filter((item) => isManaged(item))) {
+    if (!ips.includes(String(row.address))) {
+      await rosWrite(api, '/ip/firewall/address-list/remove', [`=.id=${row['.id']}`]);
+    }
+  }
+
+  for (const address of ips) {
+    const row = rows.find((item) => String(item.address) === address);
+    if (!row) {
+      await rosWrite(api, '/ip/firewall/address-list/add', [
+        `=list=${list}`,
+        `=address=${address}`,
+        `=comment=${ISOLATION_MARK} halaman isolir`,
+      ]);
+    } else if (isManaged(row) && String(row.comment) !== `${ISOLATION_MARK} halaman isolir`) {
+      await rosWrite(api, '/ip/firewall/address-list/set', [
+        `=.id=${row['.id']}`,
+        `=comment=${ISOLATION_MARK} halaman isolir`,
+      ]);
+    }
+  }
+}
+
+async function ensureDnsEntries(
+  api: RouterOSAPI,
+  expiredList: string,
+  ips: string[],
+): Promise<void> {
+  const address = ips[0] ?? FALLBACK_IPS[0];
+  const desired = isolationHostnames(isolationUrl()).map((name) => ({
+    name,
+    address,
+    comment: `${ISOLATION_MARK} DNS ${name}`,
+  }));
+  const rows = await rosWrite(api, '/ip/dns/static/print');
+
+  for (const row of rows.filter((item) => isManaged(item))) {
+    if (!desired.some((item) => item.name === row.name)) {
+      await rosWrite(api, '/ip/dns/static/remove', [`=.id=${row['.id']}`]);
+    }
+  }
+
+  for (const item of desired) {
+    const row = rows.find((existing) => String(existing.name) === item.name);
+    if (!row) {
+      await rosWrite(api, '/ip/dns/static/add', [
+        `=name=${item.name}`,
+        '=type=A',
+        `=address=${item.address}`,
+        `=address-list=${expiredList}`,
+        `=comment=${item.comment}`,
+      ]);
+    } else if (
+      String(row.address) !== item.address ||
+      String(row['address-list'] ?? '') !== expiredList ||
+      !isManaged(row)
+    ) {
+      await rosWrite(api, '/ip/dns/static/set', [
+        `=.id=${row['.id']}`,
+        '=type=A',
+        `=address=${item.address}`,
+        `=address-list=${expiredList}`,
+        `=comment=${item.comment}`,
+      ]);
+    }
+  }
+}
+
+async function ensureFilterRules(api: RouterOSAPI, expiredList: string): Promise<void> {
+  const allowedList = env.ISOLATION_ALLOWED_LIST;
+  const rules = isolationFilterRules(expiredList, allowedList);
+  const rows = await rosWrite(api, '/ip/firewall/filter/print');
+  const managed = rows.filter((row) => isManaged(row, `${ISOLATION_MARK}-`));
+
+  // Bangun ulang aturan yang kita kelola agar urutannya selalu benar.
+  // API menerima place-before hanya jika diisi ID rule yang sudah ada,
+  // jadi rule ditambahkan dari bawah ke atas.
+  for (const row of managed) {
+    await rosWrite(api, '/ip/firewall/filter/remove', [`=.id=${row['.id']}`]);
+  }
+
+  let previousId: string | undefined;
+  for (const rule of [...rules].reverse()) {
+    const params = [...rule.params, `=comment=${rule.comment}`];
+    if (previousId) params.push(`=place-before=${previousId}`);
+    const rows = await rosWrite(api, '/ip/firewall/filter/add', params);
+    const id = rows[0]?.ret;
+    if (id) previousId = String(id);
+  }
+}
+
+/**
+ * Pasang aturan isolir sekali per router. Dipanggil saat pelanggan disuspend
+ * sehingga IP di billing-expired otomatis hanya bisa membuka halaman pembayaran.
+ */
+export async function ensureIsolationRules(
+  api: RouterOSAPI,
+  expiredList: string,
+): Promise<void> {
+  const ips = await allowedIps();
+  await ensureAllowedAddressList(api, ips);
+  await ensureDnsEntries(api, expiredList, ips);
+  await ensureFilterRules(api, expiredList);
+}

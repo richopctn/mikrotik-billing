@@ -8,6 +8,7 @@ import {
   withRouterLock,
   type RouterCredentials,
 } from './client';
+import { ensureIsolationRules } from './isolation';
 import type { RouterDevice } from '@prisma/client';
 
 export type ProvisionAction = 'activate' | 'suspend' | 'remove';
@@ -172,6 +173,15 @@ async function apply(
         `=comment=EXPIRED - ${comment}`,
       ]);
       expiredId = rows[0]?.ret;
+    }
+
+    // Pastikan rule isolir ada sebelum IP masuk billing-expired.
+    try {
+      await ensureIsolationRules(api, target.expiredList);
+    } catch (error) {
+      logger.warn('Gagal memasang aturan isolir di router', {
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
 
     if (!queueId) queueId = await findQueueId(api, queueName);

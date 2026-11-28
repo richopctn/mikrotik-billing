@@ -16,6 +16,9 @@ const schema = z.object({
   ADMIN_PASSWORD: z.string().min(6).default('admin123'),
   EXPIRY_CHECK_INTERVAL_MS: z.coerce.number().int().min(10_000).default(60_000),
   QUEUE_MAX_LIMIT: z.string().default('1M/2M'),
+  ISOLATION_URL: z.string().url().default('https://kaliwarunet.my.id/isolir.html'),
+  ISOLATION_ALLOWED_LIST: z.string().min(1).default('billing-isolir-allowed'),
+  ISOLATION_IPS: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

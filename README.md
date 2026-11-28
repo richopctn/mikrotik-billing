@@ -129,6 +129,27 @@ Buka `http://localhost:3000`, login dengan `ADMIN_USERNAME` / `ADMIN_PASSWORD` d
 5. Pembayaran masuk lewat menu **Pembayaran** (admin) atau endpoint publik pelanggan.
 6. Set pembayaran **Approve** → masa aktif bertambah dan router tersinkron otomatis.
 
+## Isolir pelanggan
+
+Saat pelanggan di-**Suspend** atau statusnya menjadi **EXPIRED**, aplikasi otomatis:
+
+1. Memindahkan IP dari `billing-active` ke `billing-expired`.
+2. Memasang aturan firewall di router (prefix comment `BILLING-ISOLIR`):
+   - izinkan DNS (`udp/tcp 53`)
+   - izinkan `http/https` ke IP halaman isolir
+   - **drop** semua traffic lain dari `billing-expired`
+3. Menambahkan DNS static untuk domain isolir yang hanya berlaku untuk client di `billing-expired`.
+
+Secara default halaman isolir adalah `https://kaliwarunet.my.id/isolir.html`. Bisa diganti lewat `.env`:
+
+```env
+ISOLATION_URL="https://kaliwarunet.my.id/isolir.html"
+ISOLATION_ALLOWED_LIST="billing-isolir-allowed"
+# ISOLATION_IPS="185.199.108.153,185.199.109.153"
+```
+
+Kalau `ISOLATION_IPS` dikosongkan, aplikasi akan resolve IP domain tersebut otomatis.
+
 ## Contoh API
 
 Login:
