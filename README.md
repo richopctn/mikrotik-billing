@@ -139,6 +139,7 @@ Saat pelanggan di-**Suspend** atau statusnya menjadi **EXPIRED**, aplikasi otoma
    - izinkan `http/https` ke IP halaman isolir
    - **drop** semua traffic lain dari `billing-expired`
 3. Menambahkan DNS static untuk domain isolir yang hanya berlaku untuk client di `billing-expired`.
+4. Mengalihkan request **HTTP** apa pun dari client terisolir ke halaman isolir lewat server redirect kecil pada aplikasi + aturan `dst-nat` di router. HTTPS tetap diblokir (tidak bisa di-redirect tanpa sertifikat).
 
 Secara default halaman isolir adalah `https://kaliwarunet.my.id/isolir.html`. Bisa diganti lewat `.env`:
 
@@ -146,9 +147,11 @@ Secara default halaman isolir adalah `https://kaliwarunet.my.id/isolir.html`. Bi
 ISOLATION_URL="https://kaliwarunet.my.id/isolir.html"
 ISOLATION_ALLOWED_LIST="billing-isolir-allowed"
 # ISOLATION_IPS="185.199.108.153,185.199.109.153"
+ISOLATION_REDIRECT_ADDRESS="192.168.1.5"
+ISOLATION_REDIRECT_PORT=8081
 ```
 
-Kalau `ISOLATION_IPS` dikosongkan, aplikasi akan resolve IP domain tersebut otomatis.
+Kalau `ISOLATION_IPS` dikosongkan, aplikasi akan resolve IP domain tersebut otomatis. Isi `ISOLATION_REDIRECT_ADDRESS` dengan IP server aplikasi yang bisa dijangkau router agar auto-redirect HTTP aktif.
 
 ## Contoh API
 

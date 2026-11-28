@@ -146,9 +146,35 @@ async function ensureFilterRules(api: RouterOSAPI, expiredList: string): Promise
   }
 }
 
+async function ensureRedirectNat(api: RouterOSAPI, expiredList: string): Promise<void> {
+  if (!env.ISOLATION_REDIRECT_ADDRESS) return;
+
+  const mark = `${ISOLATION_MARK}-REDIRECT-HTTP`;
+  const rows = await rosWrite(api, '/ip/firewall/nat/print');
+  for (const row of rows.filter((item) => String(item.comment) === mark)) {
+    await rosWrite(api, '/ip/firewall/nat/remove', [`=.id=${row['.id']}`]);
+  }
+
+  const params = [
+    '=chain=dstnat',
+    '=protocol=tcp',
+    '=dst-port=80',
+    `=src-address-list=${expiredList}`,
+    '=dst-address-type=!local',
+    `=dst-address-list=!${env.ISOLATION_ALLOWED_LIST}`,
+    '=action=dst-nat',
+    `=to-addresses=${env.ISOLATION_REDIRECT_ADDRESS}`,
+    `=to-ports=${env.ISOLATION_REDIRECT_PORT}`,
+    `=comment=${mark}`,
+  ];
+  const firstDstnat = rows.find((row) => row.chain === 'dstnat');
+  if (firstDstnat?.['.id']) params.push(`=place-before=${firstDstnat['.id']}`);
+  await rosWrite(api, '/ip/firewall/nat/add', params);
+}
+
 /**
  * Pasang aturan isolir sekali per router. Dipanggil saat pelanggan disuspend
- * sehingga IP di billing-expired otomatis hanya bisa membuka halaman pembayaran.
+ * sehingga IP di billing-expired otomatis diarahkan ke halaman pembayaran.
  */
 export async function ensureIsolationRules(
   api: RouterOSAPI,
@@ -158,4 +184,5 @@ export async function ensureIsolationRules(
   await ensureAllowedAddressList(api, ips);
   await ensureDnsEntries(api, expiredList, ips);
   await ensureFilterRules(api, expiredList);
+  await ensureRedirectNat(api, expiredList);
 }

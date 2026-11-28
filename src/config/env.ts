@@ -19,6 +19,8 @@ const schema = z.object({
   ISOLATION_URL: z.string().url().default('https://kaliwarunet.my.id/isolir.html'),
   ISOLATION_ALLOWED_LIST: z.string().min(1).default('billing-isolir-allowed'),
   ISOLATION_IPS: z.string().default(''),
+  ISOLATION_REDIRECT_ADDRESS: z.string().default(''),
+  ISOLATION_REDIRECT_PORT: z.coerce.number().int().positive().default(8081),
 });
 
 const parsed = schema.safeParse(process.env);
