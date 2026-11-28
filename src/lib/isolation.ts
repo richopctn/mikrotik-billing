@@ -1,6 +1,12 @@
 export const ISOLATION_MARK = 'BILLING-ISOLIR';
 export const DEFAULT_ISOLATION_URL = 'https://kaliwarunet.my.id/isolir.html';
 
+/** RouterOS 6 menolak parameter address-list pada /ip/dns/static. */
+export function isRosUnknownParameterError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /unknown parameter|no such parameter/i.test(message);
+}
+
 export interface IsolationRule {
   key: string;
   comment: string;

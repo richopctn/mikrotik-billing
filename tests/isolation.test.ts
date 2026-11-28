@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ISOLATION_MARK,
+  isRosUnknownParameterError,
   isolationFilterRules,
   isolationHostnames,
 } from '../src/lib/isolation';
@@ -15,6 +16,12 @@ describe('isolation', () => {
       'kaliwarunet.my.id',
       'www.kaliwarunet.my.id',
     ]);
+  });
+
+  it('mendeteksi error parameter yang tidak didukung RouterOS 6', () => {
+    expect(isRosUnknownParameterError(new Error('unknown parameter'))).toBe(true);
+    expect(isRosUnknownParameterError('no such parameter')).toBe(true);
+    expect(isRosUnknownParameterError(new Error('failure: already have such entry'))).toBe(false);
   });
 
   it('mengurutkan aturan isolir dengan drop di paling bawah', () => {

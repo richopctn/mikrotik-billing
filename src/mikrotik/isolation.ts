@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import {
   DEFAULT_ISOLATION_URL,
   ISOLATION_MARK,
+  isRosUnknownParameterError,
   isolationFilterRules,
   isolationHostnames,
 } from '../lib/isolation';
@@ -91,6 +92,24 @@ async function ensureDnsEntries(
   }));
   const rows = await rosWrite(api, '/ip/dns/static/print');
 
+  // RouterOS 6 tidak menerima parameter address-list pada /ip/dns/static.
+  // Deteksi dari entri yang sudah ada, lalu fallback saat add/set pertama kali.
+  let addressListSupported = !rows.some(
+    (item) => isManaged(item) && String(item['address-list'] ?? '') === '',
+  );
+  const withoutAddressList = (params: string[]) =>
+    params.filter((param) => !param.startsWith('=address-list='));
+  const dnsWrite = async (command: string, params: string[]) => {
+    if (!addressListSupported) return rosWrite(api, command, withoutAddressList(params));
+    try {
+      return await rosWrite(api, command, params);
+    } catch (error) {
+      if (!isRosUnknownParameterError(error)) throw error;
+      addressListSupported = false;
+      return rosWrite(api, command, withoutAddressList(params));
+    }
+  };
+
   for (const row of rows.filter((item) => isManaged(item))) {
     if (!desired.some((item) => item.name === row.name)) {
       await rosWrite(api, '/ip/dns/static/remove', [`=.id=${row['.id']}`]);
@@ -100,7 +119,7 @@ async function ensureDnsEntries(
   for (const item of desired) {
     const row = rows.find((existing) => String(existing.name) === item.name);
     if (!row) {
-      await rosWrite(api, '/ip/dns/static/add', [
+      await dnsWrite('/ip/dns/static/add', [
         `=name=${item.name}`,
         '=type=A',
         `=address=${item.address}`,
@@ -109,10 +128,10 @@ async function ensureDnsEntries(
       ]);
     } else if (
       String(row.address) !== item.address ||
-      String(row['address-list'] ?? '') !== expiredList ||
+      (addressListSupported && String(row['address-list'] ?? '') !== expiredList) ||
       !isManaged(row)
     ) {
-      await rosWrite(api, '/ip/dns/static/set', [
+      await dnsWrite('/ip/dns/static/set', [
         `=.id=${row['.id']}`,
         '=type=A',
         `=address=${item.address}`,
