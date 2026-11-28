@@ -117,11 +117,17 @@ Buka `http://localhost:3000`, login dengan `ADMIN_USERNAME` / `ADMIN_PASSWORD` d
    - Centang **Use TLS** bila memakai API-SSL
    - Nama address-list aktif/expired dan prefix queue
    - Klik **Test** untuk memastikan koneksi berhasil
-2. Menu **Paket** → tambahkan paket: harga (Rupiah), lama hari, `max-limit`.
+2. **Import dari router yang sudah ada** (opsional):
+   - Menu **Router** → klik **Import** pada baris router.
+   - Aplikasi membaca `/queue/simple/print` dan menampilkan preview: nama queue, IP host (`/32`), paket hasil konversi `max-limit`, dan kode pelanggan.
+   - Queue yang sudah dikelola billing, target bukan IP host, IP yang sudah ada, queue nonaktif, dan nama yang jelas merupakan server/perangkat tidak dicentang secara default.
+   - Centang yang ingin diimpor lalu klik **Import terpilih**. Nama queue lama tetap dipakai sehingga tombol **Sinkron** tidak membuat queue duplikat.
+   - Paket otomatis dibuat per `max-limit` dengan harga `Rp0` dan masa aktif `30 hari`; silakan diedit kemudian.
+3. Menu **Paket** → tambahkan paket: harga (Rupiah), lama hari, `max-limit`.
    - `max-limit` dikirim apa adanya ke RouterOS, contoh `10M/20M`.
-3. Menu **Pelanggan** → tambahkan pelanggan dengan kode unik, nama, IP statis, router, dan paket.
-4. Pembayaran masuk lewat menu **Pembayaran** (admin) atau endpoint publik pelanggan.
-5. Set pembayaran **Approve** → masa aktif bertambah dan router tersinkron otomatis.
+4. Menu **Pelanggan** → tambahkan pelanggan dengan kode unik, nama, IP statis, router, dan paket.
+5. Pembayaran masuk lewat menu **Pembayaran** (admin) atau endpoint publik pelanggan.
+6. Set pembayaran **Approve** → masa aktif bertambah dan router tersinkron otomatis.
 
 ## Contoh API
 
