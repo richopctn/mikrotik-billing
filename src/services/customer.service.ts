@@ -360,7 +360,8 @@ export async function removeCustomer(id: number, actor = 'admin') {
     console.error('Gagal menghapus entri MikroTik:', error);
   }
 
-  await prisma.customer.delete({ where: { id } });
+  // Audit ditulis sebelum row dihapus karena customerId akan di-null-kan
+  // oleh FK ON DELETE SET NULL.
   await logAudit({
     action: 'DELETE_CUSTOMER',
     entity: 'Customer',
@@ -369,4 +370,5 @@ export async function removeCustomer(id: number, actor = 'admin') {
     actor,
     detail: `${customer.code} - ${customer.name}`,
   });
+  await prisma.customer.delete({ where: { id } });
 }
