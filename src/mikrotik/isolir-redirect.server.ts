@@ -17,20 +17,32 @@ export function startIsolirRedirectServer(): http.Server | undefined {
   }
 
   const target = env.ISOLATION_URL || DEFAULT_ISOLATION_URL;
-  const server = http.createServer((_req, res) => {
+  const page =
+    `<!doctype html><html><head><meta charset="utf-8">` +
+    `<meta http-equiv="refresh" content="0;url=${escapeHtml(target)}">` +
+    `<title>Layanan Terisolir</title></head><body>` +
+    `Layanan internet Anda terisolir. ` +
+    `<a href="${escapeHtml(target)}">Buka halaman pembayaran</a>.` +
+    `</body></html>`;
+
+  const server = http.createServer((req, res) => {
+    // Dipakai RouterOS Hotspot sebagai login.html yang disalin ke router.
+    // Tidak boleh 302 di sini karena file akan disimpan dan disajikan router.
+    if (req.url?.split('?')[0] === '/hotspot-login.html') {
+      res.writeHead(200, {
+        'Cache-Control': 'no-store',
+        'Content-Type': 'text/html; charset=utf-8',
+      });
+      res.end(page);
+      return;
+    }
+
     res.writeHead(302, {
       Location: target,
       'Cache-Control': 'no-store',
       'Content-Type': 'text/html; charset=utf-8',
     });
-    res.end(
-      `<!doctype html><html><head><meta charset="utf-8">` +
-        `<meta http-equiv="refresh" content="0;url=${escapeHtml(target)}">` +
-        `<title>Layanan Terisolir</title></head><body>` +
-        `Layanan internet Anda terisolir. ` +
-        `<a href="${escapeHtml(target)}">Buka halaman pembayaran</a>.` +
-        `</body></html>`,
-    );
+    res.end(page);
   });
 
   server.listen(env.ISOLATION_REDIRECT_PORT, '0.0.0.0', () => {

@@ -21,6 +21,9 @@ const schema = z.object({
   ISOLATION_IPS: z.string().default(''),
   ISOLATION_REDIRECT_ADDRESS: z.string().default(''),
   ISOLATION_REDIRECT_PORT: z.coerce.number().int().positive().default(8081),
+  // Kosongkan untuk memakai firewall/NAT redirect. Isi nama interface untuk Hotspot.
+  HOTSPOT_INTERFACE: z.string().default(''),
+  HOTSPOT_PROFILE: z.string().default('default'),
 });
 
 const parsed = schema.safeParse(process.env);
