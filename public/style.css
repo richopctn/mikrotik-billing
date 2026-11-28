@@ -307,16 +307,31 @@ main { min-width: 0; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .stat {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 18px;
   box-shadow: var(--shadow);
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
 }
+.stat::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--button-bg);
+}
+.stat:has(.stat-icon.green)::before { background: linear-gradient(180deg, var(--ok), #14b8a6); }
+.stat:has(.stat-icon.red)::before { background: linear-gradient(180deg, var(--danger), #f97316); }
+.stat:has(.stat-icon.amber)::before { background: linear-gradient(180deg, var(--warn), #f59e0b); }
+.stat:has(.stat-icon.cyan)::before { background: linear-gradient(180deg, var(--cyan), var(--primary)); }
+.stat:hover { transform: translateY(-2px); border-color: var(--primary-border); box-shadow: var(--shadow-hover); }
 .stat span { display: block; color: var(--muted); font-size: 12px; }
 .stat strong { display: block; font-size: 23px; margin-top: 4px; letter-spacing: -0.4px; }
 .stat-icon {
@@ -459,6 +474,74 @@ main { min-width: 0; }
 #traffic-table tbody td:nth-child(2) { font-size: 13px; font-weight: 700; }
 #traffic-table .rate { min-width: 0; }
 #traffic-table .rate span { font-size: 12px; }
+
+/* Daftar jatuh tempo & pembayaran terbaru ikut jadi kartu. */
+.card-list {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#expiring-table,
+#recent-payment-table { display: block; width: 100%; }
+#expiring-table thead,
+#recent-payment-table thead { display: none; }
+#expiring-table tbody,
+#recent-payment-table tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+#expiring-table tbody tr,
+#recent-payment-table tbody tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  white-space: normal;
+  transition: transform 0.15s, border-color 0.15s;
+}
+#expiring-table tbody tr:hover,
+#recent-payment-table tbody tr:hover { transform: translateY(-1px); border-color: var(--primary-border); }
+#expiring-table tbody td,
+#recent-payment-table tbody td {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#expiring-table tbody td::before,
+#recent-payment-table tbody td::before {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+#expiring-table tbody td:nth-child(1)::before { content: 'Kode'; }
+#expiring-table tbody td:nth-child(2)::before { content: 'Nama'; }
+#expiring-table tbody td:nth-child(3)::before { content: 'Paket'; }
+#expiring-table tbody td:nth-child(4)::before { content: 'Aktif s/d'; }
+#recent-payment-table tbody td:nth-child(1)::before { content: 'ID'; }
+#recent-payment-table tbody td:nth-child(2)::before { content: 'Pelanggan'; }
+#recent-payment-table tbody td:nth-child(3)::before { content: 'Jumlah'; }
+#recent-payment-table tbody td:nth-child(4)::before { content: 'Status'; }
+#recent-payment-table tbody td:nth-child(5)::before { content: 'Waktu bayar'; }
+#expiring-table tbody td:first-child,
+#expiring-table tbody td:nth-child(2),
+#recent-payment-table tbody td:first-child,
+#recent-payment-table tbody td:nth-child(2),
+#recent-payment-table tbody td:nth-child(5) { grid-column: 1 / -1; }
+#expiring-table tbody td:first-child,
+#recent-payment-table tbody td:first-child { font-weight: 700; color: var(--primary-dark); }
+#recent-payment-table tbody td:nth-child(3) { font-weight: 700; }
 
 /* ---------- Data pelanggan ---------- */
 .customer-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 16px; }
