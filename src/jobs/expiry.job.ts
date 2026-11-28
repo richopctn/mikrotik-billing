@@ -2,6 +2,7 @@ import { env } from '../config/env';
 import { logger } from '../lib/logger';
 import { prisma } from '../lib/prisma';
 import { suspendCustomer } from '../services/customer.service';
+import { notifyAdmin } from '../services/notify.service';
 
 let running = false;
 let timer: NodeJS.Timeout | undefined;
@@ -21,9 +22,9 @@ export async function expireDueCustomers(): Promise<number> {
         await suspendCustomer(customer.id, 'scheduler', 'EXPIRED');
         logger.info(`Pelanggan jatuh tempo dinonaktifkan: ${customer.code}`);
       } catch (error) {
-        logger.error(`Gagal menonaktifkan ${customer.code}:`, {
-          error: error instanceof Error ? error.message : String(error),
-        });
+        const message = error instanceof Error ? error.message : String(error);
+        logger.error(`Gagal menonaktifkan ${customer.code}:`, { error: message });
+        void notifyAdmin(`Gagal mengisolir ${customer.code}: ${message.slice(0, 200)}`);
       }
     }
 

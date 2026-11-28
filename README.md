@@ -15,9 +15,14 @@ Sistem billing pelanggan **static IP** yang terintegrasi dengan **MikroTik Route
 - Pembayaran disetujui → masa aktif diperpanjang otomatis **tanpa memotong** sisa masa aktif.
 - **Job jatuh tempo** otomatis tiap 60 detik (bisa diatur).
 - Endpoint **publik** untuk pelanggan mengirim bukti bayar memakai kode pelanggan.
-- Dashboard ringkas dengan **traffic live** (rate uplink/interface dan pelanggan teraktif dari `/interface/print` + `/queue/simple/print`, di-poll tiap 5 detik).
-- Audit log, autentikasi JWT, password router dienkripsi AES-256-GCM.
-- UI web sederhana di `public/`.
+- Dashboard ringkas dengan **traffic live** (rate uplink/interface dan pelanggan teraktif dari `/interface/print` + `/queue/simple/print`, di-poll tiap 5 detik) dan **grafik riwayat traffic**.
+- **Diagnosa router** sekali klik: identitas, versi RouterOS, jumlah address-list/queue, serta kelengkapan rule isolir.
+- **Aksi massal** pelanggan (aktifkan/suspend/sinkron/hapus) dengan satu koneksi API per router.
+- **Backup otomatis** database SQLite + konfigurasi billing tiap router (JSON), dengan retensi yang bisa diatur.
+- **Rate limit**, `helmet`, validasi secret placeholder, dan dukungan reverse proxy HTTPS.
+- Audit log dengan filter tanggal/actor/aksi, autentikasi JWT, password router dienkripsi AES-256-GCM.
+- Notifikasi Telegram opsional saat router offline / isolir gagal dipasang.
+- UI web modular di `public/`.
 
 ## Arsitektur singkat
 
@@ -174,6 +179,52 @@ HOTSPOT_PROFILE="default"
 
 Kalau `ISOLATION_IPS` dikosongkan, aplikasi akan resolve IP domain tersebut otomatis. Isi `ISOLATION_REDIRECT_ADDRESS` dengan IP server aplikasi yang bisa dijangkau router agar server redirect dan halaman login Hotspot bisa diakses router.
 
+## Backup & restore
+
+Backup berjalan otomatis tiap 1 jam (bisa diatur lewat `BACKUP_INTERVAL_MS`) dan
+disimpan di `BACKUP_DIR` dengan retensi `BACKUP_RETENTION` file terakhir.
+
+```bash
+npm run backup            # backup sekali sekarang
+ls backups                # <waktu>-database.db + <waktu>-router-<id>.json
+```
+
+Restore database:
+
+```bash
+# Matikan aplikasi dulu, lalu salin file backup ke prisma/dev.db
+copy backups\2026-...-database.db prisma\dev.db
+npx prisma migrate deploy
+```
+
+File `-router-<id>.json` berisi address-list, queue, firewall, dan DNS static
+milik billing. Gunakan sebagai referensi saat konfigurasi router perlu dibangun
+ulang; jangan langsung meng-import seluruh firewall ke router produksi.
+
+## HTTPS / reverse proxy
+
+Jangan expose `:3000` langsung. Contoh Caddy ada di `deploy/Caddyfile`:
+
+```bash
+# Arahkan DNS billing.kaliwarunet.my.id ke server, lalu:
+caddy run --config deploy/Caddyfile
+```
+
+Set `TRUST_PROXY="true"` di `.env` agar rate limit membaca IP asli dari header
+`X-Forwarded-For`. Login dibatasi 10 percobaan gagal per 15 menit, endpoint
+publik pembayaran dibatasi 20 pengiriman per jam.
+
+## Mengganti ENCRYPTION_KEY
+
+Password router dienkripsi memakai `ENCRYPTION_KEY`. Bila kunci diganti,
+enkripsi ulang sebelum restart aplikasi:
+
+```bash
+npx tsx scripts/reencrypt-router-passwords.ts <old-64-hex> <new-64-hex>
+```
+
+Aplikasi menolak `JWT_SECRET` / `ENCRYPTION_KEY` yang masih berupa placeholder.
+
 ## Contoh API
 
 Login:
@@ -228,7 +279,13 @@ curl -X POST http://localhost:3000/api/public/payments \
 | POST | `/api/public/payments` | Kirim bukti bayar publik |
 | GET | `/api/dashboard` | Ringkasan |
 | GET | `/api/traffic` | Traffic live (rate uplink/interface + top pelanggan) |
-| GET | `/api/audit-logs` | Log aktivitas |
+| GET | `/api/traffic/history?minutes=60` | Sampel traffic 1 menit (sparkline 24 jam) |
+| POST | `/api/customers/bulk` | Aksi massal `{ ids, action: activate\|suspend\|sync\|delete }` |
+| GET | `/api/routers/:id/diagnose` | Cek koneksi + kelengkapan rule isolir |
+| GET | `/api/backup` | Daftar file backup |
+| POST | `/api/backup` | Backup database + semua router |
+| POST | `/api/backup/router/:id` | Backup konfigurasi billing satu router |
+| GET | `/api/audit-logs?actor=&action=&from=&to=` | Log aktivitas dengan filter |
 
 Semua endpoint kecuali `/api/auth/login` dan `/api/public/payments` memerlukan header `Authorization: Bearer <TOKEN>`.
 
@@ -259,11 +316,12 @@ File `.env`, database, dan upload sudah masuk `.gitignore`.
 
 ## Catatan keamanan
 
-- Ganti `JWT_SECRET`, `ENCRYPTION_KEY`, dan password admin bawaan sebelum dipakai.
+- `JWT_SECRET` dan `ENCRYPTION_KEY` sudah diganti dari placeholder di `.env` lokal; jangan commit `.env`.
+- Password admin lokal saat ini `rico2020` / `2020rico` sesuai requirement instalasi. Ganti bila sistem dipakai di luar LAN.
 - Gunakan API-SSL (8729) bila memungkinkan dan batasi `address` service API di RouterOS.
 - Buat user API khusus dengan policy minimal (`read,write,api`), jangan pakai `admin`.
-- Simpan bukti bayar di luar web root bila memakai reverse proxy yang tidak aman.
-- Untuk produksi, pertimbangkan database PostgreSQL/MySQL dan HTTPS di reverse proxy.
+- Pakai HTTPS di reverse proxy dan set `TRUST_PROXY=true`.
+- Set `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` untuk alert router offline / isolir gagal.
 
 ## Pengembangan
 
@@ -276,6 +334,6 @@ npm run build
 ## Rencana lanjutan
 
 - Payment gateway (Midtrans/Xendit) sebagai adapter.
-- Notifikasi WhatsApp/Telegram saat jatuh tempo.
 - Portal pelanggan login untuk melihat tagihan & riwayat bayar.
-- Opsi PPPoE/hotspot selain static IP.
+- Notifikasi WhatsApp sebagai alternatif Telegram.
+- Opsi PPPoE selain static IP (Hotspot sudah tersedia tapi nonaktif).

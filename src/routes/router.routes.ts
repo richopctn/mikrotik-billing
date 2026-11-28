@@ -11,6 +11,7 @@ import {
   listRouters,
   updateRouter,
 } from '../services/router.service';
+import { diagnoseRouter } from '../services/diagnose.service';
 import {
   importRouterCustomers,
   previewRouterImport,
@@ -44,6 +45,13 @@ router.post(
   validateBody(schema),
   asyncHandler(async (req, res) => {
     res.status(201).json({ success: true, data: await createRouter(req.body) });
+  }),
+);
+
+router.get(
+  '/:id/diagnose',
+  asyncHandler(async (req, res) => {
+    res.json({ success: true, data: await diagnoseRouter(Number(req.params.id)) });
   }),
 );
 

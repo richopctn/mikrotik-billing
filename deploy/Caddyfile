@@ -1,0 +1,15 @@
+# Contoh reverse proxy HTTPS di depan aplikasi billing.
+# Ganti domain sesuai DNS yang mengarah ke server ini, lalu:
+#   caddy run --config deploy/Caddyfile
+# Jangan expose port 3000 langsung ke internet.
+# Set TRUST_PROXY="true" di .env saat memakai Caddy/Nginx.
+
+billing.kaliwarunet.my.id {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

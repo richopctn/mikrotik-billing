@@ -1,0 +1,178 @@
+import { execFileSync } from 'node:child_process';
+import fsSync from 'node:fs';
+import { promises as fs } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const dbDir = fsSync.mkdtempSync(path.join(os.tmpdir(), 'billing-api-test-'));
+const dbFile = path.join(dbDir, 'test.db');
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = `file:${dbFile.replace(/\\/g, '/')}`;
+process.env.JWT_SECRET = 'x'.repeat(48);
+process.env.ENCRYPTION_KEY = 'ab'.repeat(32);
+process.env.BACKUP_ENABLED = 'false';
+process.env.TRAFFIC_SAMPLE_INTERVAL_MS = '60000';
+process.env.TELEGRAM_BOT_TOKEN = '';
+process.env.TELEGRAM_CHAT_ID = '';
+
+execFileSync(
+  process.execPath,
+  [path.resolve(__dirname, '../node_modules/prisma/build/index.js'), 'migrate', 'deploy'],
+  {
+    cwd: path.resolve(__dirname, '..'),
+    env: process.env,
+    stdio: 'pipe',
+  },
+);
+
+const { default: app } = await import('../src/app');
+const { prisma } = await import('../src/lib/prisma');
+const { hashPassword } = await import('../src/services/auth.service');
+const { encryptSecret } = await import('../src/lib/crypto');
+
+let token = '';
+let routerId = 0;
+
+async function auth() {
+  return { Authorization: `Bearer ${token}` };
+}
+
+beforeAll(async () => {
+  await prisma.admin.create({
+    data: {
+      username: 'rico2020',
+      name: 'Admin Test',
+      passwordHash: await hashPassword('2020rico'),
+    },
+  });
+  const router = await prisma.routerDevice.create({
+    data: {
+      name: 'Router Test',
+      host: '127.0.0.1',
+      port: 1,
+      user: 'test',
+      passwordEncrypted: encryptSecret('test'),
+    },
+  });
+  routerId = router.id;
+
+  const login = await request(app)
+    .post('/api/auth/login')
+    .send({ username: 'rico2020', password: '2020rico' });
+  expect(login.status).toBe(200);
+  token = login.body.data.token;
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+  await fs.rm(dbDir, { recursive: true, force: true }).catch(() => undefined);
+});
+
+describe('API integration', () => {
+  it('login berhasil dan endpoint terlindungi menolak token salah', async () => {
+    expect(token.length).toBeGreaterThan(20);
+    const denied = await request(app).get('/api/customers').set('Authorization', 'Bearer salah');
+    expect(denied.status).toBe(401);
+    expect(denied.body.success).toBe(false);
+  });
+
+  it('menolak IP dobel pada router yang sama', async () => {
+    const payload = {
+      code: 'TEST-UNIK',
+      name: 'Pelanggan Test',
+      ipAddress: '10.10.10.10',
+      routerId,
+      status: 'PENDING',
+    };
+    const first = await request(app).post('/api/customers').set(await auth()).send(payload);
+    expect(first.status).toBe(201);
+
+    const duplicate = await request(app)
+      .post('/api/customers')
+      .set(await auth())
+      .send({ ...payload, code: 'TEST-DOBEL' });
+    expect(duplicate.status).toBe(409);
+  });
+
+  it('validasi aksi massal', async () => {
+    const response = await request(app)
+      .post('/api/customers/bulk')
+      .set(await auth())
+      .send({ ids: [], action: 'sync' });
+    expect(response.status).toBe(400);
+  });
+
+  it('approve pembayaran idempoten', async () => {
+    const plan = await prisma.plan.create({
+      data: {
+        name: 'Paket Test',
+        price: 1000,
+        durationDays: 30,
+        maxLimit: '1M/1M',
+        routerId,
+      },
+    });
+    const customer = await prisma.customer.create({
+      data: {
+        code: 'TEST-BAYAR',
+        name: 'Pembayar Test',
+        ipAddress: '10.10.10.11',
+        routerId,
+        planId: plan.id,
+        status: 'EXPIRED',
+      },
+    });
+    const payment = await prisma.payment.create({
+      data: { customerId: customer.id, amount: 1000, status: 'PENDING' },
+    });
+
+    const first = await request(app)
+      .post(`/api/payments/${payment.id}/approve`)
+      .set(await auth());
+    expect(first.status).toBe(200);
+    expect(first.body.data.syncError).toBeTruthy(); // router dummy tidak aktif
+
+    const second = await request(app)
+      .post(`/api/payments/${payment.id}/approve`)
+      .set(await auth());
+    expect(second.status).toBe(409);
+
+    const approvedCount = await prisma.payment.count({
+      where: { id: payment.id, status: 'APPROVED' },
+    });
+    expect(approvedCount).toBe(1);
+    const auditCount = await prisma.auditLog.count({
+      where: { action: 'APPROVE_PAYMENT', entityId: payment.id },
+    });
+    expect(auditCount).toBe(1);
+  });
+
+  it('audit log bisa difilter berdasarkan actor', async () => {
+    await prisma.auditLog.createMany({
+      data: [
+        { action: 'TEST_A', entity: 'Test', actor: 'rico2020' },
+        { action: 'TEST_B', entity: 'Test', actor: 'lain' },
+      ],
+    });
+    const response = await request(app)
+      .get('/api/audit-logs?actor=rico2020&action=TEST&limit=50')
+      .set(await auth());
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0].action).toBe('TEST_A');
+  });
+
+  it('riwayat traffic mengembalikan sampel yang tersimpan', async () => {
+    await prisma.trafficSample.create({
+      data: { rxBps: 100, txBps: 50, activeCustomers: 7, routers: '[]' },
+    });
+    const response = await request(app)
+      .get('/api/traffic/history?minutes=60')
+      .set(await auth());
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(response.body.data[0].rxBps).toBe(100);
+  });
+});

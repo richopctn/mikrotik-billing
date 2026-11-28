@@ -7,15 +7,39 @@ const schema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL wajib diisi'),
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET minimal 32 karakter'),
+  JWT_SECRET: z
+    .string()
+    .min(32, 'JWT_SECRET minimal 32 karakter')
+    .refine((value) => !/ganti|changeme|replace|default/i.test(value), {
+      message: 'JWT_SECRET masih memakai nilai placeholder',
+    }),
   ENCRYPTION_KEY: z
     .string()
-    .regex(/^[0-9a-fA-F]{64}$/, 'ENCRYPTION_KEY harus 64 hex karakter (32 bytes)'),
+    .regex(/^[0-9a-fA-F]{64}$/, 'ENCRYPTION_KEY harus 64 hex karakter (32 bytes)')
+    .refine(
+      (value) => !/^(0123456789abcdef){4}$|^0{64}$|^f{64}$/i.test(value),
+      { message: 'ENCRYPTION_KEY masih memakai nilai placeholder' },
+    ),
   UPLOAD_DIR: z.string().default('./uploads'),
   ADMIN_USERNAME: z.string().default('admin'),
   ADMIN_PASSWORD: z.string().min(6).default('admin123'),
   EXPIRY_CHECK_INTERVAL_MS: z.coerce.number().int().min(10_000).default(60_000),
   QUEUE_MAX_LIMIT: z.string().default('1M/2M'),
+  BACKUP_DIR: z.string().default('./backups'),
+  BACKUP_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  BACKUP_INTERVAL_MS: z.coerce.number().int().min(60_000).default(3_600_000),
+  BACKUP_RETENTION: z.coerce.number().int().min(1).max(500).default(48),
+  TRAFFIC_SAMPLE_INTERVAL_MS: z.coerce.number().int().min(10_000).default(60_000),
+  TRAFFIC_SAMPLE_RETENTION_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  TELEGRAM_BOT_TOKEN: z.string().default(''),
+  TELEGRAM_CHAT_ID: z.string().default(''),
   ISOLATION_URL: z.string().url().default('https://kaliwarunet.my.id/isolir.html'),
   ISOLATION_ALLOWED_LIST: z.string().min(1).default('billing-isolir-allowed'),
   ISOLATION_IPS: z.string().default(''),

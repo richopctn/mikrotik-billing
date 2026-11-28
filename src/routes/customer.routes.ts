@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { asyncHandler } from '../lib/async-handler';
 import { validateBody } from '../lib/validate';
 import { requireAuth } from '../middleware/auth';
+import { bulkCustomerAction } from '../services/bulk.service';
 import {
   activateCustomer,
   createCustomer,
@@ -69,6 +70,26 @@ router.post(
   asyncHandler(async (req, res) => {
     const actor = req.admin?.username ?? 'admin';
     res.status(201).json({ success: true, data: await createCustomer(req.body, actor) });
+  }),
+);
+
+router.post(
+  '/bulk',
+  validateBody(
+    z.object({
+      ids: z.array(z.number().int().positive()).min(1).max(500),
+      action: z.enum(['activate', 'suspend', 'sync', 'delete']),
+    }),
+  ),
+  asyncHandler(async (req, res) => {
+    res.json({
+      success: true,
+      data: await bulkCustomerAction(
+        req.body.ids,
+        req.body.action,
+        req.admin?.username ?? 'admin',
+      ),
+    });
   }),
 );
 

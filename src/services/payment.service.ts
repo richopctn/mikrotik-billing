@@ -109,40 +109,55 @@ export async function createPublicPayment(
 }
 
 export async function approvePayment(id: number, reviewer: string) {
-  const payment = await getPayment(id);
-  if (payment.status !== 'PENDING') {
-    throw httpError.conflict(`Pembayaran sudah ${payment.status}`);
-  }
-
-  const customer = await prisma.customer.findUnique({
-    where: { id: payment.customerId },
-    include: { plan: true },
-  });
-  if (!customer?.plan) throw httpError.badRequest('Paket pelanggan tidak ditemukan');
-
-  const period = computePeriod(customer.activeUntil, new Date(), customer.plan.durationDays);
   const reviewedBy = Number.isFinite(Number(reviewer)) ? Number(reviewer) : null;
+  let customerId = 0;
+  let period: { start: Date; end: Date } | undefined;
 
-  const [approved] = await prisma.$transaction([
-    prisma.payment.update({
-      where: { id },
+  // Klaim status PENDING di dalam transaksi yang sama dengan perpanjangan masa
+  // aktif. Dua admin menekan Approve bersamaan tidak boleh memperpanjang dobel.
+  const approved = await prisma.$transaction(async (tx) => {
+    const payment = await tx.payment.findUnique({ where: { id } });
+    if (!payment) throw httpError.notFound('Pembayaran tidak ditemukan');
+    if (payment.status !== 'PENDING') {
+      throw httpError.conflict(`Pembayaran sudah ${payment.status}`);
+    }
+
+    const customer = await tx.customer.findUnique({
+      where: { id: payment.customerId },
+      include: { plan: true },
+    });
+    if (!customer?.plan) throw httpError.badRequest('Paket pelanggan tidak ditemukan');
+
+    const nextPeriod = computePeriod(
+      customer.activeUntil,
+      new Date(),
+      customer.plan.durationDays,
+    );
+    const claim = await tx.payment.updateMany({
+      where: { id, status: 'PENDING' },
       data: {
         status: 'APPROVED',
-        periodStart: period.start,
-        periodEnd: period.end,
+        periodStart: nextPeriod.start,
+        periodEnd: nextPeriod.end,
         reviewedBy,
         reviewedAt: new Date(),
       },
-    }),
-    prisma.customer.update({
+    });
+    if (claim.count !== 1) throw httpError.conflict('Pembayaran sudah diproses admin lain');
+
+    await tx.customer.update({
       where: { id: customer.id },
-      data: { status: 'ACTIVE', activeUntil: period.end },
-    }),
-  ]);
+      data: { status: 'ACTIVE', activeUntil: nextPeriod.end },
+    });
+
+    customerId = customer.id;
+    period = nextPeriod;
+    return { ...payment, status: 'APPROVED' as const };
+  });
 
   let syncError: string | null = null;
   try {
-    await provisionCustomer(customer.id, 'activate', reviewer);
+    await provisionCustomer(customerId, 'activate', reviewer);
   } catch (error) {
     syncError = error instanceof Error ? error.message : String(error);
   }
@@ -151,9 +166,9 @@ export async function approvePayment(id: number, reviewer: string) {
     action: 'APPROVE_PAYMENT',
     entity: 'Payment',
     entityId: id,
-    customerId: customer.id,
+    customerId,
     actor: reviewer,
-    detail: `Periode ${period.start.toISOString()} s.d. ${period.end.toISOString()}`,
+    detail: `Periode ${period!.start.toISOString()} s.d. ${period!.end.toISOString()}`,
   });
 
   return { ...approved, syncError };
@@ -165,8 +180,8 @@ export async function rejectPayment(id: number, reviewer: string, reason?: strin
     throw httpError.conflict(`Pembayaran sudah ${payment.status}`);
   }
 
-  const updated = await prisma.payment.update({
-    where: { id },
+  const claim = await prisma.payment.updateMany({
+    where: { id, status: 'PENDING' },
     data: {
       status: 'REJECTED',
       reviewedBy: Number.isFinite(Number(reviewer)) ? Number(reviewer) : null,
@@ -174,6 +189,8 @@ export async function rejectPayment(id: number, reviewer: string, reason?: strin
       rejectionReason: reason ?? null,
     },
   });
+  if (claim.count !== 1) throw httpError.conflict('Pembayaran sudah diproses admin lain');
+  const updated = await prisma.payment.findUniqueOrThrow({ where: { id } });
 
   await logAudit({
     action: 'REJECT_PAYMENT',

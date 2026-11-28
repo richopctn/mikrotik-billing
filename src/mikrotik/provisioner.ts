@@ -46,6 +46,11 @@ export interface ProvisionResult {
   queueId?: string;
 }
 
+export interface ProvisionOptions {
+  /** Batch sinkron memasang aturan isolir sekali per router. */
+  ensureIsolation?: boolean;
+}
+
 const commentFor = (target: ProvisionTarget) =>
   `billing:${target.code} ${target.name}`.slice(0, 90);
 
@@ -125,11 +130,12 @@ async function applyHotspot(
  * ROS 6 dan ROS 7 sama-sama memakai menu /ip/firewall/address-list dan
  * /queue/simple lewat protokol API, jadi satu implementasi ini dipakai keduanya.
  */
-async function apply(
+export async function apply(
   api: RouterOSAPI,
   target: ProvisionTarget,
   action: ProvisionAction,
-  known: KnownRouterIds,
+  known: KnownRouterIds = {},
+  options: ProvisionOptions = {},
 ): Promise<ProvisionResult> {
   const result: ProvisionResult = {};
   const comment = commentFor(target);
@@ -205,15 +211,9 @@ async function apply(
       // Hotspot yang menangani redirect captive portal, jadi aturan
       // firewall/NAT isolir lama tidak dipasang lagi.
       await applyHotspot(api, target, 'suspend');
-    } else {
-      // Pastikan rule isolir ada sebelum IP masuk billing-expired.
-      try {
-        await ensureIsolationRules(api, target.expiredList);
-      } catch (error) {
-        logger.warn('Gagal memasang aturan isolir di router', {
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
+    } else if (options.ensureIsolation !== false) {
+      // Jangan mengklaim suspend berhasil bila rule firewall gagal dipasang.
+      await ensureIsolationRules(api, target.expiredList);
     }
 
     if (!queueId) queueId = await findQueueId(api, queueName);

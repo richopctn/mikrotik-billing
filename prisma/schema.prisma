@@ -82,8 +82,23 @@ model Customer {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
+  @@unique([routerId, ipAddress])
   @@index([ipAddress])
   @@index([status])
+}
+
+model TrafficSample {
+  id              Int      @id @default(autoincrement())
+  at              DateTime @default(now())
+  rxBps           Int      @default(0)
+  txBps           Int      @default(0)
+  activeCustomers Int      @default(0)
+  totalCustomers  Int      @default(0)
+  onlineRouters   Int      @default(0)
+  /** JSON: [{ id, name, rxBps, txBps }] */
+  routers         String?
+
+  @@index([at])
 }
 
 model Payment {
