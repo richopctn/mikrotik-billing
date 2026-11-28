@@ -153,6 +153,7 @@ Dipakai kalau `HOTSPOT_INTERFACE` diisi, misalnya `KALIWARU.NET`:
 3. Pelanggan **SUSPENDED/EXPIRED** binding-nya dihapus, sehingga Hotspot menampilkan halaman isolir saat perangkat mendeteksi captive portal.
 4. Domain dan IP halaman isolir dimasukkan ke `walled garden`.
 5. `hotspot/login.html` disalin dari server redirect aplikasi dan langsung melempar ke halaman isolir.
+6. Probe captive portal HTTPS ke port `64875` hanya di-drop untuk source yang ada di `billing-expired`, supaya OS jatuh ke probe HTTP. Perangkat backbone/infra tidak masuk address-list tersebut dan tidak terkena rule ini.
 
 Mode ini membuat popup isolir lebih bisa diandalkan saat perangkat connect WiFi. HTTPS yang diketik langsung tetap tidak bisa di-redirect; yang muncul adalah halaman captive portal saat connect.
 

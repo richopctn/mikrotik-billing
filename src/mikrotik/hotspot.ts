@@ -9,6 +9,9 @@ import type { ProvisionAction, ProvisionTarget } from './provisioner';
 
 const MARK = 'BILLING-HOTSPOT';
 const SERVER_NAME = 'billing-hotspot';
+const LOGIN_DIR = 'billing-hotspot';
+const DROP_HTTPS_MARK = 'BILLING-HOTSPOT-DROP-HTTPS-CAPTIVE';
+const EXPIRED_LIST = 'billing-expired';
 const FALLBACK_IPS = [
   '185.199.108.153',
   '185.199.109.153',
@@ -58,10 +61,7 @@ async function ensureServer(api: RouterOSAPI): Promise<void> {
       `=profile=${env.HOTSPOT_PROFILE}`,
       '=disabled=false',
     ]);
-    return;
-  }
-
-  if (
+  } else if (
     String(existing.profile ?? '') !== env.HOTSPOT_PROFILE ||
     String(existing.interface ?? '') !== env.HOTSPOT_INTERFACE ||
     String(existing.name ?? '') !== SERVER_NAME ||
@@ -73,6 +73,20 @@ async function ensureServer(api: RouterOSAPI): Promise<void> {
       `=interface=${env.HOTSPOT_INTERFACE}`,
       `=profile=${env.HOTSPOT_PROFILE}`,
       '=disabled=false',
+    ]);
+  }
+
+  const profiles = await rosWrite(api, '/ip/hotspot/profile/print', [
+    `?name=${env.HOTSPOT_PROFILE}`,
+  ]);
+  const profile = profiles[0];
+  if (
+    profile &&
+    String(profile['html-directory-override'] ?? '') !== LOGIN_DIR
+  ) {
+    await rosWrite(api, '/ip/hotspot/profile/set', [
+      `=.id=${profile['.id']}`,
+      `=html-directory-override=${LOGIN_DIR}`,
     ]);
   }
 }
@@ -104,7 +118,8 @@ async function ensureWalledGarden(api: RouterOSAPI): Promise<void> {
 async function ensureLoginPage(api: RouterOSAPI): Promise<void> {
   if (!env.ISOLATION_REDIRECT_ADDRESS) return;
 
-  const files = await rosWrite(api, '/file/print', ['?name=hotspot/login.html']);
+  const loginPath = `${LOGIN_DIR}/login.html`;
+  const files = await rosWrite(api, '/file/print', [`?name=${loginPath}`]);
   if (files.length) return;
 
   const url =
@@ -114,7 +129,7 @@ async function ensureLoginPage(api: RouterOSAPI): Promise<void> {
   try {
     await rosWrite(api, '/tool/fetch', [
       `=url=${url}`,
-      '=dst-path=hotspot/login.html',
+      `=dst-path=${loginPath}`,
       '=duration=15s',
     ]);
   } catch (error) {
@@ -123,6 +138,35 @@ async function ensureLoginPage(api: RouterOSAPI): Promise<void> {
       url,
     });
   }
+}
+
+/**
+ * RouterOS mengarahkan probe captive portal HTTPS ke port 64875 yang tidak
+ * punya sertifikat valid. Untuk pelanggan di billing-expired, port itu kita
+ * blokir supaya OS jatuh ke probe HTTP dan mendapatkan halaman isolir.
+ * Backbone/infra tidak masuk address-list tersebut, jadi tidak terkena.
+ */
+async function ensureCaptiveHttpOnly(api: RouterOSAPI): Promise<void> {
+  const rows = await rosWrite(api, '/ip/firewall/filter/print');
+  for (const row of rows.filter((item) => item.comment === DROP_HTTPS_MARK)) {
+    await rosWrite(api, '/ip/firewall/filter/remove', [`=.id=${row['.id']}`]);
+  }
+
+  const firstInput = rows.find(
+    (row) => row.chain === 'input' && row.comment !== DROP_HTTPS_MARK,
+  );
+  // Hanya pelanggan ber-status expired/suspended yang perlu dipaksa memakai
+  // probe HTTP. Backbone/infra tidak masuk address-list ini, jadi tidak kena.
+  const params = [
+    '=chain=input',
+    `=src-address-list=${EXPIRED_LIST}`,
+    '=protocol=tcp',
+    '=dst-port=64875',
+    '=action=drop',
+    `=comment=${DROP_HTTPS_MARK}`,
+  ];
+  if (firstInput?.['.id']) params.push(`=place-before=${firstInput['.id']}`);
+  await rosWrite(api, '/ip/firewall/filter/add', params);
 }
 
 let infrastructurePromise: Promise<void> | undefined;
@@ -135,6 +179,7 @@ export function ensureHotspotInfrastructure(api: RouterOSAPI): Promise<void> {
       await ensureServer(api);
       await ensureWalledGarden(api);
       await ensureLoginPage(api);
+      await ensureCaptiveHttpOnly(api);
     })().catch((error) => {
       infrastructurePromise = undefined;
       throw error;
