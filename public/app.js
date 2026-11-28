@@ -390,14 +390,18 @@ async function loadTraffic(silent = false) {
       { label: 'Total transfer uplink', value: fmtBytes(summary.rxBytes + summary.txBytes), icon: 'activity', tone: 'amber' },
     ]);
 
+    const topCustomers = data.routers
+      .flatMap((router) => router.topCustomers)
+      .map((row, index) => ({ ...row, no: index + 1 }));
+
     renderTable('#traffic-table', [
-      { key: 'code', label: 'Kode' },
+      { key: 'no', label: 'No' },
       { key: 'name', label: 'Pelanggan', render: (row) => row.planName ? `${row.name} · ${row.planName}` : row.name },
       { key: 'ipAddress', label: 'IP' },
       { key: 'downloadBps', label: 'Download', html: (row) => rateCell(row.downloadBps, row.maxDownloadBps, '') },
       { key: 'uploadBps', label: 'Upload', html: (row) => rateCell(row.uploadBps, row.maxUploadBps, 'up') },
       { key: 'status', label: 'Status', badge: true },
-    ], data.routers.flatMap((router) => router.topCustomers));
+    ], topCustomers);
 
     renderTable('#interface-table', [
       { key: 'routerName', label: 'Router' },
