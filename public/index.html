@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261128r" />
+    <link rel="stylesheet" href="/style.css?v=20261128t" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -112,22 +112,31 @@
 
       <div class="layout">
         <nav>
+          <div class="nav-status" id="nav-status">
+            <div class="nav-status-head"><span class="nav-status-dot"></span><strong id="nav-status-text">Memeriksa sistem…</strong></div>
+            <div class="nav-status-line"><span><svg class="icon"><use href="#i-router"/></svg><strong id="nav-router-count">-</strong> router online</span></div>
+            <div class="nav-status-traffic">
+              <span class="down"><svg class="icon"><use href="#i-download"/></svg><strong id="nav-rx">-</strong></span>
+              <span class="up"><svg class="icon"><use href="#i-upload"/></svg><strong id="nav-tx">-</strong></span>
+            </div>
+          </div>
+
           <div class="nav-label">Operasional</div>
-          <button data-section="dashboard" class="active"><svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span></button>
-          <button data-section="customers"><svg class="icon"><use href="#i-users"/></svg><span>Pelanggan</span></button>
-          <button data-section="payments"><svg class="icon"><use href="#i-card"/></svg><span>Pembayaran</span></button>
-          <button data-section="plans"><svg class="icon"><use href="#i-box"/></svg><span>Paket</span></button>
-          <button data-section="routers"><svg class="icon"><use href="#i-router"/></svg><span>Router</span></button>
+          <button data-section="dashboard" data-tone="blue" class="active"><svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span></button>
+          <button data-section="customers" data-tone="purple"><svg class="icon"><use href="#i-users"/></svg><span>Pelanggan</span><span class="nav-badge" id="nav-count-customers">-</span></button>
+          <button data-section="payments" data-tone="green"><svg class="icon"><use href="#i-card"/></svg><span>Pembayaran</span></button>
+          <button data-section="plans" data-tone="amber"><svg class="icon"><use href="#i-box"/></svg><span>Paket</span></button>
+          <button data-section="routers" data-tone="cyan"><svg class="icon"><use href="#i-router"/></svg><span>Router</span><span class="nav-badge" id="nav-count-routers">-</span></button>
 
           <div class="nav-label">Keuangan</div>
-          <button data-section="invoices"><svg class="icon"><use href="#i-file"/></svg><span>Tagihan & invoice</span></button>
-          <button data-section="reports"><svg class="icon"><use href="#i-chart"/></svg><span>Laporan keuangan</span></button>
+          <button data-section="invoices" data-tone="indigo"><svg class="icon"><use href="#i-file"/></svg><span>Tagihan &amp; invoice</span><span class="nav-badge" id="nav-count-invoices">-</span></button>
+          <button data-section="reports" data-tone="rose"><svg class="icon"><use href="#i-chart"/></svg><span>Laporan keuangan</span></button>
 
           <div class="nav-label">Sistem</div>
-          <button data-section="backups"><svg class="icon"><use href="#i-database"/></svg><span>Backup & pulihkan</span></button>
-          <button data-section="settings"><svg class="icon"><use href="#i-settings"/></svg><span>Pengaturan aplikasi</span></button>
-          <button data-section="admins"><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen admin</span></button>
-          <button data-section="logs"><svg class="icon"><use href="#i-activity"/></svg><span>Log aktivitas</span></button>
+          <button data-section="backups" data-tone="slate"><svg class="icon"><use href="#i-database"/></svg><span>Backup &amp; pulihkan</span></button>
+          <button data-section="settings" data-tone="slate"><svg class="icon"><use href="#i-settings"/></svg><span>Pengaturan aplikasi</span></button>
+          <button data-section="admins" data-tone="rose"><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen admin</span></button>
+          <button data-section="logs" data-tone="amber"><svg class="icon"><use href="#i-activity"/></svg><span>Log aktivitas</span></button>
         </nav>
 
         <main>
@@ -537,6 +546,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261128r"></script>
+    <script type="module" src="/js/app.js?v=20261128t"></script>
   </body>
 </html>

@@ -21,6 +21,10 @@
   --danger-soft: #fdecec;
   --code-soft: #eef2ff;
   --code-text: #4338ca;
+  --purple-soft: #f3edff;
+  --indigo-soft: #ecebff;
+  --rose-soft: #ffe9ef;
+  --slate-soft: #eef2f7;
   --track: #e8eef6;
   --button-bg: linear-gradient(135deg, #2563eb, #0e7490);
   --header-bg: linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(246, 250, 255, 0.88));
@@ -873,7 +877,8 @@ td.actions button:first-child { margin-left: 0; }
   .chips { justify-content: center; }
   .layout { grid-template-columns: 1fr; padding: 16px; }
   nav { flex-direction: row; overflow-x: auto; }
-  nav button { white-space: nowrap; }
+  nav button { white-space: nowrap; width: auto; flex: 0 0 auto; }
+  .nav-status { display: none; }
   .tagline { display: none; }
   .search-box input { width: 180px; }
   .traffic-top-block .top-podium { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -911,6 +916,29 @@ nav {
   border-color: var(--line);
   box-shadow: var(--shadow);
 }
+.nav-status {
+  margin-bottom: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.nav-status-head { display: flex; align-items: center; gap: 8px; }
+.nav-status-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.nav-status.offline .nav-status-dot { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.nav-status-head strong { color: var(--title); font-size: 11px; }
+.nav-status-line { margin-top: 9px; color: var(--muted); font-size: 11px; }
+.nav-status-line span { display: inline-flex; align-items: center; gap: 5px; }
+.nav-status-line .icon { width: 13px; height: 13px; color: var(--icon-cyan); }
+.nav-status-line strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.nav-status-traffic { display: flex; gap: 8px; margin-top: 9px; }
+.nav-status-traffic > span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 8px; background: var(--surface-soft); color: var(--muted); font-size: 10px; }
+.nav-status-traffic .icon { width: 12px; height: 12px; }
+.nav-status-traffic .down .icon { color: var(--icon-blue); }
+.nav-status-traffic .up .icon { color: var(--ok); }
+.nav-status-traffic strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
 .nav-label {
   padding: 12px 12px 6px;
   color: var(--nav-label);
@@ -921,21 +949,35 @@ nav {
 }
 .nav-label:first-child { padding-top: 2px; }
 nav button {
+  --tone: var(--nav-text);
+  --tone-soft: var(--nav-hover);
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
   color: var(--nav-text);
   border-radius: 10px;
   padding: 11px 12px;
   font-size: 13px;
 }
-nav button .icon { width: 18px; height: 18px; opacity: 0.85; }
-nav button:hover { background: var(--nav-hover); color: var(--primary-dark); }
+nav button[data-tone="blue"] { --tone: var(--icon-blue); --tone-soft: var(--primary-soft); }
+nav button[data-tone="purple"] { --tone: var(--icon-purple); --tone-soft: var(--purple-soft); }
+nav button[data-tone="green"] { --tone: var(--ok); --tone-soft: var(--ok-soft); }
+nav button[data-tone="amber"] { --tone: var(--icon-amber); --tone-soft: var(--warn-soft); }
+nav button[data-tone="cyan"] { --tone: var(--icon-cyan); --tone-soft: var(--cyan-soft); }
+nav button[data-tone="indigo"] { --tone: var(--icon-indigo); --tone-soft: var(--indigo-soft); }
+nav button[data-tone="rose"] { --tone: var(--icon-rose); --tone-soft: var(--rose-soft); }
+nav button[data-tone="slate"] { --tone: var(--icon-slate); --tone-soft: var(--slate-soft); }
+nav button .icon { width: 18px; height: 18px; color: var(--tone); opacity: 0.9; }
+nav button:hover { background: var(--tone-soft); color: var(--tone); }
 nav button.active {
-  background: var(--nav-active);
-  color: var(--primary-dark);
+  background: var(--tone-soft);
+  color: var(--tone);
   box-shadow: none;
   font-weight: 700;
 }
-nav button.active .icon { color: var(--primary); opacity: 1; }
+nav button.active .icon { color: var(--tone); opacity: 1; }
 nav button.active::before {
   content: '';
   position: absolute;
@@ -944,7 +986,20 @@ nav button.active::before {
   bottom: 25%;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--primary);
+  background: var(--tone);
+}
+.nav-badge {
+  min-width: 22px;
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--tone);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 main .section > .panel + .panel { margin-top: 16px; }
@@ -958,18 +1013,7 @@ main .section > .panel + .panel { margin-top: 16px; }
   color: var(--primary);
 }
 
-/* Ikon dekoratif diberi warna berbeda supaya lebih mudah dikenali */
-nav button[data-section="dashboard"] > .icon { color: var(--icon-blue); }
-nav button[data-section="customers"] > .icon { color: var(--icon-purple); }
-nav button[data-section="payments"] > .icon { color: var(--icon-green); }
-nav button[data-section="plans"] > .icon { color: var(--icon-amber); }
-nav button[data-section="routers"] > .icon { color: var(--icon-cyan); }
-nav button[data-section="invoices"] > .icon { color: var(--icon-indigo); }
-nav button[data-section="reports"] > .icon { color: var(--icon-green); }
-nav button[data-section="backups"] > .icon { color: var(--icon-purple); }
-nav button[data-section="settings"] > .icon { color: var(--icon-slate); }
-nav button[data-section="admins"] > .icon { color: var(--icon-rose); }
-nav button[data-section="logs"] > .icon { color: var(--icon-rose); }
+/* Warna ikon sidebar diatur lewat atribut data-tone di blok navigasi atas. */
 
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-grid"]) { color: var(--icon-blue); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-users"]) { color: var(--icon-purple); }

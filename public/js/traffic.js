@@ -67,6 +67,23 @@ function renderTrafficHeadline(summary) {
   `;
 }
 
+function renderNavStatus(summary, offlineCount) {
+  const card = $('#nav-status');
+  if (!card) return;
+  card.classList.toggle('offline', offlineCount > 0);
+  const statusText = $('#nav-status-text');
+  if (statusText) statusText.textContent = offlineCount ? 'Ada router offline' : 'Sistem monitoring aktif';
+  const routerText = `${Number(summary.onlineRouters) || 0}/${Number(summary.totalRouters) || 0}`;
+  const routerCount = $('#nav-router-count');
+  if (routerCount) routerCount.textContent = routerText;
+  const rx = $('#nav-rx');
+  if (rx) rx.textContent = fmtBits(summary.rxBps);
+  const tx = $('#nav-tx');
+  if (tx) tx.textContent = fmtBits(summary.txBps);
+  const badge = $('#nav-count-routers');
+  if (badge) badge.textContent = routerText;
+}
+
 function updateToggle(button, expanded, label, enabled) {
   if (!button) return;
   button.disabled = !enabled;
@@ -238,6 +255,7 @@ export async function loadTraffic(silent = false) {
     const offline = data.routers.filter((router) => !router.online);
 
     renderTrafficHeadline(summary);
+    renderNavStatus(summary, offline.length);
 
     const topCustomers = data.routers
       .flatMap((router) => (router.topCustomers || []).map((row) => ({ ...row, routerName: router.name })))

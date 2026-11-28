@@ -41,6 +41,11 @@ export async function loadDashboard() {
 
   renderStats('#stats', cards);
 
+  const customerBadge = document.querySelector('#nav-count-customers');
+  if (customerBadge) customerBadge.textContent = String(data.summary.totalCustomers ?? '-');
+  const invoiceBadge = document.querySelector('#nav-count-invoices');
+  if (invoiceBadge) invoiceBadge.textContent = String((data.expiringSoon || []).length);
+
   renderTable('#expiring-table', [
     { key: 'code', label: 'Kode' },
     { key: 'name', label: 'Nama' },
