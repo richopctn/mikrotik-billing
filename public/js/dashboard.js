@@ -1,6 +1,6 @@
 import {
   api, fmtDate, fmtMoney, renderStats, renderTable, setWarningBanner,
-} from './core.js?v=20261128v';
+} from './core.js?v=20261128x';
 
 function decorateEmptyState(selector, icon, title, description, section, action) {
   const cell = document.querySelector(`${selector} tbody td`);

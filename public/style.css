@@ -638,10 +638,29 @@ button:disabled:hover { transform: none; box-shadow: none; }
 #recent-payment-table tbody td:nth-child(3) { font-weight: 700; }
 
 /* ---------- Data pelanggan ---------- */
-.customer-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 16px; }
-.customer-stats .stat { padding: 13px 15px; box-shadow: none; }
-.customer-stats .stat strong { font-size: 19px; }
-.customer-stats .stat-icon { width: 34px; height: 34px; }
+.customer-stats { margin-bottom: 16px; }
+.customer-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.customer-summary::before { content: ''; width: 3px; height: 28px; flex: 0 0 auto; border-radius: 999px; background: var(--button-bg); }
+.customer-summary .summary-item { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.customer-summary .summary-item > div { display: flex; align-items: baseline; gap: 7px; }
+.customer-summary .summary-item strong { color: var(--title); font-size: 18px; font-variant-numeric: tabular-nums; }
+.customer-summary .summary-item > div > span { color: var(--muted); font-size: 12px; }
+.customer-summary .summary-item.warn strong { color: var(--warn); }
+.customer-summary .summary-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 10px; }
+.customer-summary .summary-icon .icon { width: 17px; height: 17px; }
+.customer-summary .summary-icon.purple { background: var(--purple-soft); color: var(--icon-purple); }
+.customer-summary .summary-icon.green { background: var(--ok-soft); color: var(--ok); }
+.customer-summary .summary-icon.amber { background: var(--warn-soft); color: var(--warn); }
 
 .pagination { margin-top: 14px; gap: 12px; }
 .pagination button { min-width: 116px; }
@@ -1116,15 +1135,16 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
 
 /* ---------- Data pelanggan: tampilan kartu modern ---------- */
 .customer-panel { padding: 18px; }
-.customer-panel .panel-head { gap: 12px; }
+.customer-panel-head { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
 .customer-panel .panel-head .toolbar {
-  flex: 1 1 620px;
+  width: 100%;
   padding: 9px 11px;
   border-radius: 12px;
   background: var(--surface-soft);
   border: 1px solid var(--line);
 }
-.customer-head-right { justify-content: flex-end; gap: 14px; }
+.customer-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.customer-head-row > .muted { font-size: 12px; font-variant-numeric: tabular-nums; }
 .view-toggle {
   display: inline-flex;
   gap: 3px;
@@ -1145,11 +1165,11 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
   transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
@@ -1186,27 +1206,41 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
 .customer-card-name strong { display: block; font-size: 14px; line-height: 1.3; }
 .customer-card-name span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
 .customer-card-status { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-.customer-card-meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 12px;
-  padding: 11px 12px;
-  border-radius: 12px;
-  background: var(--surface-soft);
+.customer-card-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+.customer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 5px 8px;
   border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.customer-card-meta div { min-width: 0; }
-.customer-card-meta span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-.customer-card-meta strong { display: block; margin-top: 2px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer-chip .icon { width: 13px; height: 13px; flex: 0 0 auto; color: var(--muted); }
+.customer-chip.ip { border-color: transparent; background: var(--code-soft); color: var(--code-text); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.customer-card-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 11px; }
+.customer-card-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.customer-card-foot span::before { content: ''; width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: var(--icon-cyan); }
+.customer-card-foot span:first-child::before { background: var(--ok); }
 .customer-card-ip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 7px; background: var(--code-soft); color: var(--code-text); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
-.customer-card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.customer-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .customer-card-actions button { margin-left: 0; padding: 6px 9px; font-size: 11px; box-shadow: none; }
+.customer-card-actions button.icon-only { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; }
+.customer-card-actions button.icon-only .icon { width: 15px; height: 15px; }
 .customer-card-detail { margin: 0; }
 .customer-card-detail .detail-grid { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; font-size: 12px; }
 .customer-card-detail .detail-grid span { color: var(--muted); }
 .customer-card-detail .detail-grid strong { word-break: break-word; }
-.customer-empty { grid-column: 1 / -1; padding: 42px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 16px; background: var(--surface-soft); }
-.customer-empty .icon { width: 28px; height: 28px; margin-bottom: 8px; color: var(--primary); }
+.customer-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 42px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 16px; background: var(--surface-soft); }
+.customer-empty .icon { width: 30px; height: 30px; color: var(--primary); }
+.customer-empty strong { color: var(--title); font-size: 14px; }
+.customer-empty p { margin: 0 0 6px; font-size: 12px; }
 
 .customer-table-wrap { max-height: 620px; overflow: auto; }
 .customer-table-wrap thead th { position: sticky; top: 0; z-index: 1; }
@@ -1261,14 +1295,14 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
   /* Gaya kartu traffic sudah berlaku di semua layar (lihat blok utama CSS). */
 
   .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-  .customer-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .customer-summary { gap: 12px; padding: 10px 12px; }
+  .customer-summary::before { display: none; }
   .stat { padding: 13px; }
   .stat strong { font-size: 19px; }
 
   .customer-panel { padding: 12px; }
-  .customer-panel .panel-head { align-items: flex-start; }
+  .customer-panel-head { align-items: stretch; }
   .customer-panel .panel-head .toolbar {
-    flex: 1 1 100%;
     width: 100%;
     padding: 8px;
     gap: 6px;
@@ -1277,10 +1311,10 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
   .search-box input { width: 100%; }
   .toolbar select { flex: 1 1 130px; width: auto; min-width: 120px; }
   #customer-reload { flex: 0 0 auto; }
-  .customer-head-right { width: 100%; justify-content: space-between; }
+  .customer-head-row { width: 100%; }
   .customer-cards { grid-template-columns: minmax(0, 1fr); }
-  .customer-card { padding: 14px; }
-  .customer-card-meta { grid-template-columns: 1fr 1fr; }
+  .customer-card { padding: 12px; }
+  .customer-card-chips { gap: 5px; }
 
   .chart-row { grid-template-columns: 72px minmax(0, 1fr) 104px; gap: 7px; }
   .invoice-head { flex-direction: column; gap: 12px; }
@@ -1292,8 +1326,10 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
 
 @media (max-width: 520px) {
   .header-user > div:nth-child(2) { display: none; }
-  .customer-card-meta { grid-template-columns: 1fr; }
+  .customer-summary { gap: 9px 12px; }
+  .customer-summary .summary-item > div { flex-direction: column; gap: 0; }
   .customer-card-actions button { padding: 7px; }
+  .customer-card-actions button.icon-only { padding: 0; }
   .pagination button { min-width: 0; flex: 1 1 auto; }
   .top-podium,
   .traffic-top-block .top-podium { grid-template-columns: 1fr; }

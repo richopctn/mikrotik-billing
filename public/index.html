@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261128v" />
+    <link rel="stylesheet" href="/style.css?v=20261128x" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -227,10 +227,10 @@
             </div>
 
             <div id="customer-warning" class="hidden"></div>
-            <div id="customer-stats" class="grid customer-stats"></div>
+            <div id="customer-stats" class="customer-stats"></div>
 
             <section class="panel customer-panel">
-              <div class="panel-head row-between">
+              <div class="panel-head customer-panel-head">
                 <div class="toolbar">
                   <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="customer-search" placeholder="Cari kode/nama/IP/telepon" /></div>
                   <select id="customer-status-filter">
@@ -248,7 +248,7 @@
                   </select>
                   <button id="customer-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
                 </div>
-                <div class="row-between customer-head-right">
+                <div class="customer-head-row">
                   <span id="customer-page-info" class="muted">-</span>
                   <div class="view-toggle" role="group" aria-label="Tampilan data pelanggan">
                     <button type="button" id="customer-view-cards" class="small active"><svg class="icon"><use href="#i-grid"/></svg><span>Kartu</span></button>
@@ -546,6 +546,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261128v"></script>
+    <script type="module" src="/js/app.js?v=20261128x"></script>
   </body>
 </html>
