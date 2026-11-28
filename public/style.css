@@ -6,7 +6,7 @@
   --text: #172033;
   --text-soft: #475569;
   --title: #0f172a;
-  --muted: #718096;
+  --muted: #64748b;
   --line: #e6ebf2;
   --primary: #2563eb;
   --primary-dark: #1d4ed8;
@@ -22,10 +22,11 @@
   --code-soft: #eef2ff;
   --code-text: #4338ca;
   --track: #e8eef6;
-  --button-bg: linear-gradient(135deg, #2563eb, #0891b2);
+  --button-bg: linear-gradient(135deg, #2563eb, #0e7490);
+  --toast-text: #ffffff;
   --header-bg: linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(246, 250, 255, 0.88));
   --nav-text: #475569;
-  --nav-label: #94a3b8;
+  --nav-label: #64748b;
   --nav-hover: #f1f5fb;
   --nav-active: linear-gradient(135deg, #eaf1ff, #ecfeff);
   --glow-blue: rgba(37, 99, 235, 0.14);
@@ -65,10 +66,11 @@
   --code-soft: rgba(129, 140, 248, 0.16);
   --code-text: #a5b4fc;
   --track: #253248;
-  --button-bg: linear-gradient(135deg, #3b82f6, #0e7490);
+  --button-bg: linear-gradient(135deg, #2563eb, #0e7490);
+  --toast-text: #07101f;
   --header-bg: linear-gradient(90deg, rgba(21, 30, 48, 0.96), rgba(17, 25, 40, 0.9));
   --nav-text: #b6c4d9;
-  --nav-label: #64748b;
+  --nav-label: #94a3b8;
   --nav-hover: rgba(148, 163, 184, 0.12);
   --nav-active: linear-gradient(135deg, rgba(96, 165, 250, 0.2), rgba(34, 211, 238, 0.14));
   --glow-blue: rgba(96, 165, 250, 0.12);
@@ -219,8 +221,8 @@ button.ghost {
 }
 button.ghost:hover { background: var(--surface-soft); }
 button.small { padding: 7px 11px; font-size: 12px; }
-button.danger { background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: none; }
-button.ok { background: linear-gradient(135deg, #059669, #14b8a6); box-shadow: none; }
+button.danger { background: linear-gradient(135deg, #dc2626, #c2410c); box-shadow: none; }
+button.ok { background: linear-gradient(135deg, #047857, #0f766e); box-shadow: none; }
 button + button { margin-left: 8px; }
 .login-card button { width: 100%; margin-top: 8px; }
 .login-card button + button { margin-left: 0; }
@@ -606,7 +608,7 @@ td.actions button:first-child { margin-left: 0; }
   right: 24px;
   bottom: 24px;
   background: var(--ok);
-  color: #fff;
+  color: var(--toast-text);
   padding: 12px 17px;
   border-radius: 12px;
   font-weight: 600;
