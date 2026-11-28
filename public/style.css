@@ -913,6 +913,68 @@ main .section > .panel + .panel { margin-top: 16px; }
   .dashboard-grid > *,
   .traffic-grid > * { min-width: 0; }
   .table-wrap { max-width: 100%; }
+
+  /* Tabel traffic jadi kartu agar tidak perlu digeser ke samping di HP. */
+  #traffic-table,
+  #interface-table { display: block; width: 100%; }
+  #traffic-table thead,
+  #interface-table thead { display: none; }
+  #traffic-table tbody,
+  #interface-table tbody { display: block; }
+  #traffic-table tbody tr,
+  #interface-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 12px;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-soft);
+    white-space: normal;
+  }
+  #traffic-table tbody tr:last-child,
+  #interface-table tbody tr:last-child { margin-bottom: 0; }
+  #traffic-table tbody td,
+  #interface-table tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #traffic-table tbody td::before,
+  #interface-table tbody td::before {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  #traffic-table tbody td:nth-child(1)::before { content: 'No'; }
+  #traffic-table tbody td:nth-child(2)::before { content: 'Pelanggan'; }
+  #traffic-table tbody td:nth-child(3)::before { content: 'IP'; }
+  #traffic-table tbody td:nth-child(4)::before { content: 'Download'; }
+  #traffic-table tbody td:nth-child(5)::before { content: 'Upload'; }
+  #traffic-table tbody td:nth-child(6)::before { content: 'Status'; }
+  #interface-table tbody td:nth-child(1)::before { content: 'Router'; }
+  #interface-table tbody td:nth-child(2)::before { content: 'Interface'; }
+  #interface-table tbody td:nth-child(3)::before { content: 'Status'; }
+  #interface-table tbody td:nth-child(4)::before { content: 'RX'; }
+  #interface-table tbody td:nth-child(5)::before { content: 'TX'; }
+  #interface-table tbody td:nth-child(6)::before { content: 'Total RX'; }
+  #interface-table tbody td:nth-child(7)::before { content: 'Total TX'; }
+  #traffic-table tbody td:first-child,
+  #traffic-table tbody td:nth-child(2),
+  #interface-table tbody td:first-child,
+  #interface-table tbody td:nth-child(2) { grid-column: 1 / -1; }
+  #traffic-table tbody td:nth-child(2) { font-size: 13px; font-weight: 700; }
+  #traffic-table .rate { min-width: 0; }
+  #traffic-table .rate span { font-size: 12px; }
+
   .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .customer-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat { padding: 13px; }
