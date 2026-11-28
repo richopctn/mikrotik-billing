@@ -32,7 +32,12 @@ export interface RouterCredentials {
   rejectUnauthorized: boolean;
 }
 
-export function credentialsFromRouter(router: RouterDevice): RouterCredentials {
+export type RouterCredentialFields = Pick<
+  RouterDevice,
+  'host' | 'port' | 'user' | 'passwordEncrypted' | 'useTls' | 'rejectUnauthorized'
+>;
+
+export function credentialsFromRouter(router: RouterCredentialFields): RouterCredentials {
   return {
     host: router.host,
     port: router.port,

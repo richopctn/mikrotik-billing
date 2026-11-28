@@ -7,6 +7,8 @@ const state = {
   plans: [],
 };
 
+let trafficTimer = null;
+
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (char) => ({
     '&': '&amp;',
@@ -39,6 +41,30 @@ const fmtDate = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
   return date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+};
+
+const fmtBits = (value) => {
+  const bits = Number(value || 0);
+  const units = ['bps', 'Kbps', 'Mbps', 'Gbps'];
+  let index = 0;
+  let amount = bits;
+  while (amount >= 1000 && index < units.length - 1) {
+    amount /= 1000;
+    index += 1;
+  }
+  return `${amount.toFixed(amount >= 100 || index === 0 ? 0 : 1)} ${units[index]}`;
+};
+
+const fmtBytes = (value) => {
+  const bytes = Number(value || 0);
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let index = 0;
+  let amount = bytes;
+  while (amount >= 1024 && index < units.length - 1) {
+    amount /= 1024;
+    index += 1;
+  }
+  return `${amount.toFixed(amount >= 100 || index === 0 ? 0 : 1)} ${units[index]}`;
 };
 
 const toLocalInput = (value) => {
@@ -136,6 +162,29 @@ function renderTable(tableSelector, columns, rows, actions = []) {
   });
 }
 
+function renderStats(selector, cards) {
+  const grid = $(selector);
+  grid.innerHTML = '';
+  cards.forEach((card) => {
+    const div = document.createElement('div');
+    div.className = 'stat';
+
+    const text = document.createElement('div');
+    const span = document.createElement('span');
+    span.textContent = card.label;
+    const strong = document.createElement('strong');
+    strong.textContent = card.value;
+    text.append(span, strong);
+
+    const badge = document.createElement('div');
+    badge.className = `stat-icon ${card.tone}`;
+    badge.innerHTML = icon(card.icon);
+
+    div.append(text, badge);
+    grid.appendChild(div);
+  });
+}
+
 function closeModal() {
   $('#modal').classList.add('hidden');
   $('#modal-form').onsubmit = null;
@@ -228,6 +277,7 @@ async function loadMeta() {
 }
 
 function logout() {
+  stopTrafficPolling();
   state.token = '';
   state.admin = null;
   localStorage.removeItem('billing_token');
@@ -269,6 +319,9 @@ function showSection(name) {
     logs: loadLogs,
   };
 
+  if (name === 'dashboard') startTrafficPolling();
+  else stopTrafficPolling();
+
   if (loaders[name]) loaders[name]().catch((error) => showToast(error.message, true));
 }
 
@@ -282,26 +335,7 @@ async function loadDashboard() {
     { label: 'Pendapatan bulan ini', value: `Rp ${fmtMoney(data.summary.revenueThisMonth)}`, icon: 'wallet', tone: 'cyan' },
   ];
 
-  const grid = $('#stats');
-  grid.innerHTML = '';
-  cards.forEach((card) => {
-    const div = document.createElement('div');
-    div.className = 'stat';
-
-    const text = document.createElement('div');
-    const span = document.createElement('span');
-    span.textContent = card.label;
-    const strong = document.createElement('strong');
-    strong.textContent = card.value;
-    text.append(span, strong);
-
-    const badge = document.createElement('div');
-    badge.className = `stat-icon ${card.tone}`;
-    badge.innerHTML = icon(card.icon);
-
-    div.append(text, badge);
-    grid.appendChild(div);
-  });
+  renderStats('#stats', cards);
 
   renderTable('#expiring-table', [
     { key: 'code', label: 'Kode' },
@@ -317,6 +351,75 @@ async function loadDashboard() {
     { key: 'status', label: 'Status', badge: true },
     { key: 'paidAt', label: 'Waktu bayar', render: (row) => fmtDate(row.paidAt) },
   ], data.recentPayments);
+}
+
+function rateCell(bps, maxBps, tone) {
+  const value = Number(bps || 0);
+  const limit = Number(maxBps || 0);
+  const width = limit > 0 ? Math.min(100, Math.round((value / limit) * 100)) : 0;
+  return `<div class="rate"><span>${fmtBits(value)}</span><div class="meter ${tone}"><i style="width:${width}%"></i></div></div>`;
+}
+
+async function loadTraffic(silent = false) {
+  try {
+    const data = await api('/traffic');
+    const summary = data.summary;
+    const offline = data.routers.filter((router) => !router.online);
+
+    renderStats('#traffic-summary', [
+      { label: 'Download uplink', value: fmtBits(summary.rxBps), icon: 'download', tone: 'cyan' },
+      { label: 'Upload uplink', value: fmtBits(summary.txBps), icon: 'upload', tone: 'green' },
+      { label: 'Pelanggan bertraffic', value: summary.activeCustomers, icon: 'users', tone: '' },
+      { label: 'Total transfer uplink', value: fmtBytes(summary.rxBytes + summary.txBytes), icon: 'activity', tone: 'amber' },
+    ]);
+
+    renderTable('#traffic-table', [
+      { key: 'code', label: 'Kode' },
+      { key: 'name', label: 'Pelanggan', render: (row) => row.planName ? `${row.name} · ${row.planName}` : row.name },
+      { key: 'ipAddress', label: 'IP' },
+      { key: 'downloadBps', label: 'Download', html: (row) => rateCell(row.downloadBps, row.maxDownloadBps, '') },
+      { key: 'uploadBps', label: 'Upload', html: (row) => rateCell(row.uploadBps, row.maxUploadBps, 'up') },
+      { key: 'status', label: 'Status', badge: true },
+    ], data.routers.flatMap((router) => router.topCustomers));
+
+    renderTable('#interface-table', [
+      { key: 'routerName', label: 'Router' },
+      { key: 'name', label: 'Interface', render: (row) => row.comment ? `${row.name} · ${row.comment}` : row.name },
+      { key: 'running', label: 'Status', html: (row) => `<span class="badge ${row.running ? 'ONLINE' : 'OFFLINE'}">${row.running ? 'UP' : 'DOWN'}</span>` },
+      { key: 'rxBps', label: 'RX', render: (row) => fmtBits(row.rxBps) },
+      { key: 'txBps', label: 'TX', render: (row) => fmtBits(row.txBps) },
+      { key: 'rxBytes', label: 'Total RX', render: (row) => fmtBytes(row.rxBytes) },
+      { key: 'txBytes', label: 'Total TX', render: (row) => fmtBytes(row.txBytes) },
+    ], data.routers.flatMap((router) =>
+      router.interfaces.map((item) => ({ ...item, routerName: router.name })),
+    ));
+
+    $('#traffic-live').classList.toggle('offline', offline.length > 0);
+    $('#traffic-live-text').textContent = offline.length ? 'Router offline' : 'Live';
+    $('#traffic-time').textContent = `${new Date(data.generatedAt).toLocaleTimeString('id-ID')} · ${data.summary.onlineRouters}/${data.summary.totalRouters} router`;
+    $('#traffic-error').textContent = offline
+      .map((router) => `${router.name}: ${router.error}`)
+      .join(' • ');
+  } catch (error) {
+    $('#traffic-live').classList.add('offline');
+    $('#traffic-live-text').textContent = 'Offline';
+    $('#traffic-error').textContent = error.message;
+    if (!silent) showToast(error.message, true);
+  }
+}
+
+function startTrafficPolling() {
+  stopTrafficPolling();
+  loadTraffic(true);
+  trafficTimer = setInterval(() => {
+    const section = document.getElementById('section-dashboard');
+    if (section && !section.classList.contains('hidden')) loadTraffic(true);
+  }, 5000);
+}
+
+function stopTrafficPolling() {
+  if (trafficTimer) clearInterval(trafficTimer);
+  trafficTimer = null;
 }
 
 function customerForm(row) {
@@ -841,5 +944,6 @@ $('#plan-add').addEventListener('click', () => planForm(null));
 $('#router-add').addEventListener('click', () => routerForm(null));
 $('#payment-reload').addEventListener('click', () => loadPayments().catch((e) => showToast(e.message, true)));
 $('#payment-filter').addEventListener('change', () => loadPayments().catch((e) => showToast(e.message, true)));
+$('#traffic-reload').addEventListener('click', () => loadTraffic());
 
 if (state.token) enterApp();

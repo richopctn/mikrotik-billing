@@ -264,6 +264,65 @@ main { min-width: 0; }
 .stat-icon.amber { background: #fef3e2; color: var(--warn); }
 .stat-icon.cyan { background: #e6f9fc; color: #0891b2; }
 
+/* ---------- Dashboard panels & traffic live ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.panel-head { margin-bottom: 14px; }
+.panel-head h2 { margin: 0; }
+.panel-head p { margin: 5px 0 0; }
+.panel h3 { margin: 0 0 10px; }
+.panel .table-wrap { box-shadow: none; }
+
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.dashboard-grid,
+.traffic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.traffic-panel { margin-bottom: 16px; }
+.traffic-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #e7f8f1;
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 700;
+}
+.live-badge.offline { background: #fdecec; color: var(--danger); }
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-pulse 1.8s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.traffic-summary { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+.traffic-summary .stat { padding: 14px; box-shadow: none; }
+.traffic-summary .stat strong { font-size: 19px; }
+.traffic-summary .stat-icon { width: 36px; height: 36px; }
+
+.rate { display: flex; flex-direction: column; gap: 5px; min-width: 108px; font-size: 12px; font-weight: 600; }
+.meter { height: 5px; border-radius: 999px; background: #e8eef6; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--cyan)); }
+.meter.up i { background: linear-gradient(90deg, var(--ok), #14b8a6); }
+
 .table-wrap {
   overflow-x: auto;
   background: var(--surface);
@@ -325,6 +384,12 @@ td.actions button:first-child { margin-left: 0; }
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 .toast.error { background: var(--danger); box-shadow: 0 12px 28px rgba(220, 38, 38, 0.25); }
+
+@media (max-width: 1100px) {
+  .dashboard-grid,
+  .traffic-grid { grid-template-columns: 1fr; }
+  .traffic-status { width: 100%; }
+}
 
 @media (max-width: 900px) {
   .login-wrap { grid-template-columns: 1fr; gap: 24px; max-width: 460px; }

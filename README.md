@@ -15,7 +15,8 @@ Sistem billing pelanggan **static IP** yang terintegrasi dengan **MikroTik Route
 - Pembayaran disetujui → masa aktif diperpanjang otomatis **tanpa memotong** sisa masa aktif.
 - **Job jatuh tempo** otomatis tiap 60 detik (bisa diatur).
 - Endpoint **publik** untuk pelanggan mengirim bukti bayar memakai kode pelanggan.
-- Dashboard ringkas, audit log, autentikasi JWT, password router dienkripsi AES-256-GCM.
+- Dashboard ringkas dengan **traffic live** (rate uplink/interface dan pelanggan teraktif dari `/interface/print` + `/queue/simple/print`, di-poll tiap 5 detik).
+- Audit log, autentikasi JWT, password router dienkripsi AES-256-GCM.
 - UI web sederhana di `public/`.
 
 ## Arsitektur singkat
@@ -189,6 +190,9 @@ Ganti `admin123` sesuai `.env`. Simpan `data.token`, lalu:
 curl http://localhost:3000/api/dashboard \
   -H 'Authorization: Bearer <TOKEN>'
 
+curl http://localhost:3000/api/traffic \
+  -H 'Authorization: Bearer <TOKEN>'
+
 curl http://localhost:3000/api/customers \
   -H 'Authorization: Bearer <TOKEN>'
 
@@ -222,6 +226,7 @@ curl -X POST http://localhost:3000/api/public/payments \
 | POST | `/api/payments/:id/{approve,reject}` | Verifikasi pembayaran |
 | POST | `/api/public/payments` | Kirim bukti bayar publik |
 | GET | `/api/dashboard` | Ringkasan |
+| GET | `/api/traffic` | Traffic live (rate uplink/interface + top pelanggan) |
 | GET | `/api/audit-logs` | Log aktivitas |
 
 Semua endpoint kecuali `/api/auth/login` dan `/api/public/payments` memerlukan header `Authorization: Bearer <TOKEN>`.

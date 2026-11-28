@@ -7,6 +7,7 @@ import paymentRoutes from './payment.routes';
 import planRoutes from './plan.routes';
 import publicRoutes from './public.routes';
 import routerRoutes from './router.routes';
+import trafficRoutes from './traffic.routes';
 
 const router = Router();
 
@@ -14,6 +15,7 @@ router.use('/auth', authRoutes);
 router.use('/public', publicRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/routers', routerRoutes);
+router.use('/traffic', trafficRoutes);
 router.use('/plans', planRoutes);
 router.use('/customers', customerRoutes);
 router.use('/payments', paymentRoutes);
