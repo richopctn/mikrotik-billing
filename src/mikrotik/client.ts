@@ -1,4 +1,3 @@
-import type { TlsOptions } from 'tls';
 import type { RouterDevice } from '@prisma/client';
 import { RouterOSAPI } from 'node-routeros';
 import { decryptSecret } from '../lib/crypto';
@@ -41,8 +40,7 @@ export async function withRouterApi<T>(
   if (credentials.useTls) {
     options.tls = {
       rejectUnauthorized: credentials.rejectUnauthorized,
-      servername: credentials.host,
-    } satisfies TlsOptions;
+    };
   }
 
   const api = new RouterOSAPI(options);

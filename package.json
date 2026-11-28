@@ -41,5 +41,12 @@
   },
   "engines": {
     "node": ">=18.18"
+  },
+  "allowScripts": {
+    "@prisma/client@6.16.2": true,
+    "@prisma/engines@6.16.2": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "prisma@6.16.2": true
   }
 }

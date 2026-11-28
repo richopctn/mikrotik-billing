@@ -1,7 +1,5 @@
-/** Baris hasil `print` dari API MikroTik. */
-export type RosRow = Record<string, string>;
-
-/** Balasan generik perintah API MikroTik. */
-export interface RosResponse extends RosRow {
+/** Balasan generik perintah API MikroTik (print/add/remove). */
+export interface RosResponse {
+  [key: string]: string | undefined;
   ret?: string;
 }

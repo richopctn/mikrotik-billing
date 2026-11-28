@@ -1,6 +1,6 @@
 import type { RouterOSAPI } from 'node-routeros';
 import { logger } from '../lib/logger';
-import type { RosRow } from '../types/ros';
+import type { RosResponse } from '../types/ros';
 import {
   credentialsFromRouter,
   rosWrite,
@@ -48,17 +48,17 @@ async function findAddressListId(
   list: string,
   address: string,
 ): Promise<string | undefined> {
-  const rows = (await rosWrite(api, '/ip/firewall/address-list/print', [
+  const rows: RosResponse[] = await rosWrite(api, '/ip/firewall/address-list/print', [
     `?list=${list}`,
     `?address=${address}`,
-  ])) as RosRow[];
+  ]);
   return rows[0]?.['.id'];
 }
 
 async function findQueueId(api: RouterOSAPI, name: string): Promise<string | undefined> {
-  const rows = (await rosWrite(api, '/queue/simple/print', [
+  const rows: RosResponse[] = await rosWrite(api, '/queue/simple/print', [
     `?name=${name}`,
-  ])) as RosRow[];
+  ]);
   return rows[0]?.['.id'];
 }
 
