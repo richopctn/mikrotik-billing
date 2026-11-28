@@ -2,7 +2,7 @@ import {
   $, api, closeModal, loadMeta, logout, showToast, state,
 } from './core.js';
 import { initCustomers, loadCustomers } from './customers.js';
-import { loadDashboard } from './dashboard.js';
+import { loadDashboard } from './dashboard.js?v=20261128g';
 import { initPayments, loadPayments } from './payments.js';
 import { planForm, loadPlans } from './plans.js';
 import { routerForm, loadRouters } from './routers.js';

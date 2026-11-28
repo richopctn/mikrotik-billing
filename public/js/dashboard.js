@@ -13,9 +13,6 @@ export async function loadDashboard() {
   const cards = [
     { label: 'Total pelanggan', value: data.summary.totalCustomers, icon: 'users', tone: '' },
     { label: 'Aktif', value: data.summary.activeCustomers, icon: 'check', tone: 'green' },
-    { label: 'Expired', value: data.summary.expiredCustomers, icon: 'alert', tone: 'red' },
-    { label: 'Pending bayar', value: data.summary.pendingPayments, icon: 'card', tone: 'amber' },
-    { label: 'Pendapatan bulan ini', value: `Rp ${fmtMoney(data.summary.revenueThisMonth)}`, icon: 'wallet', tone: 'cyan' },
   ];
 
   renderStats('#stats', cards);
