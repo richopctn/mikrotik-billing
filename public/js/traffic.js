@@ -1,9 +1,12 @@
 import {
-  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, renderStats, showToast,
+  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, showToast,
 } from './core.js';
 
 let trafficTimer = null;
 let historyTimer = null;
+let showAllTop = false;
+let showAllInterfaces = false;
+let latestRouters = [];
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const MEDAL_TONES = ['gold', 'silver', 'bronze'];
@@ -55,6 +58,24 @@ function rateCells(row) {
   </div>`;
 }
 
+function renderTrafficHeadline(summary) {
+  $('#traffic-headline').innerHTML = `
+    <span class="headline-item down"><svg class="icon"><use href="#i-download"/></svg><strong>${escapeHtml(fmtBits(summary.rxBps))}</strong><span>Download</span></span>
+    <span class="headline-item up"><svg class="icon"><use href="#i-upload"/></svg><strong>${escapeHtml(fmtBits(summary.txBps))}</strong><span>Upload</span></span>
+    <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>bertraffic</span></span>
+    <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer</span></span>
+  `;
+}
+
+function updateToggle(button, expanded, label, enabled) {
+  if (!button) return;
+  button.disabled = !enabled;
+  button.dataset.hasMore = String(enabled);
+  button.setAttribute('aria-expanded', String(expanded));
+  const text = button.querySelector('span');
+  if (text) text.textContent = expanded ? 'Sembunyikan' : label;
+}
+
 function topCard(row, index) {
   return `<article class="top-card">
     <div class="top-card-head">
@@ -85,13 +106,16 @@ function topRow(row, index) {
 
 function renderTopCustomers(rows) {
   const target = $('#traffic-top');
+  const hasMore = rows.length > 3;
+  updateToggle($('#top-more-toggle'), showAllTop, 'Lihat semua', hasMore);
   if (!rows.length) {
     target.innerHTML = '<p class="muted top-empty">Belum ada pelanggan bertraffic 5 menit terakhir.</p>';
     return;
   }
   const featured = rows.slice(0, 3).map(topCard).join('');
   const rest = rows.slice(3).map((row, index) => topRow(row, index + 3)).join('');
-  target.innerHTML = `<div class="top-podium">${featured}</div>${rest ? `<div class="top-rest">${rest}</div>` : ''}`;
+  const restClass = showAllTop ? 'top-rest' : 'top-rest hidden';
+  target.innerHTML = `<div class="top-podium">${featured}</div>${rest ? `<div class="${restClass}">${rest}</div>` : ''}`;
 }
 
 function isUplink(router, item) {
@@ -133,14 +157,29 @@ function interfaceRow(item, router, maxRate) {
   </article>`;
 }
 
-function routerGroup(router) {
-  const interfaces = sortedInterfaces(router);
+function compactInterfaceRow(item, router, maxRate) {
+  const running = Boolean(item.running);
+  const role = isUplink(router, item) ? '<span class="iface-role">UPLINK</span>' : '';
+  const { percent } = rateInfo(item.rxBps, maxRate);
+  return `<article class="iface-compact-row${running ? '' : ' down'}">
+    <span class="iface-dot ${running ? 'up' : 'down'}" role="img" aria-label="${running ? 'UP' : 'DOWN'}"></span>
+    <div class="iface-compact-main">
+      <div class="iface-compact-name">${escapeHtml(item.name)}${role}</div>
+      <div class="iface-compact-meter"><i style="width:${percent ?? 0}%"></i></div>
+    </div>
+    <div class="iface-compact-rates"><span>↓ ${fmtBits(item.rxBps)}</span><span>↑ ${fmtBits(item.txBps)}</span></div>
+  </article>`;
+}
+
+function routerGroup(router, limit = Infinity) {
+  const all = sortedInterfaces(router);
+  const interfaces = all.slice(0, limit);
   const maxRate = Math.max(
     1,
-    ...interfaces.flatMap((item) => [Number(item.rxBps) || 0, Number(item.txBps) || 0]),
+    ...all.flatMap((item) => [Number(item.rxBps) || 0, Number(item.txBps) || 0]),
   );
-  const up = interfaces.filter((item) => item.running).length;
-  const down = interfaces.length - up;
+  const up = all.filter((item) => item.running).length;
+  const down = all.length - up;
   const uplink = router.uplink
     ? `<span class="iface-summary-chip">Uplink: <strong>${escapeHtml(router.uplink)}</strong></span>`
     : '';
@@ -148,7 +187,9 @@ function routerGroup(router) {
     ? `<p class="muted iface-offline">Router offline — data interface tidak tersedia${router.error ? `: ${escapeHtml(router.error)}` : ''}.</p>`
     : !interfaces.length
       ? '<p class="muted iface-offline">Tidak ada interface terdeteksi.</p>'
-      : interfaces.map((item) => interfaceRow(item, router, maxRate)).join('');
+      : interfaces.map((item) => (limit === Infinity
+        ? interfaceRow(item, router, maxRate)
+        : compactInterfaceRow(item, router, maxRate))).join('');
 
   return `<section class="iface-group">
     <div class="iface-group-head row-between">
@@ -166,13 +207,28 @@ function routerGroup(router) {
   </section>`;
 }
 
+function renderRouterSummary(routers) {
+  $('#router-summary').innerHTML = routers.length
+    ? routers.map((router) => `<span class="router-chip ${router.online ? 'online' : 'offline'}"><i></i>${escapeHtml(router.name)} · ${router.online ? 'ONLINE' : 'OFFLINE'}</span>`).join('')
+    : '<span class="muted">Belum ada router terdaftar.</span>';
+}
+
 function renderInterfaces(routers) {
   const target = $('#interface-table');
+  const totalInterfaces = routers.reduce((sum, router) => sum + (router.interfaces || []).length, 0);
+  const hasMore = routers.length > 1 || totalInterfaces > 3;
+  updateToggle($('#iface-more-toggle'), showAllInterfaces, 'Lihat interface', hasMore);
+
   if (!routers.length) {
     target.innerHTML = '<p class="muted top-empty">Belum ada router terdaftar.</p>';
     return;
   }
-  target.innerHTML = routers.map(routerGroup).join('');
+
+  const source = showAllInterfaces
+    ? routers
+    : [routers.find((router) => router.online) || routers[0]];
+  const limit = showAllInterfaces ? Infinity : 3;
+  target.innerHTML = source.map((router) => routerGroup(router, limit)).join('');
 }
 
 export async function loadTraffic(silent = false) {
@@ -181,12 +237,7 @@ export async function loadTraffic(silent = false) {
     const summary = data.summary;
     const offline = data.routers.filter((router) => !router.online);
 
-    renderStats('#traffic-summary', [
-      { label: 'Download uplink', value: fmtBits(summary.rxBps), icon: 'download', tone: 'cyan' },
-      { label: 'Upload uplink', value: fmtBits(summary.txBps), icon: 'upload', tone: 'green' },
-      { label: 'Pelanggan bertraffic', value: summary.activeCustomers, icon: 'users', tone: '' },
-      { label: 'Total transfer uplink', value: fmtBytes(summary.rxBytes + summary.txBytes), icon: 'activity', tone: 'amber' },
-    ]);
+    renderTrafficHeadline(summary);
 
     const topCustomers = data.routers
       .flatMap((router) => (router.topCustomers || []).map((row) => ({ ...row, routerName: router.name })))
@@ -195,7 +246,9 @@ export async function loadTraffic(silent = false) {
 
     renderTopCustomers(topCustomers);
 
-    renderInterfaces(data.routers);
+    latestRouters = data.routers;
+    renderRouterSummary(latestRouters);
+    renderInterfaces(latestRouters);
 
     $('#traffic-live').classList.toggle('offline', offline.length > 0);
     $('#traffic-live-text').textContent = offline.length ? 'Router offline' : 'Live';
@@ -263,6 +316,30 @@ export async function loadTrafficHistory(silent = false) {
     if (!silent) showToast(error.message, true);
   }
 }
+
+function setupTrafficToggles() {
+  const topButton = $('#top-more-toggle');
+  if (topButton) {
+    topButton.addEventListener('click', () => {
+      showAllTop = !showAllTop;
+      const rest = $('#traffic-top .top-rest');
+      if (rest) rest.classList.toggle('hidden', !showAllTop);
+      updateToggle(topButton, showAllTop, 'Lihat semua', topButton.dataset.hasMore === 'true');
+    });
+  }
+
+  const interfaceButton = $('#iface-more-toggle');
+  if (interfaceButton) {
+    interfaceButton.addEventListener('click', () => {
+      showAllInterfaces = !showAllInterfaces;
+      const target = $('#interface-table');
+      target.classList.toggle('iface-compact', !showAllInterfaces);
+      target.classList.toggle('iface-expanded', showAllInterfaces);
+      renderInterfaces(latestRouters);
+    });
+  }
+}
+setupTrafficToggles();
 
 export function startTrafficPolling() {
   stopTrafficPolling();

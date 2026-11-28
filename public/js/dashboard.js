@@ -3,6 +3,13 @@ import {
 } from './core.js';
 
 export async function loadDashboard() {
+  const dateTarget = document.querySelector('#dashboard-date');
+  if (dateTarget) {
+    dateTarget.textContent = new Date().toLocaleDateString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    });
+  }
+
   const [dashboardResult, customersResult] = await Promise.allSettled([
     api('/dashboard'),
     api('/customers?limit=100'),

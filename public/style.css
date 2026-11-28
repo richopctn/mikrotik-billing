@@ -329,15 +329,18 @@ main { min-width: 0; }
 .panel .table-wrap { box-shadow: none; }
 
 .stats-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.dashboard-grid,
-.traffic-grid {
+.dashboard-date { font-size: 12px; text-align: right; }
+.dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
   align-items: start;
 }
-.dashboard-grid > *,
-.traffic-grid > * { min-width: 0; }
+.dashboard-grid > * { min-width: 0; }
+.dashboard-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dashboard-bottom .panel { display: flex; flex-direction: column; min-height: 210px; }
+.dashboard-bottom .table-wrap { flex: 1; }
+.dashboard-bottom tbody tr:only-child td { padding: 28px 10px; color: var(--muted); text-align: center; }
 .traffic-panel { margin: 18px 0 16px; }
 .traffic-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
@@ -365,10 +368,37 @@ main { min-width: 0; }
   50% { opacity: 0.3; }
 }
 
-.traffic-summary { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
-.traffic-summary .stat { padding: 14px; box-shadow: none; }
-.traffic-summary .stat strong { font-size: 19px; }
-.traffic-summary .stat-icon { width: 36px; height: 36px; }
+.traffic-headline { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.headline-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.headline-item .icon { width: 14px; height: 14px; }
+.headline-item strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.headline-item.down .icon { color: var(--icon-blue); }
+.headline-item.up .icon { color: var(--ok); }
+.headline-item.users .icon { color: var(--icon-purple); }
+.headline-item.bytes .icon { color: var(--icon-amber); }
+
+.traffic-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.traffic-hero > * { min-width: 0; }
+.traffic-hero-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.traffic-hero h3 { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--title); font-size: 13px; }
+.traffic-hero h3 > .icon { width: 16px; height: 16px; }
+.traffic-hero-chart h3 > .icon { color: var(--icon-rose); }
+.traffic-hero-top h3 > .icon { color: var(--icon-purple); }
+.router-panel h3 > .icon { color: var(--icon-cyan); }
+.dashboard-date + * { min-width: 0; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled:hover { transform: none; box-shadow: none; }
 
 .rate { display: flex; flex-direction: column; gap: 5px; min-width: 108px; font-size: 12px; font-weight: 600; }
 .meter { height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; }
@@ -460,6 +490,21 @@ main { min-width: 0; }
 
 /* Interface router dikelompokkan per router dengan status dot dan meter traffic. */
 .iface-list { display: grid; gap: 14px; }
+.router-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.router-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 10px; }
+.router-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.router-chip.online i { background: var(--ok); }
+.router-chip.offline i { background: var(--danger); }
+.iface-compact .iface-group { padding: 10px; }
+.iface-compact-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.iface-compact-row.down { opacity: 0.72; border-style: dashed; }
+.iface-compact-row .iface-dot { margin-top: 0; width: 7px; height: 7px; }
+.iface-compact-main { min-width: 0; }
+.iface-compact-name { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; color: var(--title); font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+.iface-compact-meter { height: 4px; margin-top: 4px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.iface-compact-meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--icon-blue), var(--cyan)); }
+.iface-compact-row.down .iface-compact-meter i { background: var(--muted); }
+.iface-compact-rates { display: flex; gap: 8px; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .iface-group { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); }
 .iface-group-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .iface-group-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -716,8 +761,9 @@ td.actions button:first-child { margin-left: 0; }
 }
 .sync-error-link .icon { width: 13px; height: 13px; }
 
-.traffic-history-title { display: flex; align-items: center; gap: 7px; margin: 16px 0 8px; color: var(--title); font-size: 12px; font-weight: 700; }
-.traffic-history-title > .icon { width: 15px; height: 15px; color: var(--icon-rose); }
+.traffic-hero-top .top-podium { grid-template-columns: 1fr; }
+.traffic-hero-top .top-card { padding: 11px 12px; }
+.traffic-hero-top .top-rates { margin-top: 8px; }
 .traffic-history {
   margin: 0;
   padding: 12px 14px;
@@ -730,7 +776,7 @@ td.actions button:first-child { margin-left: 0; }
 .sparkline-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
 .sparkline-legend .legend-rx { background: var(--primary); }
 .sparkline-legend .legend-tx { background: var(--ok); }
-.sparkline { display: block; width: 100%; height: 100px; margin-top: 8px; }
+.sparkline { display: block; width: 100%; height: 140px; margin-top: 8px; }
 .sparkline-axis { stroke: var(--line); stroke-width: 1; }
 .sparkline polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sparkline-rx { stroke: var(--primary); }
@@ -791,8 +837,8 @@ td.actions button:first-child { margin-left: 0; }
 .audit-toolbar .date-filter input { display: inline-block; width: 150px; }
 
 @media (max-width: 1100px) {
-  .dashboard-grid,
-  .traffic-grid { grid-template-columns: 1fr; }
+  .dashboard-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .traffic-hero { grid-template-columns: 1fr; }
   .traffic-status { width: 100%; }
 }
 
@@ -1138,9 +1184,9 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
   .page-title h2 { font-size: 17px; }
   .page-title h2 > .icon { width: 24px; height: 24px; }
   .dashboard-grid,
-  .traffic-grid { grid-template-columns: minmax(0, 1fr); }
-  .dashboard-grid > *,
-  .traffic-grid > * { min-width: 0; }
+  .dashboard-bottom { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-grid > * { min-width: 0; }
+  .dashboard-date { text-align: left; }
   .table-wrap { max-width: 100%; }
 
   /* Gaya kartu traffic sudah berlaku di semua layar (lihat blok utama CSS). */

@@ -2,7 +2,7 @@ import {
   $, api, closeModal, loadMeta, logout, showToast, state,
 } from './core.js';
 import { initCustomers, loadCustomers } from './customers.js';
-import { loadDashboard } from './dashboard.js?v=20261128g';
+import { loadDashboard } from './dashboard.js?v=20261128q';
 import { initPayments, loadPayments } from './payments.js?v=20261128i';
 import { planForm, loadPlans } from './plans.js';
 import { routerForm, loadRouters } from './routers.js';
@@ -12,7 +12,7 @@ import { initReports, loadReport } from './reports.js';
 import { initBackups, loadBackups } from './backups.js';
 import { initSettings, loadSettings } from './settings.js';
 import { initAdmins, loadAdmins } from './admins.js';
-import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261128m';
+import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261128q';
 
 function showSection(name) {
   document.querySelectorAll('.section').forEach((section) => section.classList.add('hidden'));
