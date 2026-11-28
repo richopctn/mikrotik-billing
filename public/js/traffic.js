@@ -60,10 +60,10 @@ function rateCells(row) {
 
 function renderTrafficHeadline(summary) {
   $('#traffic-headline').innerHTML = `
-    <span class="headline-item down"><svg class="icon"><use href="#i-download"/></svg><strong>${escapeHtml(fmtBits(summary.rxBps))}</strong><span>Download</span></span>
-    <span class="headline-item up"><svg class="icon"><use href="#i-upload"/></svg><strong>${escapeHtml(fmtBits(summary.txBps))}</strong><span>Upload</span></span>
-    <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>bertraffic</span></span>
-    <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer</span></span>
+    <span class="headline-item down"><svg class="icon"><use href="#i-download"/></svg><strong>${escapeHtml(fmtBits(summary.rxBps))}</strong><span>Uplink ↓</span></span>
+    <span class="headline-item up"><svg class="icon"><use href="#i-upload"/></svg><strong>${escapeHtml(fmtBits(summary.txBps))}</strong><span>Uplink ↑</span></span>
+    <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>pelanggan bertraffic</span></span>
+    <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer uplink</span></span>
   `;
 }
 
@@ -209,7 +209,7 @@ function routerGroup(router, limit = Infinity) {
 
 function renderRouterSummary(routers) {
   $('#router-summary').innerHTML = routers.length
-    ? routers.map((router) => `<span class="router-chip ${router.online ? 'online' : 'offline'}"><i></i>${escapeHtml(router.name)} · ${router.online ? 'ONLINE' : 'OFFLINE'}</span>`).join('')
+    ? routers.map((router) => `<span class="router-chip ${router.online ? 'online' : 'offline'}" title="${router.online ? 'ONLINE' : 'OFFLINE'}"><i></i>${escapeHtml(router.name)}</span>`).join('')
     : '<span class="muted">Belum ada router terdaftar.</span>';
 }
 
@@ -306,13 +306,37 @@ function renderSparkline(samples) {
   `;
 }
 
+function renderChartStats(samples) {
+  const target = $('#traffic-chart-stats');
+  if (!samples || !samples.length) {
+    target.innerHTML = '';
+    return;
+  }
+  const rx = samples.map((sample) => Number(sample.rxBps) || 0);
+  const tx = samples.map((sample) => Number(sample.txBps) || 0);
+  const peakRx = Math.max(...rx);
+  const avgRx = rx.reduce((sum, value) => sum + value, 0) / rx.length;
+  const peakAt = samples[rx.indexOf(peakRx)]?.at
+    ? new Date(samples[rx.indexOf(peakRx)].at).toLocaleTimeString('id-ID')
+    : '-';
+  const stat = (label, value, tone) => `<div class="chart-stat ${tone}"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`;
+  target.innerHTML = [
+    stat('Puncak download', fmtBits(peakRx), 'down'),
+    stat('Rata-rata download', fmtBits(avgRx), 'down'),
+    stat('Puncak upload', fmtBits(Math.max(...tx)), 'up'),
+    stat('Waktu puncak', peakAt, 'time'),
+  ].join('');
+}
+
 export async function loadTrafficHistory(silent = false) {
   try {
     const data = await api('/traffic/history?minutes=60');
     const samples = Array.isArray(data) ? data : (data?.samples || []);
     renderSparkline(samples);
+    renderChartStats(samples);
   } catch (error) {
     $('#traffic-history').innerHTML = '<p class="muted">Riwayat traffic belum tersedia.</p>';
+    $('#traffic-chart-stats').innerHTML = '';
     if (!silent) showToast(error.message, true);
   }
 }

@@ -2,6 +2,23 @@ import {
   api, fmtDate, fmtMoney, renderStats, renderTable, setWarningBanner,
 } from './core.js';
 
+function decorateEmptyState(selector, icon, title, description, section, action) {
+  const cell = document.querySelector(`${selector} tbody td`);
+  if (!cell || cell.textContent.trim() !== 'Belum ada data') return;
+  cell.classList.add('empty-cell');
+  cell.innerHTML = `
+    <div class="empty-state">
+      <span class="empty-state-icon"><svg class="icon"><use href="#i-${icon}"/></svg></span>
+      <strong>${title}</strong>
+      <p>${description}</p>
+      <button class="ghost small" data-goto="${section}"><svg class="icon"><use href="#i-plus"/></svg><span>${action}</span></button>
+    </div>`;
+  cell.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-goto]');
+    if (button) document.querySelector(`[data-section="${button.dataset.goto}"]`)?.click();
+  });
+}
+
 export async function loadDashboard() {
   const dateTarget = document.querySelector('#dashboard-date');
   if (dateTarget) {
@@ -30,6 +47,7 @@ export async function loadDashboard() {
     { key: 'plan', label: 'Paket', render: (row) => row.plan?.name || '-' },
     { key: 'activeUntil', label: 'Aktif s/d', render: (row) => fmtDate(row.activeUntil) },
   ], data.expiringSoon);
+  decorateEmptyState('#expiring-table', 'calendar', 'Tidak ada yang jatuh tempo', 'Tidak ada tagihan yang perlu diperhatikan dalam 7 hari ke depan.', 'customers', 'Lihat pelanggan');
 
   renderTable('#recent-payment-table', [
     { key: 'id', label: 'ID' },
@@ -38,6 +56,7 @@ export async function loadDashboard() {
     { key: 'status', label: 'Status', badge: true },
     { key: 'paidAt', label: 'Waktu bayar', render: (row) => fmtDate(row.paidAt) },
   ], data.recentPayments);
+  decorateEmptyState('#recent-payment-table', 'card', 'Belum ada pembayaran', 'Pembayaran terbaru akan muncul di sini setelah dicatat.', 'payments', 'Catat pembayaran');
 
   const warnings = [];
   (data.routers || []).forEach((router) => {
