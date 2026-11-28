@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261128j" />
+    <link rel="stylesheet" href="/style.css?v=20261128l" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -159,13 +159,9 @@
               </div>
               <div class="traffic-grid">
                 <div>
-                  <h3><svg class="icon"><use href="#i-users"/></svg> Pelanggan teraktif</h3>
-                  <div class="table-wrap card-list">
-                    <table id="traffic-table">
-                      <thead><tr><th>No</th><th>Pelanggan</th><th>IP</th><th>Download</th><th>Upload</th><th>Status</th></tr></thead>
-                      <tbody></tbody>
-                    </table>
-                  </div>
+                  <h3><svg class="icon"><use href="#i-users"/></svg> Top pelanggan</h3>
+                  <p class="muted top-hint">Diurutkan dari total traffic 5 menit terakhir.</p>
+                  <div id="traffic-top" class="top-customers"></div>
                 </div>
                 <div>
                   <h3><svg class="icon"><use href="#i-router"/></svg> Interface router</h3>
@@ -531,6 +527,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261128j"></script>
+    <script type="module" src="/js/app.js?v=20261128l"></script>
   </body>
 </html>

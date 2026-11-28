@@ -375,19 +375,98 @@ main { min-width: 0; }
 .meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--cyan)); }
 .meter.up i { background: linear-gradient(90deg, var(--ok), #14b8a6); }
 
-/* Kartu traffic: dipakai di PC maupun ponsel agar tidak perlu geser tabel. */
-#traffic-table,
+/* Leaderboard pelanggan teraktif: 3 teratas berbentuk kartu medali. */
+.top-hint { margin: -4px 0 12px; }
+.top-customers { display: grid; gap: 12px; }
+.top-podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.top-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-soft);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s, border-color 0.15s;
+}
+.top-card:hover { transform: translateY(-1px); border-color: var(--primary-border); }
+.top-card-head { display: flex; align-items: flex-start; gap: 10px; }
+.top-rank {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 800;
+}
+.top-rank.gold { border-color: #f59e0b; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #fff; box-shadow: 0 5px 14px rgba(245, 158, 11, 0.28); }
+.top-rank.silver { border-color: #94a3b8; background: linear-gradient(135deg, #cbd5e1, #94a3b8); color: #fff; }
+.top-rank.bronze { border-color: #b45309; background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
+.top-identity { min-width: 0; flex: 1 1 auto; }
+.top-identity h4 {
+  margin: 0;
+  color: var(--title);
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.top-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.top-chip {
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.top-chip.mono { border-color: transparent; background: var(--code-soft); color: var(--code-text); font-variant-numeric: tabular-nums; }
+.top-card-head > .badge,
+.top-row-head .badge { flex: 0 0 auto; padding: 3px 7px; font-size: 10px; }
+.top-rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.top-rate { min-width: 0; }
+.top-rate-head { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.top-rate-head strong { color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }
+.top-meter { height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.top-meter i { display: block; height: 100%; border-radius: 999px; transition: width 0.3s; }
+.top-meter.down i { background: linear-gradient(90deg, var(--icon-blue), var(--cyan)); }
+.top-meter.up i { background: linear-gradient(90deg, var(--ok), #14b8a6); }
+.top-meter.hot i { background: linear-gradient(90deg, var(--warn), var(--danger)); }
+.top-rest { display: grid; gap: 8px; margin-top: 10px; }
+.top-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.top-row-main { min-width: 0; }
+.top-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.top-row-head strong { max-width: 100%; color: var(--title); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-row .top-rates { grid-column: 2; margin-top: 6px; }
+.top-empty { margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; }
+
+/* Kartu interface: dipakai di PC maupun ponsel agar tidak perlu geser tabel. */
 #interface-table { display: block; width: 100%; }
-#traffic-table thead,
 #interface-table thead { display: none; }
-#traffic-table tbody,
 #interface-table tbody {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
   align-items: start;
 }
-#traffic-table tbody tr,
 #interface-table tbody tr {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -399,9 +478,7 @@ main { min-width: 0; }
   white-space: normal;
   transition: transform 0.15s, border-color 0.15s;
 }
-#traffic-table tbody tr:hover,
 #interface-table tbody tr:hover { transform: translateY(-1px); border-color: var(--primary-border); }
-#traffic-table tbody td,
 #interface-table tbody td {
   display: block;
   min-width: 0;
@@ -410,7 +487,6 @@ main { min-width: 0; }
   white-space: normal;
   overflow-wrap: anywhere;
 }
-#traffic-table tbody td::before,
 #interface-table tbody td::before {
   display: block;
   margin-bottom: 3px;
@@ -420,12 +496,6 @@ main { min-width: 0; }
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-#traffic-table tbody td:nth-child(1)::before { content: 'No'; }
-#traffic-table tbody td:nth-child(2)::before { content: 'Pelanggan'; }
-#traffic-table tbody td:nth-child(3)::before { content: 'IP'; }
-#traffic-table tbody td:nth-child(4)::before { content: 'Download'; }
-#traffic-table tbody td:nth-child(5)::before { content: 'Upload'; }
-#traffic-table tbody td:nth-child(6)::before { content: 'Status'; }
 #interface-table tbody td:nth-child(1)::before { content: 'Router'; }
 #interface-table tbody td:nth-child(2)::before { content: 'Interface'; }
 #interface-table tbody td:nth-child(3)::before { content: 'Status'; }
@@ -433,13 +503,8 @@ main { min-width: 0; }
 #interface-table tbody td:nth-child(5)::before { content: 'TX'; }
 #interface-table tbody td:nth-child(6)::before { content: 'Total RX'; }
 #interface-table tbody td:nth-child(7)::before { content: 'Total TX'; }
-#traffic-table tbody td:first-child,
-#traffic-table tbody td:nth-child(2),
 #interface-table tbody td:first-child,
 #interface-table tbody td:nth-child(2) { grid-column: 1 / -1; }
-#traffic-table tbody td:nth-child(2) { font-size: 13px; font-weight: 700; }
-#traffic-table .rate { min-width: 0; }
-#traffic-table .rate span { font-size: 12px; }
 
 /* Daftar jatuh tempo & pembayaran terbaru ikut jadi kartu. */
 .card-list {
@@ -1122,6 +1187,9 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
   .customer-card-meta { grid-template-columns: 1fr; }
   .customer-card-actions button { padding: 7px; }
   .pagination button { min-width: 0; flex: 1 1 auto; }
+  .top-podium { grid-template-columns: 1fr; }
+  .top-card { padding: 12px; }
+  .top-rank { width: 28px; height: 28px; font-size: 13px; }
 }
 
 @media print {

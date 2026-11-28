@@ -5,11 +5,93 @@ import {
 let trafficTimer = null;
 let historyTimer = null;
 
-function rateCell(bps, maxBps, tone) {
-  const value = Number(bps || 0);
-  const limit = Number(maxBps || 0);
-  const width = limit > 0 ? Math.min(100, Math.round((value / limit) * 100)) : 0;
-  return `<div class="rate"><span>${fmtBits(value)}</span><div class="meter ${tone}"><i style="width:${width}%"></i></div></div>`;
+const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDAL_TONES = ['gold', 'silver', 'bronze'];
+
+function rateInfo(bps, maxBps) {
+  const value = Math.max(0, Number(bps) || 0);
+  const limit = Math.max(0, Number(maxBps) || 0);
+  return {
+    value,
+    percent: limit > 0 ? Math.min(100, Math.round((value / limit) * 100)) : null,
+  };
+}
+
+function statusBadge(status) {
+  const value = String(status || '-').toUpperCase();
+  const className = value.replace(/[^A-Z]/g, '').slice(0, 20) || 'OFFLINE';
+  return `<span class="badge ${escapeHtml(className)}">${escapeHtml(value)}</span>`;
+}
+
+function rankBadge(index) {
+  const medal = MEDALS[index] || `#${index + 1}`;
+  const tone = MEDAL_TONES[index] || 'plain';
+  return `<span class="top-rank ${tone}" aria-hidden="true">${medal}</span>`;
+}
+
+function metaChips(row) {
+  return [
+    row.code ? `<span class="top-chip">${escapeHtml(row.code)}</span>` : '',
+    row.planName ? `<span class="top-chip">${escapeHtml(row.planName)}</span>` : '',
+    row.ipAddress ? `<span class="top-chip mono">${escapeHtml(row.ipAddress)}</span>` : '',
+    row.routerName ? `<span class="top-chip">${escapeHtml(row.routerName)}</span>` : '',
+  ].filter(Boolean).join('');
+}
+
+function rateLine(label, bps, maxBps, direction) {
+  const { value, percent } = rateInfo(bps, maxBps);
+  const hot = percent !== null && percent >= 80 ? ' hot' : '';
+  const detail = percent === null ? fmtBits(value) : `${fmtBits(value)} · ${percent}%`;
+  return `<div class="top-rate">
+    <div class="top-rate-head"><span>${label}</span><strong>${escapeHtml(detail)}</strong></div>
+    <div class="top-meter ${direction}${hot}"><i style="width:${percent ?? 0}%"></i></div>
+  </div>`;
+}
+
+function rateCells(row) {
+  return `<div class="top-rates">
+    ${rateLine('↓ Download', row.downloadBps, row.maxDownloadBps, 'down')}
+    ${rateLine('↑ Upload', row.uploadBps, row.maxUploadBps, 'up')}
+  </div>`;
+}
+
+function topCard(row, index) {
+  return `<article class="top-card">
+    <div class="top-card-head">
+      ${rankBadge(index)}
+      <div class="top-identity">
+        <h4>${escapeHtml(row.name)}</h4>
+        <div class="top-meta">${metaChips(row)}</div>
+      </div>
+      ${statusBadge(row.status)}
+    </div>
+    ${rateCells(row)}
+  </article>`;
+}
+
+function topRow(row, index) {
+  return `<article class="top-row">
+    ${rankBadge(index)}
+    <div class="top-row-main">
+      <div class="top-row-head">
+        <strong>${escapeHtml(row.name)}</strong>
+        ${statusBadge(row.status)}
+      </div>
+      <div class="top-meta">${metaChips(row)}</div>
+    </div>
+    ${rateCells(row)}
+  </article>`;
+}
+
+function renderTopCustomers(rows) {
+  const target = $('#traffic-top');
+  if (!rows.length) {
+    target.innerHTML = '<p class="muted top-empty">Belum ada pelanggan bertraffic 5 menit terakhir.</p>';
+    return;
+  }
+  const featured = rows.slice(0, 3).map(topCard).join('');
+  const rest = rows.slice(3).map((row, index) => topRow(row, index + 3)).join('');
+  target.innerHTML = `<div class="top-podium">${featured}</div>${rest ? `<div class="top-rest">${rest}</div>` : ''}`;
 }
 
 export async function loadTraffic(silent = false) {
@@ -26,17 +108,11 @@ export async function loadTraffic(silent = false) {
     ]);
 
     const topCustomers = data.routers
-      .flatMap((router) => router.topCustomers)
-      .map((row, index) => ({ ...row, no: index + 1 }));
+      .flatMap((router) => (router.topCustomers || []).map((row) => ({ ...row, routerName: router.name })))
+      .sort((a, b) => (Number(b.downloadBps) + Number(b.uploadBps)) - (Number(a.downloadBps) + Number(a.uploadBps)))
+      .slice(0, 8);
 
-    renderTable('#traffic-table', [
-      { key: 'no', label: 'No' },
-      { key: 'name', label: 'Pelanggan', render: (row) => row.planName ? `${row.name} · ${row.planName}` : row.name },
-      { key: 'ipAddress', label: 'IP' },
-      { key: 'downloadBps', label: 'Download', html: (row) => rateCell(row.downloadBps, row.maxDownloadBps, '') },
-      { key: 'uploadBps', label: 'Upload', html: (row) => rateCell(row.uploadBps, row.maxUploadBps, 'up') },
-      { key: 'status', label: 'Status', badge: true },
-    ], topCustomers);
+    renderTopCustomers(topCustomers);
 
     renderTable('#interface-table', [
       { key: 'routerName', label: 'Router' },
