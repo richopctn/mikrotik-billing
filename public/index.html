@@ -4,21 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('billing_theme');
-          var theme = saved === 'dark' || saved === 'light'
-            ? saved
-            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          document.documentElement.dataset.theme = theme;
-        } catch (error) {
-          document.documentElement.dataset.theme = 'light';
-        }
-      })();
-    </script>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261128i" />
+    <link rel="stylesheet" href="/style.css?v=20261128j" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -54,8 +41,6 @@
       <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
       <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
       <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 2 2M14 9l2 2"/></symbol>
-      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/></symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     </svg>
 
     <div id="login-screen" class="screen login-screen">
@@ -69,7 +54,6 @@
             <span><svg class="icon"><use href="#i-shield"/></svg> Aman & terenkripsi</span>
             <span><svg class="icon"><use href="#i-activity"/></svg> Real-time</span>
           </div>
-          <button type="button" id="theme-toggle-login" class="theme-toggle ghost small" data-theme-toggle aria-label="Ganti tema"><svg class="icon"><use href="#i-moon"/></svg><span class="theme-label">Gelap</span></button>
         </div>
 
         <form id="login-form" class="card login-card">
@@ -95,7 +79,6 @@
             <span><svg class="icon"><use href="#i-card"/></svg> Transfer manual</span>
             <span><svg class="icon"><use href="#i-check"/></svg> Verifikasi admin</span>
           </div>
-          <button type="button" id="theme-toggle-public" class="theme-toggle ghost small" data-theme-toggle aria-label="Ganti tema"><svg class="icon"><use href="#i-moon"/></svg><span class="theme-label">Gelap</span></button>
         </div>
 
         <form id="public-form" class="card login-card">
@@ -123,7 +106,6 @@
         <div class="header-user">
           <div class="avatar"><svg class="icon"><use href="#i-users"/></svg></div>
           <div><span id="admin-name" class="name"></span><span class="muted">Administrator</span></div>
-          <button type="button" id="theme-toggle" class="theme-toggle ghost small" data-theme-toggle aria-label="Ganti tema"><svg class="icon"><use href="#i-moon"/></svg><span class="theme-label">Gelap</span></button>
           <button id="logout" class="ghost small"><svg class="icon"><use href="#i-logout"/></svg><span>Keluar</span></button>
         </div>
       </header>
@@ -549,6 +531,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261128i"></script>
+    <script type="module" src="/js/app.js?v=20261128j"></script>
   </body>
 </html>

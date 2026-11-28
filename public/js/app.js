@@ -123,32 +123,6 @@ $('#traffic-reload').addEventListener('click', () => {
   loadTrafficHistory();
 });
 
-/* ---------- Mode terang / gelap ---------- */
-const THEME_KEY = 'billing_theme';
-
-function applyTheme(theme, persist = true) {
-  document.documentElement.dataset.theme = theme;
-  if (persist) {
-    try { localStorage.setItem(THEME_KEY, theme); } catch { /* abaikan jika penyimpanan diblokir */ }
-  }
-  document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-    const use = button.querySelector('use');
-    if (use) use.setAttribute('href', theme === 'dark' ? '#i-sun' : '#i-moon');
-    const label = button.querySelector('.theme-label');
-    if (label) label.textContent = theme === 'dark' ? 'Terang' : 'Gelap';
-    const title = theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
-    button.title = title;
-    button.setAttribute('aria-label', title);
-  });
-}
-
-document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-  button.addEventListener('click', () => {
-    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  });
-});
-applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
-
 initCustomers();
 initPayments();
 initInvoices();
