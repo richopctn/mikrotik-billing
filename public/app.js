@@ -16,6 +16,22 @@ const escapeHtml = (value) =>
     "'": '&#39;',
   }[char]));
 
+function icon(name, label = '') {
+  const svg = `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  return label ? `${svg}<span>${escapeHtml(label)}</span>` : svg;
+}
+
+const statusIcons = {
+  ACTIVE: 'check',
+  APPROVED: 'check',
+  ONLINE: 'check',
+  PENDING: 'alert',
+  EXPIRED: 'alert',
+  SUSPENDED: 'lock',
+  REJECTED: 'x',
+  OFFLINE: 'alert',
+};
+
 const fmtMoney = (value) => new Intl.NumberFormat('id-ID').format(Number(value || 0));
 
 const fmtDate = (value) => {
@@ -92,7 +108,8 @@ function renderTable(tableSelector, columns, rows, actions = []) {
       const td = document.createElement('td');
       if (column.badge) {
         const value = String(row[column.key] ?? '');
-        td.innerHTML = `<span class="badge ${escapeHtml(value)}">${escapeHtml(value || '-')}</span>`;
+        const iconName = statusIcons[value] || 'activity';
+        td.innerHTML = `<span class="badge ${escapeHtml(value)}">${icon(iconName)}${escapeHtml(value || '-')}</span>`;
       } else if (column.html) {
         td.innerHTML = column.html(row);
       } else {
@@ -107,7 +124,7 @@ function renderTable(tableSelector, columns, rows, actions = []) {
       actions.forEach((action) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = action.label;
+        button.innerHTML = icon(action.icon || 'check', action.label);
         if (action.className) button.className = action.className;
         button.addEventListener('click', () => action.run(row));
         td.appendChild(button);
@@ -131,7 +148,9 @@ function openForm(title, fields, values, onSubmit) {
 
   fields.forEach((field) => {
     const label = document.createElement('label');
-    label.textContent = field.label;
+    const caption = document.createElement('span');
+    caption.textContent = field.label;
+    label.appendChild(caption);
 
     let input;
     if (field.type === 'select') {
@@ -168,7 +187,7 @@ function openForm(title, fields, values, onSubmit) {
   actions.className = 'form-actions';
   const submit = document.createElement('button');
   submit.type = 'submit';
-  submit.textContent = 'Simpan';
+  submit.innerHTML = icon('check', 'Simpan');
   actions.appendChild(submit);
   form.appendChild(actions);
 
@@ -254,23 +273,31 @@ function showSection(name) {
 async function loadDashboard() {
   const data = await api('/dashboard');
   const cards = [
-    ['Total pelanggan', data.summary.totalCustomers],
-    ['Aktif', data.summary.activeCustomers],
-    ['Expired', data.summary.expiredCustomers],
-    ['Pending bayar', data.summary.pendingPayments],
-    ['Pendapatan bulan ini', `Rp ${fmtMoney(data.summary.revenueThisMonth)}`],
+    { label: 'Total pelanggan', value: data.summary.totalCustomers, icon: 'users', tone: '' },
+    { label: 'Aktif', value: data.summary.activeCustomers, icon: 'check', tone: 'green' },
+    { label: 'Expired', value: data.summary.expiredCustomers, icon: 'alert', tone: 'red' },
+    { label: 'Pending bayar', value: data.summary.pendingPayments, icon: 'card', tone: 'amber' },
+    { label: 'Pendapatan bulan ini', value: `Rp ${fmtMoney(data.summary.revenueThisMonth)}`, icon: 'wallet', tone: 'cyan' },
   ];
 
   const grid = $('#stats');
   grid.innerHTML = '';
-  cards.forEach(([label, value]) => {
+  cards.forEach((card) => {
     const div = document.createElement('div');
     div.className = 'stat';
+
+    const text = document.createElement('div');
     const span = document.createElement('span');
-    span.textContent = label;
+    span.textContent = card.label;
     const strong = document.createElement('strong');
-    strong.textContent = value;
-    div.append(span, strong);
+    strong.textContent = card.value;
+    text.append(span, strong);
+
+    const badge = document.createElement('div');
+    badge.className = `stat-icon ${card.tone}`;
+    badge.innerHTML = icon(card.icon);
+
+    div.append(text, badge);
     grid.appendChild(div);
   });
 
@@ -361,6 +388,7 @@ async function loadCustomers() {
   ], data.data, [
     {
       label: 'Sinkron',
+      icon: 'refresh',
       run: async (row) => {
         try {
           await api(`/customers/${row.id}/sync`, { method: 'POST' });
@@ -373,6 +401,7 @@ async function loadCustomers() {
     },
     {
       label: 'Aktifkan',
+      icon: 'check',
       className: 'ok',
       run: async (row) => {
         try {
@@ -386,6 +415,7 @@ async function loadCustomers() {
     },
     {
       label: 'Suspend',
+      icon: 'lock',
       className: 'danger',
       run: async (row) => {
         if (!confirm(`Nonaktifkan ${row.code}?`)) return;
@@ -399,10 +429,12 @@ async function loadCustomers() {
     },
     {
       label: 'Edit',
+      icon: 'edit',
       run: (row) => customerForm(row),
     },
     {
       label: 'Hapus',
+      icon: 'trash',
       className: 'danger',
       run: async (row) => {
         if (!confirm(`Hapus pelanggan ${row.code}?`)) return;
@@ -467,9 +499,10 @@ async function loadPlans() {
     { key: 'maxLimit', label: 'Max limit' },
     { key: 'router', label: 'Router', render: (row) => row.router?.name || 'Semua' },
   ], data, [
-    { label: 'Edit', run: (row) => planForm(row) },
+    { label: 'Edit', icon: 'edit', run: (row) => planForm(row) },
     {
       label: 'Hapus',
+      icon: 'trash',
       className: 'danger',
       run: async (row) => {
         if (!confirm(`Hapus paket ${row.name}?`)) return;
@@ -534,6 +567,7 @@ async function loadRouters() {
   ], data, [
     {
       label: 'Test',
+      icon: 'zap',
       run: async (row) => {
         try {
           const result = await api(`/routers/${row.id}/test`, { method: 'POST' });
@@ -545,9 +579,10 @@ async function loadRouters() {
         }
       },
     },
-    { label: 'Edit', run: (row) => routerForm(row) },
+    { label: 'Edit', icon: 'edit', run: (row) => routerForm(row) },
     {
       label: 'Hapus',
+      icon: 'trash',
       className: 'danger',
       run: async (row) => {
         if (!confirm(`Hapus router ${row.name}?`)) return;
@@ -569,6 +604,7 @@ async function loadPayments() {
   const actions = [
     {
       label: 'Bukti',
+      icon: 'eye',
       run: (row) => {
         if (!row.proofPath) return showToast('Tidak ada bukti bayar', true);
         window.open(row.proofPath, '_blank');
@@ -579,6 +615,7 @@ async function loadPayments() {
   if (status !== 'APPROVED' && status !== 'REJECTED') {
     actions.push({
       label: 'Approve',
+      icon: 'check',
       className: 'ok',
       run: async (row) => {
         if (!confirm(`Setujui pembayaran #${row.id}?`)) return;
@@ -593,6 +630,7 @@ async function loadPayments() {
     });
     actions.push({
       label: 'Tolak',
+      icon: 'x',
       className: 'danger',
       run: (row) => {
         openForm(`Tolak pembayaran #${row.id}`, [

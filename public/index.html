@@ -3,71 +3,131 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MikroTik Billing</title>
+    <title>Kaliwarunet · Billing Pelanggan</title>
+    <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <div id="login-screen" class="screen center">
-      <form id="login-form" class="card narrow">
-        <h1>MikroTik Billing</h1>
-        <p class="muted">Billing pelanggan static IP · RouterOS 6 &amp; 7</p>
-        <label>Username<input name="username" value="admin" required /></label>
-        <label>Password<input name="password" type="password" required /></label>
-        <button type="submit">Login</button>
-        <button type="button" id="show-public" class="ghost">Kirim bukti pembayaran</button>
-        <p id="login-error" class="error"></p>
-      </form>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
+         stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+      <symbol id="i-router" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="9" rx="2"/><path d="M7 11V7m10 4V7"/><path d="M7 16h.01M11 16h.01"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.4"/><path d="M20 5v6h-6"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5"/><path d="M16 13h.01"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    </svg>
+
+    <div id="login-screen" class="screen login-screen">
+      <div class="login-wrap">
+        <div class="login-intro">
+          <img src="/kaliwarunet-logo.svg" alt="Kaliwarunet" class="brand-logo hero" />
+          <h1>Billing pelanggan yang rapi, cepat, dan terhubung ke MikroTik.</h1>
+          <p>Kelola pelanggan static IP, paket, pembayaran, dan sinkronisasi RouterOS 6/7 dalam satu tempat.</p>
+          <div class="chips">
+            <span><svg class="icon"><use href="#i-zap"/></svg> Auto provisioning</span>
+            <span><svg class="icon"><use href="#i-shield"/></svg> Aman & terenkripsi</span>
+            <span><svg class="icon"><use href="#i-activity"/></svg> Real-time</span>
+          </div>
+        </div>
+
+        <form id="login-form" class="card login-card">
+          <div class="card-icon"><svg class="icon"><use href="#i-lock"/></svg></div>
+          <h2>Masuk ke Dashboard</h2>
+          <p class="muted">Gunakan akun administrator Anda.</p>
+          <label><span>Username</span><input name="username" value="admin" required autocomplete="username" /></label>
+          <label><span>Password</span><input name="password" type="password" required autocomplete="current-password" /></label>
+          <button type="submit"><svg class="icon"><use href="#i-logout"/></svg><span>Masuk</span></button>
+          <button type="button" id="show-public" class="ghost"><svg class="icon"><use href="#i-upload"/></svg><span>Kirim bukti pembayaran</span></button>
+          <p id="login-error" class="error"></p>
+        </form>
+      </div>
     </div>
 
-    <div id="public-screen" class="screen center hidden">
-      <form id="public-form" class="card narrow">
-        <h1>Kirim Bukti Bayar</h1>
-        <p class="muted">Masukkan kode pelanggan dan jumlah pembayaran.</p>
-        <label>Kode pelanggan<input name="code" required placeholder="PLG001" /></label>
-        <label>Jumlah (Rp)<input name="amount" type="number" min="1" required /></label>
-        <label>Bank / sumber dana<input name="bankName" placeholder="BCA" /></label>
-        <label>No. referensi<input name="referenceNo" placeholder="TRX123" /></label>
-        <label>Catatan<input name="note" /></label>
-        <label>Bukti bayar (JPG/PNG/PDF, maks 2 MB)<input name="proof" type="file" accept="image/*,.pdf" required /></label>
-        <button type="submit">Kirim</button>
-        <button type="button" id="back-login" class="ghost">Kembali ke login</button>
-      </form>
+    <div id="public-screen" class="screen login-screen hidden">
+      <div class="login-wrap">
+        <div class="login-intro">
+          <img src="/kaliwarunet-logo.svg" alt="Kaliwarunet" class="brand-logo hero" />
+          <h1>Kirim bukti pembayaran dengan mudah.</h1>
+          <p>Masukkan kode pelanggan Anda. Pembayaran akan diverifikasi oleh admin Kaliwarunet.</p>
+          <div class="chips">
+            <span><svg class="icon"><use href="#i-card"/></svg> Transfer manual</span>
+            <span><svg class="icon"><use href="#i-check"/></svg> Verifikasi admin</span>
+          </div>
+        </div>
+
+        <form id="public-form" class="card login-card">
+          <div class="card-icon"><svg class="icon"><use href="#i-upload"/></svg></div>
+          <h2>Bukti Pembayaran</h2>
+          <p class="muted">Isi detail transaksi Anda di bawah ini.</p>
+          <label><span>Kode pelanggan</span><input name="code" required placeholder="PLG001" /></label>
+          <label><span>Jumlah (Rp)</span><input name="amount" type="number" min="1" required placeholder="150000" /></label>
+          <label><span>Bank / sumber dana</span><input name="bankName" placeholder="BCA" /></label>
+          <label><span>No. referensi</span><input name="referenceNo" placeholder="TRX123" /></label>
+          <label><span>Catatan</span><input name="note" /></label>
+          <label><span>Bukti bayar (JPG/PNG/PDF, maks 2 MB)</span><input name="proof" type="file" accept="image/*,.pdf" required /></label>
+          <button type="submit"><svg class="icon"><use href="#i-upload"/></svg><span>Kirim bukti</span></button>
+          <button type="button" id="back-login" class="ghost"><svg class="icon"><use href="#i-logout"/></svg><span>Kembali ke login</span></button>
+        </form>
+      </div>
     </div>
 
     <div id="app-screen" class="screen hidden">
       <header>
-        <div>
-          <strong>MikroTik Billing</strong>
-          <span class="muted">Static IP · ROS 6/7</span>
+        <div class="header-brand">
+          <img src="/kaliwarunet-logo.svg" alt="Kaliwarunet" class="brand-logo" />
+          <span class="tagline">Billing · RouterOS 6/7</span>
         </div>
-        <div>
-          <span id="admin-name" class="muted"></span>
-          <button id="logout" class="ghost small">Logout</button>
+        <div class="header-user">
+          <div class="avatar"><svg class="icon"><use href="#i-users"/></svg></div>
+          <div><span id="admin-name" class="name"></span><span class="muted">Administrator</span></div>
+          <button id="logout" class="ghost small"><svg class="icon"><use href="#i-logout"/></svg><span>Keluar</span></button>
         </div>
       </header>
 
       <div class="layout">
         <nav>
-          <button data-section="dashboard" class="active">Dashboard</button>
-          <button data-section="customers">Pelanggan</button>
-          <button data-section="payments">Pembayaran</button>
-          <button data-section="plans">Paket</button>
-          <button data-section="routers">Router</button>
-          <button data-section="logs">Log aktivitas</button>
+          <button data-section="dashboard" class="active"><svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span></button>
+          <button data-section="customers"><svg class="icon"><use href="#i-users"/></svg><span>Pelanggan</span></button>
+          <button data-section="payments"><svg class="icon"><use href="#i-card"/></svg><span>Pembayaran</span></button>
+          <button data-section="plans"><svg class="icon"><use href="#i-box"/></svg><span>Paket</span></button>
+          <button data-section="routers"><svg class="icon"><use href="#i-router"/></svg><span>Router</span></button>
+          <button data-section="logs"><svg class="icon"><use href="#i-activity"/></svg><span>Log aktivitas</span></button>
         </nav>
 
         <main>
           <section id="section-dashboard" class="section">
-            <h2>Dashboard</h2>
+            <div class="page-title">
+              <div>
+                <h2><svg class="icon"><use href="#i-grid"/></svg> Dashboard</h2>
+                <p class="muted">Ringkasan kondisi billing Anda hari ini.</p>
+              </div>
+            </div>
             <div id="stats" class="grid"></div>
-            <h3>Jatuh tempo 7 hari ke depan</h3>
+            <h3><svg class="icon"><use href="#i-calendar"/></svg> Jatuh tempo 7 hari ke depan</h3>
             <div class="table-wrap">
               <table id="expiring-table">
                 <thead><tr><th>Kode</th><th>Nama</th><th>Paket</th><th>Aktif s/d</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
-            <h3>Pembayaran terbaru</h3>
+            <h3><svg class="icon"><use href="#i-card"/></svg> Pembayaran terbaru</h3>
             <div class="table-wrap">
               <table id="recent-payment-table">
                 <thead><tr><th>ID</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Waktu bayar</th></tr></thead>
@@ -77,12 +137,15 @@
           </section>
 
           <section id="section-customers" class="section hidden">
-            <div class="row-between">
-              <h2>Pelanggan</h2>
+            <div class="page-title row-between">
               <div>
-                <input id="customer-search" placeholder="Cari kode/nama/IP" />
-                <button id="customer-reload" class="ghost small">Refresh</button>
-                <button id="customer-add">Tambah pelanggan</button>
+                <h2><svg class="icon"><use href="#i-users"/></svg> Pelanggan</h2>
+                <p class="muted">Kelola data pelanggan dan sinkronisasi ke router.</p>
+              </div>
+              <div class="toolbar">
+                <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="customer-search" placeholder="Cari kode/nama/IP" /></div>
+                <button id="customer-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                <button id="customer-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah pelanggan</span></button>
               </div>
             </div>
             <div class="table-wrap">
@@ -94,16 +157,19 @@
           </section>
 
           <section id="section-payments" class="section hidden">
-            <div class="row-between">
-              <h2>Pembayaran</h2>
+            <div class="page-title row-between">
               <div>
+                <h2><svg class="icon"><use href="#i-card"/></svg> Pembayaran</h2>
+                <p class="muted">Verifikasi bukti transfer pelanggan.</p>
+              </div>
+              <div class="toolbar">
                 <select id="payment-filter">
                   <option value="">Semua status</option>
                   <option value="PENDING">Pending</option>
                   <option value="APPROVED">Approved</option>
                   <option value="REJECTED">Rejected</option>
                 </select>
-                <button id="payment-reload" class="ghost small">Refresh</button>
+                <button id="payment-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
               </div>
             </div>
             <div class="table-wrap">
@@ -115,9 +181,12 @@
           </section>
 
           <section id="section-plans" class="section hidden">
-            <div class="row-between">
-              <h2>Paket</h2>
-              <button id="plan-add">Tambah paket</button>
+            <div class="page-title row-between">
+              <div>
+                <h2><svg class="icon"><use href="#i-box"/></svg> Paket</h2>
+                <p class="muted">Harga, masa aktif, dan kecepatan pelanggan.</p>
+              </div>
+              <button id="plan-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah paket</span></button>
             </div>
             <div class="table-wrap">
               <table id="plans-table">
@@ -128,9 +197,12 @@
           </section>
 
           <section id="section-routers" class="section hidden">
-            <div class="row-between">
-              <h2>Router MikroTik</h2>
-              <button id="router-add">Tambah router</button>
+            <div class="page-title row-between">
+              <div>
+                <h2><svg class="icon"><use href="#i-router"/></svg> Router MikroTik</h2>
+                <p class="muted">Koneksi API RouterOS 6 dan 7.</p>
+              </div>
+              <button id="router-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah router</span></button>
             </div>
             <div class="table-wrap">
               <table id="routers-table">
@@ -141,7 +213,12 @@
           </section>
 
           <section id="section-logs" class="section hidden">
-            <h2>Log aktivitas</h2>
+            <div class="page-title">
+              <div>
+                <h2><svg class="icon"><use href="#i-activity"/></svg> Log aktivitas</h2>
+                <p class="muted">Riwayat perubahan dan sinkronisasi.</p>
+              </div>
+            </div>
             <div class="table-wrap">
               <table id="logs-table">
                 <thead><tr><th>Waktu</th><th>Aksi</th><th>Aktor</th><th>Pelanggan</th><th>Detail</th></tr></thead>
@@ -154,10 +231,10 @@
     </div>
 
     <div id="modal" class="modal hidden">
-      <div class="card">
+      <div class="card modal-card">
         <h2 id="modal-title"></h2>
         <form id="modal-form"></form>
-        <button type="button" id="modal-cancel" class="ghost">Tutup</button>
+        <button type="button" id="modal-cancel" class="ghost"><svg class="icon"><use href="#i-x"/></svg><span>Tutup</span></button>
       </div>
     </div>
 

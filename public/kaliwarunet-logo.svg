@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-label="Kaliwarunet">
+  <defs>
+    <linearGradient id="kwGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="4" width="56" height="56" rx="16" fill="url(#kwGradient)"/>
+  <path d="M18 17v30M38 18 24 32M24 32l14 14"
+        fill="none" stroke="#ffffff" stroke-width="3.2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="18" cy="17" r="3.4" fill="#ffffff"/>
+  <circle cx="38" cy="18" r="3.4" fill="#ffffff"/>
+  <circle cx="38" cy="46" r="3.4" fill="#ffffff"/>
+
+  <text x="72" y="30" font-family="Inter, 'Segoe UI', Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#0f172a">Kaliwarunet</text>
+  <text x="73" y="47" font-family="Inter, 'Segoe UI', Arial, sans-serif"
+        font-size="10.5" font-weight="600" letter-spacing="2" fill="#64748b">BILLING SOLUTION</text>
+</svg>
