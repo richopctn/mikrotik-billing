@@ -1,8 +1,8 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, icon, loadMeta,
   openContentModal, openForm, renderTable, showToast,
-} from './core.js?v=20261128x';
-import { loadCustomers } from './customers.js?v=20261128x';
+} from './core.js?v=20261128z';
+import { loadCustomers } from './customers.js?v=20261128z';
 
 function diagnoseItem(ok, label, detail = '') {
   return `<li class="diagnose-item ${ok ? 'ok' : 'bad'}">

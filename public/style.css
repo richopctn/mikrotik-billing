@@ -1244,6 +1244,8 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
 
 .customer-table-wrap { max-height: 620px; overflow: auto; }
 .customer-table-wrap thead th { position: sticky; top: 0; z-index: 1; }
+#customers-table th,
+#customers-table td { padding: 8px 7px; }
 .customer-table-wrap tbody tr { transition: background 0.15s; }
 .customer-table-wrap tbody tr:hover { background: var(--row-hover); }
 .table-avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 9px; border-radius: 9px; background: var(--primary-soft); color: var(--primary-dark); font-size: 10px; font-weight: 800; vertical-align: middle; }
@@ -1340,6 +1342,58 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
   .iface-row { grid-template-columns: 1fr; gap: 8px; }
   .iface-total { grid-column: 1; }
   .iface-group-meta { width: 100%; }
+}
+
+/* Tabel pelanggan berubah jadi daftar kartu sebelum perlu digeser horizontal. */
+@media (max-width: 1340px) {
+  #customer-table-wrap {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  #customers-table,
+  #customers-table tbody,
+  #customers-table tr,
+  #customers-table td { display: block; width: 100%; }
+  #customers-table thead { display: none; }
+  #customers-table tbody { display: grid; gap: 10px; }
+  #customers-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  #customers-table tbody tr:hover { background: var(--surface); }
+  #customers-table tbody td {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  #customers-table tbody td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  #customers-table tbody td.actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+  #customers-table tbody td.actions::before { width: 100%; }
+  #customers-table tbody td.actions button { margin-left: 0; }
 }
 
 @media print {

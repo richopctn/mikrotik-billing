@@ -137,7 +137,8 @@ export function renderTable(tableSelector, columns, rows, actions = []) {
 
     columns.forEach((column) => {
       const td = document.createElement('td');
-      if (column.badge) {
+      if (column.label) td.dataset.label = column.label;
+    if (column.badge) {
         const raw = String(row[column.key] ?? '');
         const label = column.render ? String(column.render(row)) : raw;
         const iconName = statusIcons[raw] || 'activity';
@@ -153,6 +154,7 @@ export function renderTable(tableSelector, columns, rows, actions = []) {
     if (actions.length) {
       const td = document.createElement('td');
       td.className = 'actions';
+      td.dataset.label = 'Aksi';
       actions.forEach((action) => {
         if (action.visible && !action.visible(row)) return;
         const button = document.createElement('button');

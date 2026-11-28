@@ -1,7 +1,7 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, icon, openForm, statusIcons,
   openContentModal, renderTable, setWarningBanner, showToast, state,
-} from './core.js?v=20261128x';
+} from './core.js?v=20261128z';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const VIEW_KEY = 'billing_customer_view';
@@ -472,6 +472,7 @@ export async function loadCustomers() {
   renderTable('#customers-table', [
     {
       key: 'select',
+      label: 'Pilih',
       html: (row) => `<input type="checkbox" class="customer-check" value="${escapeHtml(row.id)}" aria-label="Pilih ${escapeHtml(row.code)}" />`,
     },
     { key: 'no', label: 'No' },
