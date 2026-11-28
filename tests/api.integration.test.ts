@@ -150,6 +150,63 @@ describe('API integration', () => {
     expect(auditCount).toBe(1);
   });
 
+  it('pembayaran manual langsung disetujui dan memperpanjang pelanggan', async () => {
+    const plan = await prisma.plan.create({
+      data: {
+        name: 'Paket Manual',
+        price: 2000,
+        durationDays: 30,
+        maxLimit: '1M/1M',
+        routerId,
+      },
+    });
+    const customer = await prisma.customer.create({
+      data: {
+        code: 'TEST-MANUAL',
+        name: 'Pembayar Manual',
+        ipAddress: '10.10.10.12',
+        routerId,
+        planId: plan.id,
+        status: 'EXPIRED',
+      },
+    });
+
+    const response = await request(app)
+      .post('/api/payments/manual')
+      .set(await auth())
+      .send({
+        customerId: customer.id,
+        amount: 2000,
+        method: 'TUNAI',
+        referenceNo: 'MAN-1',
+        note: 'Bayar di kantor',
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.status).toBe('APPROVED');
+
+    const updated = await prisma.customer.findUniqueOrThrow({ where: { id: customer.id } });
+    expect(updated.status).toBe('ACTIVE');
+    expect(updated.activeUntil).toBeTruthy();
+
+    const audits = await prisma.auditLog.findMany({
+      where: {
+        entity: 'Payment',
+        entityId: response.body.data.id,
+        action: { in: ['CREATE_PAYMENT', 'APPROVE_PAYMENT'] },
+      },
+    });
+    expect(audits).toHaveLength(2);
+  });
+
+  it('validasi pembayaran manual tanpa pelanggan', async () => {
+    const response = await request(app)
+      .post('/api/payments/manual')
+      .set(await auth())
+      .send({ amount: 1000 });
+    expect(response.status).toBe(400);
+  });
+
   it('audit log bisa difilter berdasarkan actor', async () => {
     await prisma.auditLog.createMany({
       data: [

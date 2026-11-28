@@ -595,6 +595,33 @@ td.actions button:first-child { margin-left: 0; }
 .modal-card h2 { margin-bottom: 18px; }
 .modal-card > button { margin-top: 6px; }
 
+.customer-results {
+  max-height: 190px;
+  overflow-y: auto;
+  margin: -8px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.customer-option {
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  text-align: left;
+}
+.customer-option + .customer-option { margin-left: 0; border-top: 1px solid var(--line); }
+.customer-option:hover { background: var(--row-hover); transform: none; }
+.customer-option strong { font-size: 13px; }
+.customer-option small { color: var(--muted); font-size: 11px; }
+.customer-empty { margin: 0; padding: 11px 12px; font-size: 12px; }
+.manual-payment-form .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.manual-payment-form .form-actions button + button { margin-left: 0; }
+
 .import-note { margin: 0 0 12px; }
 .import-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 .import-toolbar button { padding: 7px 11px; font-size: 12px; box-shadow: none; }

@@ -6,6 +6,7 @@ import { requireAuth } from '../middleware/auth';
 import { proofUrl, uploadProof } from '../middleware/upload';
 import {
   approvePayment,
+  createManualPayment,
   createPayment,
   listPayments,
   rejectPayment,
@@ -62,6 +63,15 @@ router.post(
       ...req.body,
       proofPath: proofUrl(req.file),
     }, req.admin?.username ?? 'admin');
+    res.status(201).json({ success: true, data: payment });
+  }),
+);
+
+router.post(
+  '/manual',
+  validateBody(createSchema),
+  asyncHandler(async (req, res) => {
+    const payment = await createManualPayment(req.body, req.admin?.username ?? 'admin');
     res.status(201).json({ success: true, data: payment });
   }),
 );

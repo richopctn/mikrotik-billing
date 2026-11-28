@@ -1,6 +1,6 @@
 import {
-  $, api, confirmDialog, escapeHtml, fmtDate, fmtMoney, icon,
-  openContentModal, openForm, renderTable, showToast,
+  $, api, closeModal, confirmDialog, escapeHtml, fmtDate, fmtMoney, icon,
+  openContentModal, openForm, renderTable, showToast, toLocalInput,
 } from './core.js';
 
 const paymentRowsById = new Map();
@@ -31,6 +31,156 @@ export function openProof(row) {
      </div>`,
     '720px',
   );
+}
+
+const manualPaymentForm = `
+  <div class="manual-payment-form">
+    <label>
+      <span>Cari pelanggan</span>
+      <input id="payment-customer-search" type="search" placeholder="Ketik kode, nama, atau IP pelanggan" autocomplete="off" required />
+    </label>
+    <div id="payment-customer-results" class="customer-results hidden"></div>
+    <input type="hidden" id="payment-customer-id" name="customerId" />
+    <label>
+      <span>Pelanggan terpilih</span>
+      <input id="payment-customer-label" type="text" readonly placeholder="Pilih pelanggan dari hasil pencarian" />
+    </label>
+    <label>
+      <span>Jumlah pembayaran (Rp)</span>
+      <input name="amount" type="number" min="1" step="1000" placeholder="150000" required />
+    </label>
+    <label>
+      <span>Metode</span>
+      <select name="method">
+        <option value="TRANSFER">Transfer bank</option>
+        <option value="TUNAI">Tunai</option>
+        <option value="MANUAL">Manual</option>
+        <option value="LAINNYA">Lainnya</option>
+      </select>
+    </label>
+    <label>
+      <span>Nama bank (opsional)</span>
+      <input name="bankName" type="text" placeholder="BCA, Mandiri, BRI, ..." />
+    </label>
+    <label>
+      <span>No. referensi (opsional)</span>
+      <input name="referenceNo" type="text" placeholder="Nomor transaksi" />
+    </label>
+    <label>
+      <span>Waktu bayar</span>
+      <input name="paidAt" type="datetime-local" />
+    </label>
+    <label>
+      <span>Catatan (opsional)</span>
+      <textarea name="note" rows="3" placeholder="mis. Bayar tunai di kantor"></textarea>
+    </label>
+    <div class="form-actions">
+      <button type="submit">Simpan &amp; setujui</button>
+      <button type="button" id="payment-form-cancel" class="ghost">Batal</button>
+    </div>
+  </div>
+`;
+
+export function paymentForm() {
+  openContentModal('Tambah pembayaran manual', manualPaymentForm, '600px');
+
+  const form = $('#modal-form');
+  const search = $('#payment-customer-search');
+  const results = $('#payment-customer-results');
+  const chosenId = $('#payment-customer-id');
+  const chosenLabel = $('#payment-customer-label');
+  let searchSeq = 0;
+
+  form.elements.paidAt.value = toLocalInput(new Date());
+
+  function selectCustomer(id, label) {
+    chosenId.value = String(id);
+    chosenLabel.value = label;
+    search.value = label;
+    results.innerHTML = '';
+    results.classList.add('hidden');
+  }
+
+  results.addEventListener('click', (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest('[data-customer-id]')
+      : null;
+    if (!button) return;
+    selectCustomer(button.dataset.customerId, button.dataset.customerLabel || '');
+  });
+
+  search.addEventListener('input', () => {
+    const query = search.value.trim();
+    const current = ++searchSeq;
+    chosenId.value = '';
+    chosenLabel.value = '';
+    if (query.length < 2) {
+      results.innerHTML = '';
+      results.classList.add('hidden');
+      return;
+    }
+
+    api(`/customers?search=${encodeURIComponent(query)}&limit=20`)
+      .then((data) => {
+        if (current !== searchSeq) return;
+        if (!data.data.length) {
+          results.innerHTML = '<p class="muted customer-empty">Pelanggan tidak ditemukan</p>';
+          results.classList.remove('hidden');
+          return;
+        }
+        results.innerHTML = data.data.map((customer) => {
+          const label = `${customer.code} — ${customer.name}`;
+          return `<button type="button" class="customer-option" data-customer-id="${escapeHtml(customer.id)}" data-customer-label="${escapeHtml(label)}">
+            <strong>${escapeHtml(customer.code)}</strong>
+            <small>${escapeHtml(customer.name)} · ${escapeHtml(customer.ipAddress)}</small>
+          </button>`;
+        }).join('');
+        results.classList.remove('hidden');
+      })
+      .catch((error) => showToast(error.message, true));
+  });
+
+  $('#payment-form-cancel').addEventListener('click', closeModal);
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!chosenId.value) {
+      showToast('Pilih pelanggan dari hasil pencarian terlebih dahulu', true);
+      search.focus();
+      return;
+    }
+
+    const amount = Number(form.elements.amount.value);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showToast('Jumlah pembayaran harus lebih dari 0', true);
+      return;
+    }
+
+    const payload = {
+      customerId: Number(chosenId.value),
+      amount,
+      method: form.elements.method.value || 'MANUAL',
+      bankName: form.elements.bankName.value.trim() || null,
+      referenceNo: form.elements.referenceNo.value.trim() || null,
+      paidAt: form.elements.paidAt.value || undefined,
+      note: form.elements.note.value.trim() || null,
+    };
+
+    try {
+      const result = await api('/payments/manual', { method: 'POST', body: payload });
+      closeModal();
+      $('#payment-filter').value = '';
+      await loadPayments();
+      showToast(
+        result.syncError
+          ? `Tersimpan & disetujui, tapi sinkron gagal: ${result.syncError}`
+          : 'Pembayaran manual disetujui & router tersinkron',
+        !!result.syncError,
+      );
+    } catch (error) {
+      showToast(error.message, true);
+    }
+  };
 }
 
 export async function loadPayments() {
@@ -110,6 +260,7 @@ export async function loadPayments() {
 }
 
 export function initPayments() {
+  $('#payment-add').addEventListener('click', paymentForm);
   $('#payment-reload').addEventListener('click', () => {
     loadPayments().catch((error) => showToast(error.message, true));
   });

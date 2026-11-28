@@ -86,6 +86,19 @@ export async function createPayment(input: CreatePaymentInput, actor = 'admin') 
   return payment;
 }
 
+/** Dipakai admin: pembayaran manual langsung disetujui dan masa aktif diperpanjang. */
+export async function createManualPayment(input: CreatePaymentInput, actor = 'admin') {
+  const customer = await prisma.customer.findUnique({
+    where: { id: input.customerId },
+    include: { plan: true },
+  });
+  if (!customer) throw httpError.badRequest('Pelanggan tidak ditemukan');
+  if (!customer.plan) throw httpError.badRequest('Paket pelanggan belum diatur');
+
+  const payment = await createPayment(input, actor);
+  return approvePayment(payment.id, actor);
+}
+
 /** Dipakai endpoint publik: pelanggan mengirim bukti bayar dengan kode pelanggan. */
 export async function createPublicPayment(
   input: Omit<CreatePaymentInput, 'customerId'> & { code: string },
