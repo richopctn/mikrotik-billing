@@ -374,7 +374,7 @@ main { min-width: 0; }
 }
 .dashboard-grid > *,
 .traffic-grid > * { min-width: 0; }
-.traffic-panel { margin-bottom: 16px; }
+.traffic-panel { margin: 18px 0 16px; }
 .traffic-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 .live-badge {
