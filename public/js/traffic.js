@@ -1,5 +1,5 @@
 import {
-  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, renderStats, renderTable, showToast,
+  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, renderStats, showToast,
 } from './core.js';
 
 let trafficTimer = null;
@@ -94,6 +94,87 @@ function renderTopCustomers(rows) {
   target.innerHTML = `<div class="top-podium">${featured}</div>${rest ? `<div class="top-rest">${rest}</div>` : ''}`;
 }
 
+function isUplink(router, item) {
+  const uplink = String(router.uplink || '').trim().toLowerCase();
+  return !!uplink && String(item.name || '').trim().toLowerCase() === uplink;
+}
+
+function interfaceRate(item) {
+  return (Number(item.rxBps) || 0) + (Number(item.txBps) || 0);
+}
+
+function sortedInterfaces(router) {
+  return [...(router.interfaces || [])].sort((a, b) => {
+    const uplinkDiff = Number(isUplink(router, b)) - Number(isUplink(router, a));
+    if (uplinkDiff) return uplinkDiff;
+    if (a.running !== b.running) return a.running ? -1 : 1;
+    return interfaceRate(b) - interfaceRate(a) || String(a.name).localeCompare(String(b.name));
+  });
+}
+
+function interfaceRow(item, router, maxRate) {
+  const running = Boolean(item.running);
+  const role = isUplink(router, item) ? '<span class="iface-role">UPLINK</span>' : '';
+  const comment = item.comment ? `<span class="iface-comment">${escapeHtml(item.comment)}</span>` : '';
+  const note = running ? '' : '<span class="iface-note">Tidak ada traffic</span>';
+  return `<article class="iface-row${running ? '' : ' down'}">
+    <div class="iface-main">
+      <span class="iface-dot ${running ? 'up' : 'down'}" role="img" aria-label="${running ? 'UP' : 'DOWN'}"></span>
+      <div class="iface-identity">
+        <div class="iface-name">${escapeHtml(item.name)}${role}</div>
+        <div class="iface-sub">${comment}${note}${!comment && !note ? '<span class="iface-comment">Interface lokal</span>' : ''}</div>
+      </div>
+    </div>
+    <div class="iface-rates">
+      ${rateLine('↓ RX', item.rxBps, maxRate, 'down')}
+      ${rateLine('↑ TX', item.txBps, maxRate, 'up')}
+    </div>
+    <div class="iface-total">Total: ${fmtBytes(item.rxBytes)} ↓ · ${fmtBytes(item.txBytes)} ↑</div>
+  </article>`;
+}
+
+function routerGroup(router) {
+  const interfaces = sortedInterfaces(router);
+  const maxRate = Math.max(
+    1,
+    ...interfaces.flatMap((item) => [Number(item.rxBps) || 0, Number(item.txBps) || 0]),
+  );
+  const up = interfaces.filter((item) => item.running).length;
+  const down = interfaces.length - up;
+  const uplink = router.uplink
+    ? `<span class="iface-summary-chip">Uplink: <strong>${escapeHtml(router.uplink)}</strong></span>`
+    : '';
+  const body = !router.online
+    ? `<p class="muted iface-offline">Router offline — data interface tidak tersedia${router.error ? `: ${escapeHtml(router.error)}` : ''}.</p>`
+    : !interfaces.length
+      ? '<p class="muted iface-offline">Tidak ada interface terdeteksi.</p>'
+      : interfaces.map((item) => interfaceRow(item, router, maxRate)).join('');
+
+  return `<section class="iface-group">
+    <div class="iface-group-head row-between">
+      <div class="iface-group-title">
+        <svg class="icon"><use href="#i-router"/></svg>
+        <h4>${escapeHtml(router.name)}</h4>
+        <span class="badge ${router.online ? 'ONLINE' : 'OFFLINE'}">${router.online ? 'ONLINE' : 'OFFLINE'}</span>
+      </div>
+      <div class="iface-group-meta">
+        <span>${interfaces.length} interface · ${up} UP · ${down} DOWN</span>
+        ${uplink}
+      </div>
+    </div>
+    <div class="iface-rows">${body}</div>
+  </section>`;
+}
+
+function renderInterfaces(routers) {
+  const target = $('#interface-table');
+  if (!routers.length) {
+    target.innerHTML = '<p class="muted top-empty">Belum ada router terdaftar.</p>';
+    return;
+  }
+  target.innerHTML = routers.map(routerGroup).join('');
+}
+
 export async function loadTraffic(silent = false) {
   try {
     const data = await api('/traffic');
@@ -114,17 +195,7 @@ export async function loadTraffic(silent = false) {
 
     renderTopCustomers(topCustomers);
 
-    renderTable('#interface-table', [
-      { key: 'routerName', label: 'Router' },
-      { key: 'name', label: 'Interface', render: (row) => row.comment ? `${row.name} · ${row.comment}` : row.name },
-      { key: 'running', label: 'Status', html: (row) => `<span class="badge ${row.running ? 'ONLINE' : 'OFFLINE'}">${row.running ? 'UP' : 'DOWN'}</span>` },
-      { key: 'rxBps', label: 'RX', render: (row) => fmtBits(row.rxBps) },
-      { key: 'txBps', label: 'TX', render: (row) => fmtBits(row.txBps) },
-      { key: 'rxBytes', label: 'Total RX', render: (row) => fmtBytes(row.rxBytes) },
-      { key: 'txBytes', label: 'Total TX', render: (row) => fmtBytes(row.txBytes) },
-    ], data.routers.flatMap((router) =>
-      router.interfaces.map((item) => ({ ...item, routerName: router.name })),
-    ));
+    renderInterfaces(data.routers);
 
     $('#traffic-live').classList.toggle('offline', offline.length > 0);
     $('#traffic-live-text').textContent = offline.length ? 'Router offline' : 'Live';

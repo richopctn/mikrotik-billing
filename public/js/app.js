@@ -12,7 +12,7 @@ import { initReports, loadReport } from './reports.js';
 import { initBackups, loadBackups } from './backups.js';
 import { initSettings, loadSettings } from './settings.js';
 import { initAdmins, loadAdmins } from './admins.js';
-import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261128l';
+import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261128m';
 
 function showSection(name) {
   document.querySelectorAll('.section').forEach((section) => section.classList.add('hidden'));

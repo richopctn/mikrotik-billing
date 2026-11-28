@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261128l" />
+    <link rel="stylesheet" href="/style.css?v=20261128m" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -165,12 +165,8 @@
                 </div>
                 <div>
                   <h3><svg class="icon"><use href="#i-router"/></svg> Interface router</h3>
-                  <div class="table-wrap card-list">
-                    <table id="interface-table">
-                      <thead><tr><th>Router</th><th>Interface</th><th>Status</th><th>RX</th><th>TX</th><th>Total RX</th><th>Total TX</th></tr></thead>
-                      <tbody></tbody>
-                    </table>
-                  </div>
+                  <p class="muted top-hint">Meter relatif terhadap traffic tertinggi di masing-masing router.</p>
+                  <div id="interface-table" class="iface-list"></div>
                 </div>
               </div>
               <p id="traffic-error" class="error"></p>
@@ -527,6 +523,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261128l"></script>
+    <script type="module" src="/js/app.js?v=20261128m"></script>
   </body>
 </html>
