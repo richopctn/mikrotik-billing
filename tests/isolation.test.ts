@@ -28,5 +28,8 @@ describe('isolation', () => {
     expect(rules[3].comment).toBe(`${ISOLATION_MARK}-DROP`);
     expect(rules[3].params).toContain('=action=drop');
     expect(rules[0].params).toContain('=dst-address-list=billing-isolir-allowed');
+    expect(isolationFilterRules('billing-expired', 'billing-isolir-allowed', 8081)[0].params).toContain(
+      '=dst-port=80,443,8081',
+    );
   });
 });

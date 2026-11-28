@@ -24,7 +24,11 @@ export function isolationHostnames(url: string): string[] {
  * 2. izinkan DNS
  * 3. blokir semua traffic lain
  */
-export function isolationFilterRules(expiredList: string, allowedList: string): IsolationRule[] {
+export function isolationFilterRules(
+  expiredList: string,
+  allowedList: string,
+  redirectPort?: number,
+): IsolationRule[] {
   return [
     {
       key: 'ALLOW-PAGE',
@@ -34,7 +38,7 @@ export function isolationFilterRules(expiredList: string, allowedList: string): 
         `=src-address-list=${expiredList}`,
         `=dst-address-list=${allowedList}`,
         '=protocol=tcp',
-        '=dst-port=80,443',
+        `=dst-port=80,443${redirectPort ? `,${redirectPort}` : ''}`,
         '=action=accept',
       ],
     },

@@ -125,7 +125,11 @@ async function ensureDnsEntries(
 
 async function ensureFilterRules(api: RouterOSAPI, expiredList: string): Promise<void> {
   const allowedList = env.ISOLATION_ALLOWED_LIST;
-  const rules = isolationFilterRules(expiredList, allowedList);
+  const rules = isolationFilterRules(
+    expiredList,
+    allowedList,
+    env.ISOLATION_REDIRECT_ADDRESS ? env.ISOLATION_REDIRECT_PORT : undefined,
+  );
   const rows = await rosWrite(api, '/ip/firewall/filter/print');
   const managed = rows.filter((row) => isManaged(row, `${ISOLATION_MARK}-`));
 
@@ -181,7 +185,10 @@ export async function ensureIsolationRules(
   expiredList: string,
 ): Promise<void> {
   const ips = await allowedIps();
-  await ensureAllowedAddressList(api, ips);
+  const listIps = env.ISOLATION_REDIRECT_ADDRESS
+    ? unique([...ips, env.ISOLATION_REDIRECT_ADDRESS])
+    : ips;
+  await ensureAllowedAddressList(api, listIps);
   await ensureDnsEntries(api, expiredList, ips);
   await ensureFilterRules(api, expiredList);
   await ensureRedirectNat(api, expiredList);
