@@ -107,6 +107,29 @@ Self-hosted** untuk hostname `billing.kaliwarunet.my.id`.
   — jalankan foreground untuk melihat error.
 - `cloudflared service status` — cek service Windows.
 
+### Implementasi yang aktif di PC ini
+
+Detail tunnel (ID, token, path file, dan nameserver) sengaja **tidak dicantumkan di
+repositori publik**. Simpan informasi tersebut secara lokal, misalnya di catatan
+pribadi atau dashboard Cloudflare Anda. Prinsipnya:
+
+- Tunnel dibuat lewat dashboard Cloudflare (**Networking → Tunnels → Create Tunnel**)
+  dengan mode remot, sehingga tidak perlu `cert.pem` dan tidak perlu hak Administrator
+  untuk `service install`.
+- Route hostname billing diarahkan ke `http://localhost:3000`.
+- Token disimpan di luar repo (misalnya `%USERPROFILE%\.cloudflared\tunnel-token.txt`)
+  dengan akses hanya untuk user saat ini.
+- Proses dijalankan otomatis saat PC reboot memakai `cloudflared tunnel run --token-file ...`.
+
+Agar tunnel + billing hidup otomatis setelah PC reboot (tanpa perlu login user),
+jalankan **PowerShell sebagai Administrator** sekali:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\setup-boot-autostart.ps1
+```
+
+Skrip itu juga mengurutkan ulang DNS resolver PC agar tidak lagi menggunakan
+resolver lama yang masih mengembalikan IP GitHub Pages.
 ---
 
 ## Sebelum dibuka ke publik
