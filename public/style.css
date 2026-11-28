@@ -716,19 +716,21 @@ td.actions button:first-child { margin-left: 0; }
 }
 .sync-error-link .icon { width: 13px; height: 13px; }
 
+.traffic-history-title { display: flex; align-items: center; gap: 7px; margin: 16px 0 8px; color: var(--title); font-size: 12px; font-weight: 700; }
+.traffic-history-title > .icon { width: 15px; height: 15px; color: var(--icon-rose); }
 .traffic-history {
-  margin: 14px 0 4px;
+  margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-soft);
 }
-.sparkline-head { gap: 10px; font-size: 12px; font-weight: 600; }
-.sparkline-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.traffic-history .sparkline-head { gap: 8px; font-size: 11px; font-weight: 600; }
+.sparkline-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sparkline-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
 .sparkline-legend .legend-rx { background: var(--primary); }
 .sparkline-legend .legend-tx { background: var(--ok); }
-.sparkline { display: block; width: 100%; height: 110px; margin-top: 8px; }
+.sparkline { display: block; width: 100%; height: 100px; margin-top: 8px; }
 .sparkline-axis { stroke: var(--line); stroke-width: 1; }
 .sparkline polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sparkline-rx { stroke: var(--primary); }

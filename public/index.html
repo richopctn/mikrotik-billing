@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261128m" />
+    <link rel="stylesheet" href="/style.css?v=20261128n" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -145,7 +145,7 @@
               <div class="panel-head row-between">
                 <div>
                   <h2><svg class="icon"><use href="#i-activity"/></svg> Traffic berjalan</h2>
-                  <p class="muted">Rate uplink dan pelanggan teraktif, diperbarui tiap 5 detik.</p>
+                  <p class="muted">Rate uplink, pelanggan teraktif, dan riwayat 60 menit.</p>
                 </div>
                 <div class="traffic-status">
                   <span id="traffic-live" class="live-badge"><span class="live-dot"></span><span id="traffic-live-text">Live</span></span>
@@ -154,14 +154,15 @@
                 </div>
               </div>
               <div id="traffic-summary" class="grid traffic-summary"></div>
-              <div id="traffic-history" class="traffic-history">
-                <p class="muted">Memuat riwayat traffic...</p>
-              </div>
               <div class="traffic-grid">
                 <div>
                   <h3><svg class="icon"><use href="#i-users"/></svg> Top pelanggan</h3>
                   <p class="muted top-hint">Diurutkan dari total traffic 5 menit terakhir.</p>
                   <div id="traffic-top" class="top-customers"></div>
+                  <h4 class="traffic-history-title"><svg class="icon"><use href="#i-activity"/></svg> Riwayat traffic 60 menit</h4>
+                  <div id="traffic-history" class="traffic-history">
+                    <p class="muted">Memuat riwayat traffic...</p>
+                  </div>
                 </div>
                 <div>
                   <h3><svg class="icon"><use href="#i-router"/></svg> Interface router</h3>
@@ -523,6 +524,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261128m"></script>
+    <script type="module" src="/js/app.js?v=20261128n"></script>
   </body>
 </html>
