@@ -2,12 +2,12 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../lib/async-handler';
 import { validateBody } from '../lib/validate';
-import { requireAuth } from '../middleware/auth';
+import { requireAdminRole, requireAuth } from '../middleware/auth';
 import { createAdmin, deleteAdmin, listAdmins, updateAdmin } from '../services/admin.service';
 import { logAudit } from '../services/audit.service';
 
 const router = Router();
-router.use(requireAuth);
+router.use(requireAuth, requireAdminRole);
 
 router.get(
   '/',

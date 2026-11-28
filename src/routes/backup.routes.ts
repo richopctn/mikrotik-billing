@@ -2,7 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import { asyncHandler } from '../lib/async-handler';
 import { httpError } from '../lib/http-error';
-import { requireAuth } from '../middleware/auth';
+import { requireAdminRole, requireAuth } from '../middleware/auth';
 import {
   backupAll,
   backupDatabase,
@@ -56,6 +56,7 @@ router.post(
 
 router.post(
   '/restore',
+  requireAdminRole,
   restoreUpload.single('file'),
   asyncHandler(async (req, res) => {
     if (!req.file) throw httpError.badRequest('File backup belum dipilih');
@@ -79,6 +80,7 @@ router.get(
 
 router.delete(
   '/:name',
+  requireAdminRole,
   asyncHandler(async (req, res) => {
     res.json({ success: true, data: await deleteBackup(req.params.name) });
   }),

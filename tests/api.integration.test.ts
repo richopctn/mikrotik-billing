@@ -221,6 +221,15 @@ describe('API integration', () => {
       .send({ name: 'Operator Updated' });
     expect(updated.body.data.name).toBe('Operator Updated');
 
+    const operatorLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ username: 'operator_test', password: 'rahasia123' });
+    const operatorToken = operatorLogin.body.data.token;
+    const denied = await request(app)
+      .get('/api/admins')
+      .set('Authorization', `Bearer ${operatorToken}`);
+    expect(denied.status).toBe(403);
+
     const removed = await request(app)
       .delete(`/api/admins/${created.body.data.id}`)
       .set(await auth());
