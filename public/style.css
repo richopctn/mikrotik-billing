@@ -537,3 +537,193 @@ td.actions button:first-child { margin-left: 0; }
   .tagline { display: none; }
   .search-box input { width: 180px; }
 }
+
+/* ---------- Modern refresh: sidebar, modul keuangan & sistem ---------- */
+:root {
+  --primary-soft: #eaf1ff;
+  --sidebar: #101828;
+  --sidebar-text: #cbd5e1;
+}
+
+body {
+  background:
+    radial-gradient(circle at 5% -10%, rgba(37, 99, 235, 0.16), transparent 32%),
+    radial-gradient(circle at 95% 0%, rgba(6, 182, 212, 0.14), transparent 28%),
+    linear-gradient(180deg, #f7f9fd 0%, #f1f5fb 100%);
+}
+
+header {
+  padding: 13px 28px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(246, 250, 255, 0.88));
+  border-bottom-color: rgba(148, 163, 184, 0.25);
+}
+header .brand-logo { width: 154px; }
+.header-brand .tagline {
+  border-left-color: rgba(148, 163, 184, 0.35);
+  color: #64748b;
+}
+.avatar {
+  background: linear-gradient(135deg, #dbeafe, #cffafe);
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.12);
+}
+
+.layout {
+  grid-template-columns: 234px minmax(0, 1fr);
+  max-width: 1560px;
+  gap: 24px;
+}
+nav {
+  position: sticky;
+  top: 86px;
+  padding: 14px 10px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #172033 0%, #101828 100%);
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+.nav-label {
+  padding: 12px 12px 6px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.nav-label:first-child { padding-top: 2px; }
+nav button {
+  position: relative;
+  color: var(--sidebar-text);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 13px;
+}
+nav button .icon { width: 18px; height: 18px; opacity: 0.85; }
+nav button:hover { background: rgba(148, 163, 184, 0.12); color: #fff; }
+nav button.active {
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+nav button.active .icon { color: #fff; opacity: 1; }
+nav button.active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 25%;
+  bottom: 25%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #67e8f9;
+}
+
+main .section > .panel + .panel { margin-top: 16px; }
+.page-title h2 { color: #0f172a; }
+.page-title h2 > .icon {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--primary-soft), #ecfeff);
+  color: var(--primary);
+}
+
+.grid.stats-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.stats-grid .stat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.stats-grid .stat::after {
+  content: '';
+  position: absolute;
+  right: -28px;
+  top: -28px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.09), transparent 70%);
+}
+.stats-grid .stat strong { font-size: 24px; }
+
+.badge.LUNAS, .badge.ACTIVE, .badge.APPROVED, .badge.ONLINE { background: #e7f8f1; color: var(--ok); }
+.badge.JATUH_TEMPO, .badge.PENDING { background: #fef3e2; color: var(--warn); }
+.badge.BELUM_BAYAR, .badge.EXPIRED, .badge.SUSPENDED, .badge.REJECTED, .badge.OFFLINE { background: #fdecec; color: var(--danger); }
+.badge.TANPA_PAKET, .badge.ADMIN, .badge.OPERATOR { background: #eef2ff; color: #4f46e5; }
+
+/* Laporan keuangan */
+.report-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.chart { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+.chart-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 118px; align-items: center; gap: 10px; font-size: 12px; }
+.chart-label { color: var(--muted); }
+.chart-row strong { text-align: right; }
+.chart-track { height: 9px; border-radius: 999px; background: #eef2f7; overflow: hidden; }
+.chart-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #06b6d4); }
+.bank-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.bank-chip { padding: 6px 10px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--line); font-size: 11px; }
+.bank-chip strong { color: var(--primary-dark); }
+
+/* Backup & pengaturan */
+.restore-panel { margin-top: 16px; }
+.restore-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 14px; align-items: end; }
+.restore-form label { margin: 0; }
+.restore-form .check-label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.restore-form .check-label input { width: 16px; height: 16px; accent-color: var(--primary); }
+.restore-form .check-label span { margin: 0; }
+.settings-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 16px; align-items: start; }
+.settings-form h3:not(:first-child) { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.settings-form textarea { min-height: 68px; resize: vertical; }
+.status-list { display: grid; gap: 8px; margin-top: 12px; }
+.status-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--line); font-size: 12px; }
+.status-item span { color: var(--muted); }
+.status-item strong { color: #1e293b; text-align: right; }
+.password-panel { margin-top: 16px; max-width: 620px; }
+.password-panel form { display: grid; gap: 12px; }
+
+/* Invoice cetak */
+.invoice-head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 2px solid #0f172a; }
+.invoice-brand { display: flex; align-items: flex-start; gap: 14px; }
+.invoice-brand img { width: 120px; }
+.invoice-brand strong { display: block; font-size: 18px; }
+.invoice-brand p { margin: 3px 0; }
+.invoice-title { text-align: right; }
+.invoice-title h3 { margin: 0 0 6px; color: #0f172a; font-size: 16px; letter-spacing: 1px; }
+.invoice-title strong { font-size: 18px; }
+.invoice-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 20px 0; }
+.invoice-meta span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
+.invoice-meta strong { display: block; margin: 4px 0; font-size: 15px; }
+.invoice-meta p { margin: 2px 0; font-size: 12px; }
+.invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+.invoice-table th, .invoice-table td { border: 1px solid var(--line); padding: 11px; }
+.invoice-table th { background: var(--surface-soft); }
+.invoice-table tfoot td { background: #f8fafc; font-weight: 700; }
+.invoice-pay { padding: 12px 14px; border-radius: 10px; background: var(--surface-soft); font-size: 12px; }
+.invoice-pay p { margin: 5px 0 0; line-height: 1.5; }
+.invoice-footer { margin: 20px 0 0; text-align: center; color: var(--muted); font-size: 11px; }
+
+@media (max-width: 1100px) {
+  .report-grid, .settings-grid { grid-template-columns: 1fr; }
+  .restore-form { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  nav { position: static; }
+  .nav-label { display: none; }
+  .chart-row { grid-template-columns: 78px minmax(0, 1fr) 100px; }
+}
+
+@media print {
+  body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .print-area, .print-area * { visibility: visible !important; }
+  .print-area {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 12mm;
+    background: #fff;
+  }
+  .no-print { display: none !important; }
+}
+

@@ -30,6 +30,10 @@ export const statusIcons = {
   SUSPENDED: 'lock',
   REJECTED: 'x',
   OFFLINE: 'alert',
+  LUNAS: 'check',
+  JATUH_TEMPO: 'alert',
+  BELUM_BAYAR: 'alert',
+  TANPA_PAKET: 'x',
 };
 
 export const fmtMoney = (value) => new Intl.NumberFormat('id-ID').format(Number(value || 0));
@@ -134,9 +138,10 @@ export function renderTable(tableSelector, columns, rows, actions = []) {
     columns.forEach((column) => {
       const td = document.createElement('td');
       if (column.badge) {
-        const value = String(row[column.key] ?? '');
-        const iconName = statusIcons[value] || 'activity';
-        td.innerHTML = `<span class="badge ${escapeHtml(value)}">${icon(iconName)}${escapeHtml(value || '-')}</span>`;
+        const raw = String(row[column.key] ?? '');
+        const label = column.render ? String(column.render(row)) : raw;
+        const iconName = statusIcons[raw] || 'activity';
+        td.innerHTML = `<span class="badge ${escapeHtml(raw)}">${icon(iconName)}${escapeHtml(label || '-')}</span>`;
       } else if (column.html) {
         td.innerHTML = column.html(row);
       } else {

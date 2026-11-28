@@ -17,6 +17,12 @@ model Admin {
   updatedAt    DateTime @updatedAt
 }
 
+model Setting {
+  key       String   @id
+  value     String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
 model RouterDevice {
   id                  Int        @id @default(autoincrement())
   name                String     @unique

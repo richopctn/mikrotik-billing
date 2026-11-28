@@ -134,15 +134,16 @@ resolver lama yang masih mengembalikan IP GitHub Pages.
 
 ## Sebelum dibuka ke publik
 
-1. **Ganti password admin.** Bawaan `rico2020 / 2020rico` tidak aman setelah bisa
-   diakses dari internet:
+1. **Ganti password admin bawaan segera setelah login.**
+   Setelah login, gunakan menu **Manajemen admin → Ubah password saya**. Bisa juga
+   lewat CLI:
 
    ```bash
-   npm run admin:password -- rico2020 password-baru-anda
+   npm run admin:password -- NAMA_ADMIN password-baru-anda
    ```
 
-   Perintah ini mengupdate hash di database. `ADMIN_PASSWORD` di `.env` hanya dipakai
-   saat `npm run seed`, jadi tidak wajib diubah, namun sebaiknya disamakan.
+   `ADMIN_PASSWORD` di `.env` hanya dipakai saat `npm run seed`, jadi tidak wajib
+   diubah, namun sebaiknya disamakan.
 2. Jangan pernah expose port `3000` ke internet. Akses hanya lewat Funnel/Tunnel.
 3. Pastikan Windows tidak sleep saat PC ditinggal.
 4. Backup database tetap berjalan otomatis ke `backups/`; sebaiknya salin juga ke
@@ -164,3 +165,22 @@ Dari HP dengan data seluler:
 
 Jika halaman login muncul tetapi traffic tidak live, cek `TRUST_PROXY="true"` dan
 restart aplikasi.
+
+---
+
+## Menu billing yang tersedia
+
+Selain Dashboard, Pelanggan, Pembayaran, Paket, Router, dan Log aktivitas, sidebar
+sekarang memuat:
+
+| Menu | Fungsi |
+| --- | --- |
+| **Tagihan & invoice** | Menampilkan tagihan per pelanggan (lunas / jatuh tempo / belum bayar), detail invoice, dan cetak/simpan PDF. Identitas ISP, rekening, dan catatan invoice diambil dari Pengaturan aplikasi. |
+| **Laporan keuangan** | Filter rentang tanggal, grafik pendapatan harian, ringkasan per bank dan per pelanggan, serta ekspor CSV. Hanya pembayaran berstatus `APPROVED` yang dihitung sebagai pendapatan. |
+| **Backup & pulihkan** | Membuat backup database/semua router, mengunduh atau menghapus arsip, dan memulihkan database dari file `.db`. Secara default akun admin **tidak** ditimpa agar tidak terkunci; centang opsi hanya jika ingin memulihkan akun juga. |
+| **Pengaturan aplikasi** | Nama/alamat/telepon ISP, rekening transfer, instruksi pembayaran, prefix nomor invoice, dan status lingkungan (isolasi, backup, Telegram, proxy). Perubahan disimpan ke tabel `Setting`, bukan `.env`. |
+| **Manajemen admin** | Tambah/edit/hapus akun admin, ubah role, dan ubah password akun yang sedang login. Akun admin utama sengaja tidak bisa dihapus dari UI. |
+
+Catatan pemulihan: restore hanya mengganti data di database aplikasi. Queue dan
+address-list RouterOS **tidak** diubah, jadi nama queue dan IP static pelanggan
+tetap aman. Setelah restore, jalankan sinkronisasi pelanggan bila perlu.

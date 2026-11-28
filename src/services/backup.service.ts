@@ -16,6 +16,22 @@ function backupDir(): string {
   return path.resolve(env.BACKUP_DIR);
 }
 
+/** Nama file backup hanya boleh nama file polos, tidak boleh path relatif/absolute. */
+export function resolveBackupFile(name: string): string {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes('..')) {
+    throw httpError.badRequest('Nama file backup tidak valid');
+  }
+  return path.join(backupDir(), name);
+}
+
+export async function deleteBackup(name: string): Promise<{ name: string }> {
+  const file = resolveBackupFile(name);
+  await fs.unlink(file).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  return { name };
+}
+
 function stamp(): string {
   return new Date().toISOString().replace(/[:.]/g, '-');
 }

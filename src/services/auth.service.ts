@@ -40,3 +40,21 @@ export function verifyToken(token: string): AuthUser {
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10);
 }
+
+export async function changePassword(
+  adminId: number,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const admin = await prisma.admin.findUnique({ where: { id: adminId } });
+  if (!admin || !(await bcrypt.compare(currentPassword, admin.passwordHash))) {
+    throw httpError.unauthorized('Password lama tidak sesuai');
+  }
+  if (newPassword.length < 8) {
+    throw httpError.badRequest('Password baru minimal 8 karakter');
+  }
+  await prisma.admin.update({
+    where: { id: adminId },
+    data: { passwordHash: await hashPassword(newPassword) },
+  });
+}

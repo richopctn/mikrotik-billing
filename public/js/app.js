@@ -7,6 +7,11 @@ import { initPayments, loadPayments } from './payments.js';
 import { planForm, loadPlans } from './plans.js';
 import { routerForm, loadRouters } from './routers.js';
 import { loadLogs, initAudit } from './audit.js';
+import { initInvoices, loadInvoices } from './invoices.js';
+import { initReports, loadReport } from './reports.js';
+import { initBackups, loadBackups } from './backups.js';
+import { initSettings, loadSettings } from './settings.js';
+import { initAdmins, loadAdmins } from './admins.js';
 import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js';
 
 function showSection(name) {
@@ -24,6 +29,11 @@ function showSection(name) {
     payments: loadPayments,
     plans: loadPlans,
     routers: loadRouters,
+    invoices: loadInvoices,
+    reports: loadReport,
+    backups: loadBackups,
+    settings: loadSettings,
+    admins: loadAdmins,
     logs: loadLogs,
   };
 
@@ -115,6 +125,11 @@ $('#traffic-reload').addEventListener('click', () => {
 
 initCustomers();
 initPayments();
+initInvoices();
+initReports();
+initBackups();
+initSettings();
+initAdmins();
 initAudit();
 
 if (state.token) enterApp();
