@@ -541,8 +541,6 @@ td.actions button:first-child { margin-left: 0; }
 /* ---------- Modern refresh: sidebar, modul keuangan & sistem ---------- */
 :root {
   --primary-soft: #eaf1ff;
-  --sidebar: #101828;
-  --sidebar-text: #cbd5e1;
 }
 
 body {
@@ -578,13 +576,14 @@ nav {
   top: 86px;
   padding: 14px 10px;
   border-radius: 20px;
-  background: linear-gradient(180deg, #172033 0%, #101828 100%);
-  border-color: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+  /* Sengaja memakai warna yang sama dengan background halaman agar menyatu. */
+  background: var(--bg);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
 }
 .nav-label {
   padding: 12px 12px 6px;
-  color: #64748b;
+  color: #94a3b8;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.1px;
@@ -593,19 +592,20 @@ nav {
 .nav-label:first-child { padding-top: 2px; }
 nav button {
   position: relative;
-  color: var(--sidebar-text);
+  color: #475569;
   border-radius: 10px;
   padding: 11px 12px;
   font-size: 13px;
 }
 nav button .icon { width: 18px; height: 18px; opacity: 0.85; }
-nav button:hover { background: rgba(148, 163, 184, 0.12); color: #fff; }
+nav button:hover { background: var(--primary-soft); color: var(--primary-dark); }
 nav button.active {
-  background: linear-gradient(135deg, #2563eb, #0891b2);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, #eaf1ff, #ecfeff);
+  color: var(--primary-dark);
+  box-shadow: none;
+  font-weight: 700;
 }
-nav button.active .icon { color: #fff; opacity: 1; }
+nav button.active .icon { color: var(--primary); opacity: 1; }
 nav button.active::before {
   content: '';
   position: absolute;
@@ -614,7 +614,7 @@ nav button.active::before {
   bottom: 25%;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #67e8f9;
+  background: var(--primary);
 }
 
 main .section > .panel + .panel { margin-top: 16px; }
