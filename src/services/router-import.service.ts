@@ -1,5 +1,6 @@
 import net from 'node:net';
 import { httpError } from '../lib/http-error';
+import { formatRate } from '../lib/rate';
 import { prisma } from '../lib/prisma';
 import { credentialsFromRouter, rosWrite, withRouterApi } from '../mikrotik/client';
 import type { RosResponse } from '../types/ros';
@@ -80,26 +81,6 @@ function nextCode(base: string, used: Set<string>): string {
   }
   used.add(code);
   return code;
-}
-
-function formatRatePart(value: string): string {
-  const amount = Number(value);
-  if (!Number.isFinite(amount) || amount <= 0) return value;
-  const units: Array<[number, string]> = [
-    [1_000_000_000, 'G'],
-    [1_000_000, 'M'],
-    [1_000, 'K'],
-  ];
-  for (const [divisor, label] of units) {
-    if (amount >= divisor && amount % divisor === 0) return `${amount / divisor}${label}`;
-  }
-  return String(amount);
-}
-
-export function formatRate(limit: string): string {
-  const [rx, tx] = limit.split('/');
-  if (!tx) return limit;
-  return `${formatRatePart(rx)}/${formatRatePart(tx)}`;
 }
 
 function readableName(limit: string): string {

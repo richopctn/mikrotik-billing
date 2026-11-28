@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRate } from '../src/services/router-import.service';
+import { formatRate } from '../src/lib/rate';
 
 describe('formatRate', () => {
   it('menampilkan limit bps RouterOS dalam satuan singkat', () => {
