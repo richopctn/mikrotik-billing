@@ -111,7 +111,7 @@ export function api(path, options = {}) {
 
       if (!response.ok) {
         if (response.status === 401 && state.token) logout();
-        throw new Error(json.message || `Permintaan gagal (${response.status})`);
+        throw new Error(json.error || json.message || `Permintaan gagal (${response.status})`);
       }
       return json.data;
     });

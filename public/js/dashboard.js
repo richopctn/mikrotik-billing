@@ -1,6 +1,6 @@
 import {
   api, fmtDate, fmtMoney, renderStats, renderTable, setWarningBanner,
-} from './core.js';
+} from './core.js?v=20261128u';
 
 function decorateEmptyState(selector, icon, title, description, section, action) {
   const cell = document.querySelector(`${selector} tbody td`);
@@ -66,7 +66,7 @@ export async function loadDashboard() {
   const warnings = [];
   (data.routers || []).forEach((router) => {
     if (router.status && router.status !== 'ONLINE') {
-      warnings.push(`Router ${router.name}: ${router.status}${router.lastError ? ` · ${router.lastError}` : ''}`);
+      warnings.push(`Router ${router.name}: ${router.status}${router.lastError ? ` Â· ${router.lastError}` : ''}`);
     }
   });
   if (customersResult.status === 'fulfilled') {

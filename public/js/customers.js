@@ -1,7 +1,7 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, icon, openForm, statusIcons,
   openContentModal, renderStats, renderTable, setWarningBanner, showToast, state,
-} from './core.js';
+} from './core.js?v=20261128u';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const VIEW_KEY = 'billing_customer_view';
@@ -104,7 +104,7 @@ async function runBulk(action) {
     if (failed > 0) {
       const firstFailure = (result.results || []).find((item) => !item.ok);
       showToast(
-        `${succeeded} berhasil · ${failed} gagal${firstFailure?.error ? `: ${firstFailure.error}` : ''}`,
+        `${succeeded} berhasil Â· ${failed} gagal${firstFailure?.error ? `: ${firstFailure.error}` : ''}`,
         true,
       );
     } else {
@@ -236,7 +236,7 @@ function renderCustomerCards(rows, actions) {
         <div class="customer-avatar">${escapeHtml(initials(row.name))}</div>
         <div class="customer-card-name">
           <strong>${escapeHtml(row.name)}</strong>
-          <span>${escapeHtml(row.code)}${row.phone ? ` · ${escapeHtml(row.phone)}` : ''}</span>
+          <span>${escapeHtml(row.code)}${row.phone ? ` Â· ${escapeHtml(row.phone)}` : ''}</span>
         </div>
         <div class="customer-card-status">${badge}${syncButton}</div>
       </div>
@@ -420,7 +420,7 @@ export async function loadCustomers() {
     {
       key: 'name',
       label: 'Pelanggan',
-      html: (row) => `<span class="table-avatar">${escapeHtml(initials(row.name))}</span><div style="display:inline-block;vertical-align:middle"><div class="cell-main">${escapeHtml(row.name)}</div><div class="cell-sub">${escapeHtml(row.code)}${row.phone ? ` · ${escapeHtml(row.phone)}` : ''}</div></div>`,
+      html: (row) => `<span class="table-avatar">${escapeHtml(initials(row.name))}</span><div style="display:inline-block;vertical-align:middle"><div class="cell-main">${escapeHtml(row.name)}</div><div class="cell-sub">${escapeHtml(row.code)}${row.phone ? ` Â· ${escapeHtml(row.phone)}` : ''}</div></div>`,
     },
     {
       key: 'ipAddress',
@@ -448,7 +448,7 @@ export async function loadCustomers() {
   });
   (state.routers || []).forEach((router) => {
     if (router.status && router.status !== 'ONLINE') {
-      warnings.push(`Router ${router.name}: ${router.status}${router.lastError ? ` · ${router.lastError}` : ''}`);
+      warnings.push(`Router ${router.name}: ${router.status}${router.lastError ? ` Â· ${router.lastError}` : ''}`);
     }
   });
   setWarningBanner('#customer-warning', 'Perhatian: ada masalah pada router atau sinkronisasi', warnings);
@@ -456,7 +456,7 @@ export async function loadCustomers() {
   const start = data.total === 0 ? 0 : (data.page - 1) * data.limit + 1;
   const end = Math.min(data.page * data.limit, data.total);
   $('#customer-page-info').textContent =
-    `${start}–${end} dari ${data.total} pelanggan · halaman ${data.page}`;
+    `${start}â€“${end} dari ${data.total} pelanggan Â· halaman ${data.page}`;
   $('#customer-prev').disabled = data.page <= 1;
   $('#customer-next').disabled = end >= data.total;
   filters.page = data.page;

@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, showToast,
-} from './core.js';
+} from './core.js?v=20261128u';
 
 let trafficTimer = null;
 let historyTimer = null;
@@ -8,7 +8,7 @@ let showAllTop = false;
 let showAllInterfaces = false;
 let latestRouters = [];
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = ['ðŸ¥‡', 'ðŸ¥ˆ', 'ðŸ¥‰'];
 const MEDAL_TONES = ['gold', 'silver', 'bronze'];
 
 function rateInfo(bps, maxBps) {
@@ -44,7 +44,7 @@ function metaChips(row) {
 function rateLine(label, bps, maxBps, direction) {
   const { value, percent } = rateInfo(bps, maxBps);
   const hot = percent !== null && percent >= 80 ? ' hot' : '';
-  const detail = percent === null ? fmtBits(value) : `${fmtBits(value)} · ${percent}%`;
+  const detail = percent === null ? fmtBits(value) : `${fmtBits(value)} Â· ${percent}%`;
   return `<div class="top-rate">
     <div class="top-rate-head"><span>${label}</span><strong>${escapeHtml(detail)}</strong></div>
     <div class="top-meter ${direction}${hot}"><i style="width:${percent ?? 0}%"></i></div>
@@ -53,15 +53,15 @@ function rateLine(label, bps, maxBps, direction) {
 
 function rateCells(row) {
   return `<div class="top-rates">
-    ${rateLine('↓ Download', row.downloadBps, row.maxDownloadBps, 'down')}
-    ${rateLine('↑ Upload', row.uploadBps, row.maxUploadBps, 'up')}
+    ${rateLine('â†“ Download', row.downloadBps, row.maxDownloadBps, 'down')}
+    ${rateLine('â†‘ Upload', row.uploadBps, row.maxUploadBps, 'up')}
   </div>`;
 }
 
 function renderTrafficHeadline(summary) {
   $('#traffic-headline').innerHTML = `
-    <span class="headline-item down"><svg class="icon"><use href="#i-download"/></svg><strong>${escapeHtml(fmtBits(summary.rxBps))}</strong><span>Uplink ↓</span></span>
-    <span class="headline-item up"><svg class="icon"><use href="#i-upload"/></svg><strong>${escapeHtml(fmtBits(summary.txBps))}</strong><span>Uplink ↑</span></span>
+    <span class="headline-item down"><svg class="icon"><use href="#i-download"/></svg><strong>${escapeHtml(fmtBits(summary.rxBps))}</strong><span>Uplink â†“</span></span>
+    <span class="headline-item up"><svg class="icon"><use href="#i-upload"/></svg><strong>${escapeHtml(fmtBits(summary.txBps))}</strong><span>Uplink â†‘</span></span>
     <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>pelanggan bertraffic</span></span>
     <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer uplink</span></span>
   `;
@@ -167,10 +167,10 @@ function interfaceRow(item, router, maxRate) {
       </div>
     </div>
     <div class="iface-rates">
-      ${rateLine('↓ RX', item.rxBps, maxRate, 'down')}
-      ${rateLine('↑ TX', item.txBps, maxRate, 'up')}
+      ${rateLine('â†“ RX', item.rxBps, maxRate, 'down')}
+      ${rateLine('â†‘ TX', item.txBps, maxRate, 'up')}
     </div>
-    <div class="iface-total">Total: ${fmtBytes(item.rxBytes)} ↓ · ${fmtBytes(item.txBytes)} ↑</div>
+    <div class="iface-total">Total: ${fmtBytes(item.rxBytes)} â†“ Â· ${fmtBytes(item.txBytes)} â†‘</div>
   </article>`;
 }
 
@@ -184,7 +184,7 @@ function compactInterfaceRow(item, router, maxRate) {
       <div class="iface-compact-name">${escapeHtml(item.name)}${role}</div>
       <div class="iface-compact-meter"><i style="width:${percent ?? 0}%"></i></div>
     </div>
-    <div class="iface-compact-rates"><span>↓ ${fmtBits(item.rxBps)}</span><span>↑ ${fmtBits(item.txBps)}</span></div>
+    <div class="iface-compact-rates"><span>â†“ ${fmtBits(item.rxBps)}</span><span>â†‘ ${fmtBits(item.txBps)}</span></div>
   </article>`;
 }
 
@@ -201,7 +201,7 @@ function routerGroup(router, limit = Infinity) {
     ? `<span class="iface-summary-chip">Uplink: <strong>${escapeHtml(router.uplink)}</strong></span>`
     : '';
   const body = !router.online
-    ? `<p class="muted iface-offline">Router offline — data interface tidak tersedia${router.error ? `: ${escapeHtml(router.error)}` : ''}.</p>`
+    ? `<p class="muted iface-offline">Router offline â€” data interface tidak tersedia${router.error ? `: ${escapeHtml(router.error)}` : ''}.</p>`
     : !interfaces.length
       ? '<p class="muted iface-offline">Tidak ada interface terdeteksi.</p>'
       : interfaces.map((item) => (limit === Infinity
@@ -216,7 +216,7 @@ function routerGroup(router, limit = Infinity) {
         <span class="badge ${router.online ? 'ONLINE' : 'OFFLINE'}">${router.online ? 'ONLINE' : 'OFFLINE'}</span>
       </div>
       <div class="iface-group-meta">
-        <span>${interfaces.length} interface · ${up} UP · ${down} DOWN</span>
+        <span>${interfaces.length} interface Â· ${up} UP Â· ${down} DOWN</span>
         ${uplink}
       </div>
     </div>
@@ -270,10 +270,10 @@ export async function loadTraffic(silent = false) {
 
     $('#traffic-live').classList.toggle('offline', offline.length > 0);
     $('#traffic-live-text').textContent = offline.length ? 'Router offline' : 'Live';
-    $('#traffic-time').textContent = `${new Date(data.generatedAt).toLocaleTimeString('id-ID')} · ${data.summary.onlineRouters}/${data.summary.totalRouters} router`;
+    $('#traffic-time').textContent = `${new Date(data.generatedAt).toLocaleTimeString('id-ID')} Â· ${data.summary.onlineRouters}/${data.summary.totalRouters} router`;
     $('#traffic-error').textContent = offline
       .map((router) => `${router.name}: ${router.error}`)
-      .join(' • ');
+      .join(' â€¢ ');
   } catch (error) {
     $('#traffic-live').classList.add('offline');
     $('#traffic-live-text').textContent = 'Offline';
@@ -312,9 +312,9 @@ function renderSparkline(samples) {
       <div class="sparkline-legend">
         <span><i class="legend-rx"></i> Download ${fmtBits(latest.rxBps)}</span>
         <span><i class="legend-tx"></i> Upload ${fmtBits(latest.txBps)}</span>
-        <span class="muted">${samples.length} sampel · ${escapeHtml(fmtDate(latest.at))}</span>
+        <span class="muted">${samples.length} sampel Â· ${escapeHtml(fmtDate(latest.at))}</span>
       </div>
-      <span class="muted">${escapeHtml(startTime)} – ${escapeHtml(endTime)}</span>
+      <span class="muted">${escapeHtml(startTime)} â€“ ${escapeHtml(endTime)}</span>
     </div>
     <svg class="sparkline" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Grafik traffic 60 menit terakhir">
       <line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" class="sparkline-axis" />

@@ -1,7 +1,7 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, icon, loadMeta,
   openContentModal, openForm, renderTable, showToast,
-} from './core.js';
+} from './core.js?v=20261128u';
 import { loadCustomers } from './customers.js';
 
 function diagnoseItem(ok, label, detail = '') {
@@ -35,7 +35,7 @@ export async function openDiagnose(router) {
           ${diagnoseItem(Number(lists.active) > 0, 'Address-list aktif', `${Number(lists.active || 0)} entry`)}
           ${diagnoseItem(lists.expired !== undefined, 'Address-list expired', `${Number(lists.expired || 0)} entry`)}
           ${diagnoseItem(lists.allowed !== undefined && lists.allowed !== null, 'Address-list allowed', lists.allowed === undefined || lists.allowed === null ? 'Tidak tersedia' : `${Number(lists.allowed)} entry`)}
-          ${diagnoseItem(Number(queues.total) > 0, 'Queue billing', `${Number(queues.total || 0)} queue · ${Number(queues.disabled || 0)} nonaktif`)}
+          ${diagnoseItem(Number(queues.total) > 0, 'Queue billing', `${Number(queues.total || 0)} queue Â· ${Number(queues.disabled || 0)} nonaktif`)}
           ${diagnoseItem(!!isolation.complete, 'Aturan isolasi', isolation.complete ? 'Lengkap' : `Kurang: ${missing.join(', ') || 'tidak diketahui'}`)}
         </ul>
         <div class="diagnose-rules">
@@ -47,7 +47,7 @@ export async function openDiagnose(router) {
         <div class="diagnose-missing">${missing.length ? diagnoseList(missing) : '<span class="badge ONLINE">Lengkap</span>'}</div>
       </div>
     `;
-    openContentModal(`Cek isolir · ${escapeHtml(data.name || router.name)}`, html, '720px');
+    openContentModal(`Cek isolir Â· ${escapeHtml(data.name || router.name)}`, html, '720px');
   } catch (error) {
     showToast(error.message, true);
   }
@@ -124,8 +124,8 @@ export async function openImport(router) {
   const note = document.createElement('p');
   note.className = 'muted import-note';
   note.textContent =
-    `${preview.summary.totalQueues} queue ditemukan · ${preview.summary.importable} bisa diimpor · ` +
-    `${preview.summary.disabled} nonaktif · ${preview.summary.duplicate} sudah ada · ` +
+    `${preview.summary.totalQueues} queue ditemukan Â· ${preview.summary.importable} bisa diimpor Â· ` +
+    `${preview.summary.disabled} nonaktif Â· ${preview.summary.duplicate} sudah ada Â· ` +
     `${preview.skipped.length} dilewati. Paket otomatis memakai harga Rp0 dan masa aktif 30 hari (bisa diedit).`;
   form.appendChild(note);
 
@@ -208,7 +208,7 @@ export async function openImport(router) {
       });
       showToast(
         `${result.imported} pelanggan diimpor` +
-        (result.plansCreated ? ` · ${result.plansCreated} paket dibuat` : ''),
+        (result.plansCreated ? ` Â· ${result.plansCreated} paket dibuat` : ''),
       );
       $('#modal').classList.add('hidden');
       await loadMeta();
@@ -237,7 +237,7 @@ export async function loadRouters() {
       run: async (row) => {
         try {
           const result = await api(`/routers/${row.id}/test`, { method: 'POST' });
-          showToast(`Terhubung · RouterOS ${result.version}`);
+          showToast(`Terhubung Â· RouterOS ${result.version}`);
           await loadRouters();
         } catch (error) {
           showToast(error.message, true);

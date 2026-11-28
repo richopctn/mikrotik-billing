@@ -1,4 +1,4 @@
-import { $, api, fmtDate, renderTable, showToast } from './core.js';
+import { $, api, fmtDate, renderTable, showToast } from './core.js?v=20261128u';
 
 let filterTimer = null;
 

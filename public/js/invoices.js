@@ -1,7 +1,7 @@
 import {
   $, api, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, renderStats, renderTable, showToast,
-} from './core.js';
+} from './core.js?v=20261128u';
 
 const INVOICE_STATUS = {
   LUNAS: 'LUNAS',
@@ -40,7 +40,7 @@ function invoiceHtml(row, settings) {
         </div>
       </div>
       <div class="invoice-meta">
-        <div><span>Ditagihkan kepada</span><strong>${escapeHtml(row.customerName)}</strong><p>${escapeHtml(row.code)} · ${escapeHtml(row.ipAddress)}</p><p>${escapeHtml(row.phone || '-')}</p></div>
+        <div><span>Ditagihkan kepada</span><strong>${escapeHtml(row.customerName)}</strong><p>${escapeHtml(row.code)} Â· ${escapeHtml(row.ipAddress)}</p><p>${escapeHtml(row.phone || '-')}</p></div>
         <div><span>Status</span><strong>${escapeHtml(INVOICE_STATUS[row.status] || row.status)}</strong><p>Jatuh tempo: ${escapeHtml(fmtDate(row.dueDate))}</p></div>
       </div>
       <table class="invoice-table">

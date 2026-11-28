@@ -1,7 +1,7 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, openForm, renderTable, showToast, toLocalInput,
-} from './core.js';
+} from './core.js?v=20261128u';
 
 const paymentRowsById = new Map();
 
@@ -129,10 +129,10 @@ export function paymentForm() {
           return;
         }
         results.innerHTML = data.data.map((customer) => {
-          const label = `${customer.code} — ${customer.name}`;
+          const label = `${customer.code} â€” ${customer.name}`;
           return `<button type="button" class="customer-option" data-customer-id="${escapeHtml(customer.id)}" data-customer-label="${escapeHtml(label)}">
             <strong>${escapeHtml(customer.code)}</strong>
-            <small>${escapeHtml(customer.name)} · ${escapeHtml(customer.ipAddress)}</small>
+            <small>${escapeHtml(customer.name)} Â· ${escapeHtml(customer.ipAddress)}</small>
           </button>`;
         }).join('');
         results.classList.remove('hidden');
