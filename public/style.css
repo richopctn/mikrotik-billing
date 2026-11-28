@@ -875,13 +875,79 @@ main .section > .panel + .panel { margin-top: 16px; }
 }
 
 @media (max-width: 900px) {
-  nav { position: static; }
+  /* Blok ini harus terakhir:@gaya modern sebelumnya mengubah grid layout. */
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px;
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  header .brand-logo { width: 132px; }
+  .header-user { gap: 8px; margin-left: auto; }
+  .header-user .name { font-size: 12px; }
+  .theme-toggle, #logout { padding: 8px; }
+  .theme-toggle span, #logout span { display: none; }
+
+  nav {
+    position: static;
+    top: auto;
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav button { flex: 0 0 auto; white-space: nowrap; }
+  nav button.active::before { display: none; }
   .nav-label { display: none; }
-  .chart-row { grid-template-columns: 78px minmax(0, 1fr) 100px; }
-  .customer-panel .panel-head .toolbar { flex-basis: 100%; }
+  main { width: 100%; }
+
+  .page-title { gap: 10px; }
+  .page-title h2 { font-size: 17px; }
+  .page-title h2 > .icon { width: 24px; height: 24px; }
+  .dashboard-grid,
+  .traffic-grid { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-grid > *,
+  .traffic-grid > * { min-width: 0; }
+  .table-wrap { max-width: 100%; }
+  .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .customer-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { padding: 13px; }
+  .stat strong { font-size: 19px; }
+
+  .customer-panel { padding: 12px; }
+  .customer-panel .panel-head { align-items: flex-start; }
+  .customer-panel .panel-head .toolbar {
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 8px;
+    gap: 6px;
+  }
+  .search-box { flex: 1 1 100%; }
+  .search-box input { width: 100%; }
+  .toolbar select { flex: 1 1 130px; width: auto; min-width: 120px; }
+  #customer-reload { flex: 0 0 auto; }
   .customer-head-right { width: 100%; justify-content: space-between; }
-  .customer-cards { grid-template-columns: 1fr; }
+  .customer-cards { grid-template-columns: minmax(0, 1fr); }
+  .customer-card { padding: 14px; }
+  .customer-card-meta { grid-template-columns: 1fr 1fr; }
+
+  .chart-row { grid-template-columns: 72px minmax(0, 1fr) 104px; gap: 7px; }
+  .invoice-head { flex-direction: column; gap: 12px; }
+  .invoice-title { text-align: left; }
+  .invoice-meta { grid-template-columns: 1fr; gap: 14px; }
+  .bulk-toolbar button { flex: 1 1 auto; margin-left: 0; }
+  .table-wrap { border-radius: 12px; }
+}
+
+@media (max-width: 520px) {
+  .header-user > div:nth-child(2) { display: none; }
   .customer-card-meta { grid-template-columns: 1fr; }
+  .customer-card-actions button { padding: 7px; }
+  .pagination button { min-width: 0; flex: 1 1 auto; }
 }
 
 @media print {
