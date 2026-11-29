@@ -1,6 +1,6 @@
 import {
-  api, fmtDate, fmtMoney, renderStats, renderTable, setWarningBanner,
-} from './core.js?v=20261129h';
+  api, fmtDate, fmtMoney, renderStats, renderTable, setWarningBanner, state,
+} from './core.js?v=20261129i';
 
 function decorateEmptyState(selector, icon, title, description, section, action) {
   const cell = document.querySelector(`${selector} tbody td`);
@@ -34,12 +34,24 @@ export async function loadDashboard() {
   if (dashboardResult.status === 'rejected') throw dashboardResult.reason;
   const data = dashboardResult.value;
 
+  const greeting = document.querySelector('#dashboard-greeting');
+  if (greeting) {
+    const hour = new Date().getHours();
+    const salam = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam';
+    greeting.textContent = `${salam}, ${state.admin?.username || 'admin'} — berikut ringkasan billing hari ini.`;
+  }
+
   const cards = [
-    { label: 'Total pelanggan', value: data.summary.totalCustomers, icon: 'users', tone: '' },
-    { label: 'Aktif', value: data.summary.activeCustomers, icon: 'check', tone: 'green' },
+    { label: 'Total pelanggan', value: data.summary.totalCustomers, icon: 'users', tone: '', sub: 'Terdaftar di sistem' },
+    { label: 'Aktif', value: data.summary.activeCustomers, icon: 'check', tone: 'green', sub: 'Status aktif saat ini' },
   ];
 
   renderStats('#stats', cards);
+
+  const expiringCount = document.querySelector('#expiring-count');
+  if (expiringCount) expiringCount.textContent = String((data.expiringSoon || []).length);
+  const paymentCount = document.querySelector('#payment-count');
+  if (paymentCount) paymentCount.textContent = String((data.recentPayments || []).length);
 
   const customerBadge = document.querySelector('#nav-count-customers');
   if (customerBadge) customerBadge.textContent = String(data.summary.totalCustomers ?? '-');

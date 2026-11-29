@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261129h" />
+    <link rel="stylesheet" href="/style.css?v=20261129i" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -142,12 +142,13 @@
 
         <main>
           <section id="section-dashboard" class="section">
-            <div class="page-title row-between">
+            <div class="page-title dashboard-title row-between">
               <div>
+                <span class="eyebrow">Ringkasan hari ini</span>
                 <h2><svg class="icon"><use href="#i-grid"/></svg> Dashboard</h2>
-                <p class="muted">Ringkasan kondisi billing Anda hari ini.</p>
+                <p class="muted" id="dashboard-greeting">Menyiapkan ringkasan billing…</p>
               </div>
-              <span id="dashboard-date" class="dashboard-date muted">-</span>
+              <span class="date-pill"><svg class="icon"><use href="#i-calendar"/></svg><span id="dashboard-date" class="muted">-</span></span>
             </div>
             <div id="dashboard-warning" class="hidden"></div>
             <div id="stats" class="grid stats-grid"></div>
@@ -158,14 +159,21 @@
                   <h3><svg class="icon"><use href="#i-activity"/></svg> Traffic berjalan</h3>
                   <p class="muted">Ringkasan singkat. Grafik dan detail pelanggan ada di menu Monitoring traffic.</p>
                 </div>
-                <button class="ghost small" data-open-section="traffic"><svg class="icon"><use href="#i-activity"/></svg><span>Buka monitoring</span></button>
+                <div class="traffic-teaser-actions">
+                  <span class="live-badge mini"><span class="live-dot"></span><span>Live</span></span>
+                  <span id="traffic-teaser-time" class="muted teaser-time">-</span>
+                  <button class="ghost small" data-open-section="traffic"><svg class="icon"><use href="#i-activity"/></svg><span>Buka monitoring</span></button>
+                </div>
               </div>
               <div id="traffic-teaser-stats" class="traffic-headline"></div>
             </section>
 
             <div class="dashboard-grid dashboard-bottom">
               <section class="panel">
-                <h3><svg class="icon"><use href="#i-calendar"/></svg> Jatuh tempo 7 hari ke depan</h3>
+                <div class="traffic-hero-head">
+                  <h3><svg class="icon"><use href="#i-calendar"/></svg> Jatuh tempo 7 hari ke depan <span id="expiring-count" class="head-count">0</span></h3>
+                  <button class="ghost small" data-open-section="customers"><span>Lihat pelanggan</span></button>
+                </div>
                 <div class="table-wrap card-list">
                   <table id="expiring-table">
                     <thead><tr><th>Kode</th><th>Nama</th><th>Paket</th><th>Aktif s/d</th></tr></thead>
@@ -174,7 +182,10 @@
                 </div>
               </section>
               <section class="panel">
-                <h3><svg class="icon"><use href="#i-card"/></svg> Pembayaran terbaru</h3>
+                <div class="traffic-hero-head">
+                  <h3><svg class="icon"><use href="#i-card"/></svg> Pembayaran terbaru <span id="payment-count" class="head-count">0</span></h3>
+                  <button class="ghost small" data-open-section="payments"><span>Lihat pembayaran</span></button>
+                </div>
                 <div class="table-wrap card-list">
                   <table id="recent-payment-table">
                     <thead><tr><th>ID</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Waktu bayar</th></tr></thead>
@@ -570,6 +581,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261129h"></script>
+    <script type="module" src="/js/app.js?v=20261129i"></script>
   </body>
 </html>

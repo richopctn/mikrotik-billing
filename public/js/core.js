@@ -191,6 +191,11 @@ export function renderStats(selector, cards) {
     const strong = document.createElement('strong');
     strong.textContent = card.value;
     text.append(span, strong);
+    if (card.sub) {
+      const small = document.createElement('small');
+      small.textContent = card.sub;
+      text.appendChild(small);
+    }
 
     const badge = document.createElement('div');
     badge.className = `stat-icon ${card.tone}`;

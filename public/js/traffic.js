@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, showToast,
-} from './core.js?v=20261129h';
+} from './core.js?v=20261129i';
 import {
   metaChips,
   openCustomerTraffic,
@@ -8,7 +8,7 @@ import {
   rateLine,
   renderCustomerTrafficIntoForm,
   statusBadge,
-} from './traffic-detail.js?v=20261129h';
+} from './traffic-detail.js?v=20261129i';
 
 let trafficTimer = null;
 let historyTimer = null;
@@ -356,7 +356,10 @@ export async function loadTraffic(silent = false) {
 
     $('#traffic-live').classList.toggle('offline', offline.length > 0);
     $('#traffic-live-text').textContent = offline.length ? 'Router offline' : 'Live';
-    $('#traffic-time').textContent = `${new Date(data.generatedAt).toLocaleTimeString('id-ID')} · ${data.summary.onlineRouters}/${data.summary.totalRouters} router`;
+    const timeText = `${new Date(data.generatedAt).toLocaleTimeString('id-ID')} · ${data.summary.onlineRouters}/${data.summary.totalRouters} router`;
+    $('#traffic-time').textContent = timeText;
+    const teaserTime = $('#traffic-teaser-time');
+    if (teaserTime) teaserTime.textContent = timeText;
     $('#traffic-error').textContent = offline
       .map((router) => `${router.name}: ${router.error}`)
       .join(' • ');

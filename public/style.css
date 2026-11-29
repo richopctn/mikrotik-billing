@@ -346,6 +346,20 @@ main { min-width: 0; }
 .dashboard-bottom .table-wrap { flex: 1; }
 .dashboard-bottom tbody tr:only-child td { padding: 16px 10px; vertical-align: middle; text-align: center; }
 .dashboard-bottom tbody td.empty-cell { padding: 0; }
+
+/* Dashboard depan: hierarki judul, kartu ringkas, dan panel yang lebih lega. */
+.dashboard-title .eyebrow { display: block; margin-bottom: 6px; color: var(--primary); font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+.dashboard-title h2 { font-size: 22px; }
+.date-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-sm); font-size: 12px; }
+.date-pill .icon { width: 15px; height: 15px; color: var(--primary); }
+.stat small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+.head-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: 10px; font-weight: 800; letter-spacing: 0; }
+.traffic-teaser { background: linear-gradient(135deg, var(--surface) 0%, #f7fbff 100%); border-color: var(--primary-border); }
+.traffic-teaser-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.teaser-time { font-variant-numeric: tabular-nums; }
+.live-badge.mini { padding: 5px 9px; font-size: 10px; }
+#section-dashboard .dashboard-bottom .panel h3 { color: var(--title); font-size: 13px; }
+
 .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; padding: 12px 8px; text-align: center; }
 .empty-state-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--surface-soft); color: var(--icon-blue); }
 .empty-state-icon .icon { width: 20px; height: 20px; }
