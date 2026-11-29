@@ -1423,6 +1423,31 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
 .customer-card-actions button { margin-left: 0; padding: 6px 9px; font-size: 11px; box-shadow: none; }
 .customer-card-actions button.icon-only { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; }
 .customer-card-actions button.icon-only .icon { width: 15px; height: 15px; }
+.customer-list { display: flex; flex-direction: column; gap: 8px; }
+.customer-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+}
+.customer-list-item:hover { border-color: var(--primary-border); background: var(--row-hover); box-shadow: var(--shadow); }
+.customer-list-item > input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+.customer-list-main { flex: 1; min-width: 0; }
+.customer-list-name strong { display: block; font-size: 13px; line-height: 1.3; }
+.customer-list-name span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.customer-list-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.customer-list-meta > span:not(.customer-chip) { color: var(--muted); font-size: 10px; }
+.customer-list-side { display: flex; flex: none; align-items: center; gap: 6px; }
+.customer-list-side > .icon { width: 16px; height: 16px; color: var(--icon-blue); }
+.customer-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.customer-detail-actions button { margin-left: 0; }
 .customer-card { cursor: pointer; }
 .customer-card-detail { margin: 0; }
 .customer-card-detail .detail-grid { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; font-size: 12px; }
@@ -1528,6 +1553,9 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
   .customer-summary .summary-item > div { flex-direction: column; gap: 0; }
   .customer-card-actions button { padding: 7px; }
   .customer-card-actions button.icon-only { padding: 0; }
+  .customer-list-item { align-items: flex-start; gap: 9px; padding: 10px; }
+  .customer-list-side { flex-direction: column; align-items: flex-end; }
+  .customer-list-side > .icon { display: none; }
   .pagination button { min-width: 0; flex: 1 1 auto; }
   .top-podium,
   .traffic-top-block .top-podium { grid-template-columns: 1fr; }

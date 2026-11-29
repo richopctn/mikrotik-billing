@@ -1,25 +1,22 @@
 import {
-  $, api, confirmDialog, escapeHtml, fmtDate, icon, openForm, statusIcons,
-  openContentModal, renderTable, setWarningBanner, showToast, state,
-} from './core.js?v=20261129p';
+  $, api, closeModal, confirmDialog, escapeHtml, fmtDate, icon, openForm,
+  statusIcons, openContentModal, setWarningBanner, showToast, state,
+} from './core.js?v=20261129q';
 import {
   customerTrafficSection, renderCustomerTrafficIntoForm,
-} from './traffic-detail.js?v=20261129p';
-import { openBillingWhatsApp } from './whatsapp.js?v=20261129p';
+} from './traffic-detail.js?v=20261129q';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129q';
 
 const STORAGE_KEY = 'billing_customer_filters';
-const VIEW_KEY = 'billing_customer_view';
 const FILTER_KEYS = ['search', 'status', 'routerId', 'page', 'limit'];
 
 const filters = { search: '', status: '', routerId: '', page: 1, limit: 25 };
 const selectedIds = new Set();
-const rowsById = new Map();
 const trafficById = new Map();
 let searchTimer = null;
 let trafficRefreshTimer = null;
 let trafficRequestActive = false;
 let trafficLoaded = false;
-let viewMode = localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'cards';
 
 const bulkLabels = {
   activate: 'diaktifkan',
@@ -294,16 +291,27 @@ function openCustomerDetail(row) {
     ['Catatan', row.notes || '-'],
   ];
   openContentModal(
-    `Traffic pelanggan · ${escapeHtml(row.code)}`,
+    `Pelanggan · ${escapeHtml(row.code)}`,
     `${customerTrafficSection(trafficRowFor(row))}
      <div class="customer-extra-detail">
        <h4>Data pelanggan</h4>
        <div class="customer-card-detail"><div class="detail-grid">${fields
          .map(([label, value]) => `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>`)
          .join('')}</div></div>
-     </div>`,
+     </div>
+     <div id="customer-detail-actions" class="customer-detail-actions"></div>`,
     '620px',
   );
+
+  getRowActions().forEach((action) => {
+    if (action.visible && !action.visible(row)) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    if (action.className) button.className = action.className;
+    button.innerHTML = icon(action.icon || 'check', action.label);
+    button.addEventListener('click', () => action.run(row));
+    $('#customer-detail-actions').appendChild(button);
+  });
 
   const refresh = async () => {
     const modal = $('#modal');
@@ -323,8 +331,8 @@ function openCustomerDetail(row) {
   trafficRefreshTimer = setInterval(refresh, 5000);
 }
 
-function renderCustomerCards(rows, actions) {
-  const wrap = $('#customer-cards');
+function renderCustomerList(rows) {
+  const wrap = $('#customer-list');
   wrap.innerHTML = '';
 
   if (!rows.length) {
@@ -339,55 +347,42 @@ function renderCustomerCards(rows, actions) {
   }
 
   rows.forEach((row) => {
-    const card = document.createElement('article');
-    card.className = 'customer-card';
-    card.dataset.status = String(row.status || '');
-    card.dataset.id = String(row.id);
+    const item = document.createElement('div');
+    item.className = 'customer-list-item';
+    item.dataset.status = String(row.status || '');
+    item.dataset.id = String(row.id);
 
     const badge = `<span class="badge ${escapeHtml(row.status || '')}">${icon(statusIcons[row.status] || 'activity')}${escapeHtml(row.status || '-')}</span>`;
     const syncButton = row.lastSyncError
       ? `<button type="button" class="sync-error-link" data-sync-error="${escapeHtml(row.id)}" title="${escapeHtml(row.lastSyncError)}">${icon('alert')}</button>`
       : '';
-
     const chips = [
       row.ipAddress ? `<span class="customer-chip ip">${escapeHtml(row.ipAddress)}</span>` : '',
       row.router?.name ? `<span class="customer-chip">${icon('router')}${escapeHtml(row.router.name)}</span>` : '',
       row.plan?.name ? `<span class="customer-chip">${icon('box')}${escapeHtml(row.plan.name)}</span>` : '',
       row.macAddress ? `<span class="customer-chip">MAC ${escapeHtml(row.macAddress)}</span>` : '',
-      row.activeUntil ? `<span class="customer-chip">s/d ${escapeHtml(fmtDate(row.activeUntil))}</span>` : '',
     ].filter(Boolean).join('');
-    const queueLabel = row.queueName
-      ? `Queue ${escapeHtml(row.queueName)}`
-      : row.addressListId
-        ? `List ${escapeHtml(row.addressListId)}`
-        : '';
     const syncLabel = row.lastSyncError
       ? 'Sinkron gagal'
       : row.lastSyncAt
         ? `Sinkron ${fmtShortTime(row.lastSyncAt)}`
         : 'Belum disinkron';
 
-    card.innerHTML = `
-      <div class="customer-card-head">
-        <input type="checkbox" class="customer-check" value="${escapeHtml(row.id)}" aria-label="Pilih ${escapeHtml(row.code)}" />
-        <div class="customer-avatar">${escapeHtml(initials(row.name))}</div>
-        <div class="customer-card-name">
+    item.innerHTML = `
+      <input type="checkbox" class="customer-check" value="${escapeHtml(row.id)}" aria-label="Pilih ${escapeHtml(row.code)}" />
+      <span class="customer-avatar">${escapeHtml(initials(row.name))}</span>
+      <div class="customer-list-main">
+        <div class="customer-list-name">
           <strong>${escapeHtml(row.name)}</strong>
           <span>${escapeHtml(row.code)}${row.phone ? ` · ${escapeHtml(row.phone)}` : ''}</span>
         </div>
-        <div class="customer-card-status">${badge}${syncButton}</div>
+        <div class="customer-list-meta">${chips}<span>${escapeHtml(syncLabel)}</span></div>
       </div>
-      <div class="customer-card-chips">${chips}</div>
-      <div class="customer-card-foot">
-        <span>${syncLabel}</span>
-        ${queueLabel ? `<span>${queueLabel}</span>` : ''}
-      </div>
-      <div class="customer-card-actions"></div>`;
+      <div class="customer-list-side">${badge}${syncButton}${icon('chevron-right')}</div>`;
 
-    const checkbox = card.querySelector('.customer-check');
-    checkbox.checked = selectedIds.has(Number(row.id));
+    item.querySelector('.customer-check').checked = selectedIds.has(Number(row.id));
 
-    const syncErrorButton = card.querySelector('[data-sync-error]');
+    const syncErrorButton = item.querySelector('[data-sync-error]');
     if (syncErrorButton) {
       syncErrorButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -395,44 +390,13 @@ function renderCustomerCards(rows, actions) {
       });
     }
 
-    const actionWrap = card.querySelector('.customer-card-actions');
-    actions.forEach((action) => {
-      if (action.visible && !action.visible(row)) return;
-      const button = document.createElement('button');
-      button.type = 'button';
-      if (action.className) button.className = action.className;
-      button.innerHTML = action.iconOnly
-        ? icon(action.icon || 'check')
-        : icon(action.icon || 'check', action.label);
-      if (action.iconOnly) {
-        button.title = action.label;
-        button.setAttribute('aria-label', action.label);
-        button.classList.add('icon-only');
-      }
-      button.addEventListener('click', (event) => {
-        event.stopPropagation();
-        action.run(row);
-      });
-      actionWrap.appendChild(button);
-    });
-
-    card.addEventListener('click', (event) => {
+    item.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('input, button, a, label')) return;
       openCustomerDetail(row);
     });
 
-    wrap.appendChild(card);
+    wrap.appendChild(item);
   });
-}
-
-function applyViewMode() {
-  const cards = viewMode !== 'table';
-  $('#customer-cards-wrap').classList.toggle('hidden', !cards);
-  $('#customer-table-wrap').classList.toggle('hidden', cards);
-  $('#customer-view-cards').classList.toggle('active', cards);
-  $('#customer-view-table').classList.toggle('active', !cards);
-  const tableLabel = $('#customer-view-table span');
-  if (tableLabel) tableLabel.textContent = window.innerWidth <= 1340 ? 'Daftar' : 'Tabel';
 }
 
 function getRowActions() {
@@ -442,7 +406,10 @@ function getRowActions() {
       icon: 'whatsapp',
       className: 'wa',
       iconOnly: true,
-      run: (row) => openBillingWhatsApp(row),
+      run: (row) => {
+        closeModal();
+        return openBillingWhatsApp(row);
+      },
     },
     {
       label: 'Sinkron',
@@ -452,6 +419,7 @@ function getRowActions() {
         try {
           await api(`/customers/${row.id}/sync`, { method: 'POST' });
           showToast('Sinkron berhasil');
+          closeModal();
           await loadCustomers();
         } catch (error) {
           showToast(error.message, true);
@@ -468,6 +436,7 @@ function getRowActions() {
         try {
           await api(`/customers/${row.id}/activate`, { method: 'POST' });
           showToast('Pelanggan diperpanjang & diaktifkan');
+          closeModal();
           await loadCustomers();
         } catch (error) {
           showToast(error.message, true);
@@ -490,6 +459,7 @@ function getRowActions() {
         if (!confirmed) return;
         try {
           await api(`/customers/${row.id}/suspend`, { method: 'POST' });
+          closeModal();
           await loadCustomers();
         } catch (error) {
           showToast(error.message, true);
@@ -517,6 +487,7 @@ function getRowActions() {
         if (!confirmed) return;
         try {
           await api(`/customers/${row.id}`, { method: 'DELETE' });
+          closeModal();
           await loadCustomers();
         } catch (error) {
           showToast(error.message, true);
@@ -547,46 +518,7 @@ export async function loadCustomers() {
   }));
   rows.sort((a, b) => Number(needsAttention(b)) - Number(needsAttention(a)) || a.no - b.no);
 
-  rowsById.clear();
-  rows.forEach((row) => rowsById.set(Number(row.id), row));
-
-  const actions = getRowActions();
-
-  // Tampilan kartu adalah default; tabel tetap tersedia lewat toggle.
-  renderCustomerCards(rows, actions);
-  applyViewMode();
-
-  renderTable('#customers-table', [
-    {
-      key: 'select',
-      label: 'Pilih',
-      html: (row) => `<input type="checkbox" class="customer-check" value="${escapeHtml(row.id)}" aria-label="Pilih ${escapeHtml(row.code)}" />`,
-    },
-    { key: 'no', label: 'No' },
-    {
-      key: 'name',
-      label: 'Pelanggan',
-      html: (row) => `<span class="table-avatar">${escapeHtml(initials(row.name))}</span><div style="display:inline-block;vertical-align:middle"><div class="cell-main">${escapeHtml(row.name)}</div><div class="cell-sub">${escapeHtml(row.code)}${row.phone ? ` · ${escapeHtml(row.phone)}` : ''}</div></div>`,
-    },
-    {
-      key: 'ipAddress',
-      label: 'IP / MAC',
-      html: (row) => `<div class="cell-main"><span class="customer-card-ip">${escapeHtml(row.ipAddress)}</span></div>${row.macAddress ? `<div class="cell-sub">MAC ${escapeHtml(row.macAddress)}</div>` : ''}`,
-    },
-    { key: 'router', label: 'Router', render: (row) => row.router?.name || '-' },
-    { key: 'plan', label: 'Paket', render: (row) => row.plan?.name || '-' },
-    {
-      key: 'status',
-      label: 'Status',
-      html: (row) => {
-        const badge = `<span class="badge ${escapeHtml(row.status)}">${icon(statusIcons[row.status] || 'activity')}${escapeHtml(row.status || '-')}</span>`;
-        return row.lastSyncError
-          ? `${badge}<button type="button" class="sync-error-link" data-sync-error="${escapeHtml(row.id)}" title="${escapeHtml(row.lastSyncError)}">${icon('alert')}</button>`
-          : badge;
-      },
-    },
-    { key: 'activeUntil', label: 'Aktif s/d', render: (row) => fmtDate(row.activeUntil) },
-  ], rows, actions);
+  renderCustomerList(rows);
 
   const warnings = [];
   (data.data || []).forEach((row) => {
@@ -627,7 +559,6 @@ export function initCustomers() {
   filters.limit = allowedLimits.includes(Number(filters.limit)) ? Number(filters.limit) : 25;
   applyFiltersToInputs();
   persistFilters();
-  applyViewMode();
 
   $('#customer-add').addEventListener('click', () => customerForm(null));
   $('#customer-reload').addEventListener('click', () => reloadCustomers());
@@ -675,27 +606,9 @@ export function initCustomers() {
     else selectedIds.delete(id);
     updateSelectionUi();
   };
-  ['#customers-table', '#customer-cards'].forEach((selector) => {
-    $(selector).addEventListener('change', handleCheck);
-  });
+  $('#customer-list').addEventListener('change', handleCheck);
 
-  $('#customers-table').addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-    const syncButton = target.closest('[data-sync-error]');
-    if (syncButton) {
-      const row = rowsById.get(Number(syncButton.dataset.syncError));
-      if (row) showSyncError(row);
-      return;
-    }
-    if (target.closest('input, button, a, label')) return;
-    const tableRow = target.closest('tr[data-id]');
-    if (!tableRow) return;
-    const row = rowsById.get(Number(tableRow.dataset.id));
-    if (row) openCustomerDetail(row);
-  });
-
-  $('#customer-cards').addEventListener('click', (event) => {
+  $('#customer-list').addEventListener('click', (event) => {
     const button = event.target instanceof Element
       ? event.target.closest('[data-reset-filters]')
       : null;
@@ -721,17 +634,6 @@ export function initCustomers() {
     input.addEventListener('change', handleSelectAll);
   });
 
-  $('#customer-view-cards').addEventListener('click', () => {
-    viewMode = 'cards';
-    localStorage.setItem(VIEW_KEY, viewMode);
-    applyViewMode();
-  });
-  $('#customer-view-table').addEventListener('click', () => {
-    viewMode = 'table';
-    localStorage.setItem(VIEW_KEY, viewMode);
-    applyViewMode();
-  });
-  window.addEventListener('resize', applyViewMode);
   $('#customer-bulk').addEventListener('click', (event) => {
     const button = event.target instanceof Element
       ? event.target.closest('[data-bulk]')

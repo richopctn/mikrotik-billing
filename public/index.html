@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261129p" />
+    <link rel="stylesheet" href="/style.css?v=20261129q" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -292,10 +292,6 @@
                 </div>
                 <div class="customer-head-row">
                   <span id="customer-page-info" class="muted">-</span>
-                  <div class="view-toggle" role="group" aria-label="Tampilan data pelanggan">
-                    <button type="button" id="customer-view-cards" class="small active"><svg class="icon"><use href="#i-grid"/></svg><span>Kartu</span></button>
-                    <button type="button" id="customer-view-table" class="ghost small"><svg class="icon"><use href="#i-file"/></svg><span>Tabel</span></button>
-                  </div>
                 </div>
               </div>
               <div id="customer-bulk" class="bulk-toolbar hidden">
@@ -306,19 +302,12 @@
                 <button type="button" class="small danger" data-bulk="delete"><svg class="icon"><use href="#i-trash"/></svg><span>Hapus</span></button>
               </div>
 
-              <div id="customer-cards-wrap">
+              <div id="customer-list-wrap">
                 <div class="customer-cards-head row-between">
                   <label class="check-label"><input type="checkbox" id="customer-select-all-card" data-customer-select-all /><span>Pilih semua pada halaman ini</span></label>
-                  <span class="muted">Klik kartu untuk melihat detail lengkap.</span>
+                  <span class="muted">Klik baris untuk melihat trafik dan aksi.</span>
                 </div>
-                <div id="customer-cards" class="customer-cards"></div>
-              </div>
-
-              <div id="customer-table-wrap" class="table-wrap customer-table-wrap hidden">
-                <table id="customers-table">
-                  <thead><tr><th><input type="checkbox" id="customers-select-all" data-customer-select-all aria-label="Pilih semua pada halaman ini" /></th><th>No</th><th>Pelanggan</th><th>IP / MAC</th><th>Router</th><th>Paket</th><th>Status</th><th>Aktif s/d</th><th>Aksi</th></tr></thead>
-                  <tbody></tbody>
-                </table>
+                <div id="customer-list" class="customer-list"></div>
               </div>
               <div class="pagination row-between">
                 <span class="muted">Gunakan filter untuk menyaring data.</span>
@@ -595,6 +584,6 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/js/app.js?v=20261129p"></script>
+    <script type="module" src="/js/app.js?v=20261129q"></script>
   </body>
 </html>
