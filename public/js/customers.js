@@ -1,7 +1,10 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, icon, openForm, statusIcons,
   openContentModal, renderTable, setWarningBanner, showToast, state,
-} from './core.js?v=20261129f';
+} from './core.js?v=20261129h';
+import {
+  customerTrafficSection, renderCustomerTrafficIntoForm,
+} from './traffic-detail.js?v=20261129h';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const VIEW_KEY = 'billing_customer_view';
@@ -10,7 +13,11 @@ const FILTER_KEYS = ['search', 'status', 'routerId', 'page', 'limit'];
 const filters = { search: '', status: '', routerId: '', page: 1, limit: 25 };
 const selectedIds = new Set();
 const rowsById = new Map();
+const trafficById = new Map();
 let searchTimer = null;
+let trafficRefreshTimer = null;
+let trafficRequestActive = false;
+let trafficLoaded = false;
 let viewMode = localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'cards';
 
 const bulkLabels = {
@@ -221,7 +228,56 @@ function renderCustomerSummary(stats) {
     </div>`;
 }
 
+function trafficRowFor(row) {
+  const live = trafficById.get(Number(row.id));
+  if (live) return live;
+  return {
+    id: Number(row.id),
+    code: row.code,
+    name: row.name,
+    status: row.status,
+    planName: row.plan?.name || null,
+    ipAddress: row.ipAddress || '',
+    routerName: row.router?.name || '',
+    downloadBps: 0,
+    uploadBps: 0,
+    downloadBytes: 0,
+    uploadBytes: 0,
+    maxDownloadBps: 0,
+    maxUploadBps: 0,
+    trafficPending: !trafficLoaded,
+    trafficMissing: trafficLoaded,
+  };
+}
+
+async function loadCustomerTraffic() {
+  if (trafficRequestActive) return;
+  trafficRequestActive = true;
+  try {
+    const data = await api('/traffic');
+    trafficById.clear();
+    (data?.routers || []).forEach((router) => {
+      (router.customers || []).forEach((item) => {
+        trafficById.set(Number(item.id), { ...item, routerName: router.name });
+      });
+    });
+  } catch {
+    // Traffic bukan data wajib; popup tetap menampilkan data pelanggan.
+  } finally {
+    trafficLoaded = true;
+    trafficRequestActive = false;
+  }
+}
+
+function stopTrafficRefresh() {
+  if (trafficRefreshTimer) {
+    clearInterval(trafficRefreshTimer);
+    trafficRefreshTimer = null;
+  }
+}
+
 function openCustomerDetail(row) {
+  stopTrafficRefresh();
   const fields = [
     ['Kode', row.code],
     ['Nama', row.name],
@@ -237,12 +293,33 @@ function openCustomerDetail(row) {
     ['Catatan', row.notes || '-'],
   ];
   openContentModal(
-    `Detail pelanggan ${escapeHtml(row.code)}`,
-    `<div class="customer-card-detail"><div class="detail-grid">${fields
-      .map(([label, value]) => `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>`)
-      .join('')}</div></div>`,
-    '640px',
+    `Traffic pelanggan · ${escapeHtml(row.code)}`,
+    `${customerTrafficSection(trafficRowFor(row))}
+     <div class="customer-extra-detail">
+       <h4>Data pelanggan</h4>
+       <div class="customer-card-detail"><div class="detail-grid">${fields
+         .map(([label, value]) => `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>`)
+         .join('')}</div></div>
+     </div>`,
+    '620px',
   );
+
+  const refresh = async () => {
+    const modal = $('#modal');
+    if (!modal || modal.classList.contains('hidden') || !$('#customer-traffic-section')) {
+      stopTrafficRefresh();
+      return;
+    }
+    await loadCustomerTraffic();
+    if (!$('#customer-traffic-section')) {
+      stopTrafficRefresh();
+      return;
+    }
+    const fresh = trafficById.get(Number(row.id));
+    if (fresh) renderCustomerTrafficIntoForm(fresh);
+  };
+  refresh();
+  trafficRefreshTimer = setInterval(refresh, 5000);
 }
 
 function renderCustomerCards(rows, actions) {
@@ -593,12 +670,19 @@ export function initCustomers() {
   });
 
   $('#customers-table').addEventListener('click', (event) => {
-    const button = event.target instanceof Element
-      ? event.target.closest('[data-sync-error]')
-      : null;
-    if (!button) return;
-    const row = rowsById.get(Number(button.dataset.syncError));
-    if (row) showSyncError(row);
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const syncButton = target.closest('[data-sync-error]');
+    if (syncButton) {
+      const row = rowsById.get(Number(syncButton.dataset.syncError));
+      if (row) showSyncError(row);
+      return;
+    }
+    if (target.closest('input, button, a, label')) return;
+    const tableRow = target.closest('tr[data-id]');
+    if (!tableRow) return;
+    const row = rowsById.get(Number(tableRow.dataset.id));
+    if (row) openCustomerDetail(row);
   });
 
   $('#customer-cards').addEventListener('click', (event) => {
@@ -643,4 +727,6 @@ export function initCustomers() {
       : null;
     if (button) runBulk(button.dataset.bulk);
   });
+
+  window.addEventListener('billing:logout', stopTrafficRefresh);
 }

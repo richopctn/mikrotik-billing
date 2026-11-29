@@ -61,6 +61,7 @@ export interface TrafficRouter {
   totalQueues: number;
   topCustomers: TrafficCustomer[];
   idleCustomers: TrafficCustomer[];
+  customers: TrafficCustomer[];
 }
 
 export interface LiveTraffic {
@@ -227,6 +228,7 @@ async function readRouter(
       totalQueues: 0,
       topCustomers: [],
       idleCustomers: [],
+      customers: [],
     };
   }
 }
@@ -266,7 +268,7 @@ function summarizeQueues(
   rows: RosResponse[],
   routerId: number,
   customers: CustomerLookup,
-): Pick<TrafficRouter, 'activeCustomers' | 'totalQueues' | 'topCustomers' | 'idleCustomers'> {
+): Pick<TrafficRouter, 'activeCustomers' | 'totalQueues' | 'topCustomers' | 'idleCustomers' | 'customers'> {
   /** Satu pelanggan bisa punya lebih dari satu queue; gabungkan supaya tidak dobel hitung. */
   const byCustomer = new Map<number, TrafficCustomer>();
 
@@ -330,5 +332,6 @@ function summarizeQueues(
     idleCustomers: matched
       .filter((item) => (zeroStreak.get(item.id) || 0) >= IDLE_STREAK)
       .slice(0, 12),
+    customers: matched,
   };
 }

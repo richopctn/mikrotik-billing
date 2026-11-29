@@ -1325,10 +1325,14 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
 .customer-card-actions button { margin-left: 0; padding: 6px 9px; font-size: 11px; box-shadow: none; }
 .customer-card-actions button.icon-only { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; }
 .customer-card-actions button.icon-only .icon { width: 15px; height: 15px; }
+.customer-card { cursor: pointer; }
 .customer-card-detail { margin: 0; }
 .customer-card-detail .detail-grid { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; font-size: 12px; }
 .customer-card-detail .detail-grid span { color: var(--muted); }
 .customer-card-detail .detail-grid strong { word-break: break-word; }
+.customer-extra-detail { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.customer-extra-detail h4 { margin: 0 0 10px; color: var(--title); font-size: 12px; }
+.customer-table-wrap tbody tr[data-id] { cursor: pointer; }
 .customer-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 42px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 16px; background: var(--surface-soft); }
 .customer-empty .icon { width: 30px; height: 30px; color: var(--primary); }
 .customer-empty strong { color: var(--title); font-size: 14px; }
