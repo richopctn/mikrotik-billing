@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, showToast,
-} from './core.js?v=20261129o';
+} from './core.js?v=20261129p';
 import {
   metaChips,
   openCustomerTraffic,
@@ -8,7 +8,7 @@ import {
   rateLine,
   renderCustomerTrafficIntoForm,
   statusBadge,
-} from './traffic-detail.js?v=20261129o';
+} from './traffic-detail.js?v=20261129p';
 
 let trafficTimer = null;
 let historyTimer = null;

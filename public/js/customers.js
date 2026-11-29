@@ -1,11 +1,11 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, icon, openForm, statusIcons,
   openContentModal, renderTable, setWarningBanner, showToast, state,
-} from './core.js?v=20261129o';
+} from './core.js?v=20261129p';
 import {
   customerTrafficSection, renderCustomerTrafficIntoForm,
-} from './traffic-detail.js?v=20261129o';
-import { openBillingWhatsApp } from './whatsapp.js?v=20261129o';
+} from './traffic-detail.js?v=20261129p';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129p';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const VIEW_KEY = 'billing_customer_view';

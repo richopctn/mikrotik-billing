@@ -55,7 +55,13 @@
   --teal-soft: #ccfbf1;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  /* Scrollbar disembunyikan, tapi scroll dengan mouse/touch/keyboard tetap jalan. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
 body {
   margin: 0;
@@ -1142,6 +1148,7 @@ nav button {
   padding: 11px 12px;
   font-size: 13px;
 }
+nav button + button { margin-left: 0; }
 nav button[data-tone="blue"] { --tone: var(--icon-blue); --tone-soft: var(--primary-soft); }
 nav button[data-tone="purple"] { --tone: var(--icon-purple); --tone-soft: var(--purple-soft); }
 nav button[data-tone="green"] { --tone: var(--ok); --tone-soft: var(--ok-soft); }
