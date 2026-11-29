@@ -416,10 +416,16 @@ main { min-width: 0; }
   width: 28px;
   height: 28px;
   flex: 0 0 auto;
+  padding: 0;
+  border: 0;
   border-radius: 9px;
   background: var(--surface);
   color: var(--warn);
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
 }
+.traffic-idle .idle-icon:hover { background: var(--surface-soft); transform: translateY(-1px); }
+.traffic-idle .idle-icon:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
 .traffic-idle .idle-icon .icon { width: 16px; height: 16px; }
 .traffic-idle .idle-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .traffic-idle .idle-body > strong { color: var(--warn); font-size: 12px; }
@@ -443,6 +449,22 @@ main { min-width: 0; }
 .idle-chip span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .idle-chip .idle-chip-router { color: var(--icon-purple); }
 .idle-more { align-self: center; color: var(--muted); font-size: 11px; }
+
+.traffic-status #traffic-idle-toggle .icon { color: var(--warn); }
+.toggle-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.toggle-count.hidden { display: none; }
 
 .traffic-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .traffic-hero > * { min-width: 0; }

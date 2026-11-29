@@ -1,12 +1,34 @@
 import {
   $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, showToast,
-} from './core.js?v=20261129c';
+} from './core.js?v=20261129d';
 
 let trafficTimer = null;
 let historyTimer = null;
 let showAllTop = false;
 let showAllInterfaces = false;
 let latestRouters = [];
+let lastIdleCount = 0;
+
+const IDLE_HIDE_KEY = 'billing_idle_info_hidden';
+
+function readIdleHidden() {
+  try {
+    return localStorage.getItem(IDLE_HIDE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeIdleHidden(hidden) {
+  try {
+    if (hidden) localStorage.setItem(IDLE_HIDE_KEY, '1');
+    else localStorage.removeItem(IDLE_HIDE_KEY);
+  } catch {
+    // Privasi browser bisa memblokir localStorage; toggle tetap jalan untuk sesi ini.
+  }
+}
+
+let idleInfoHidden = readIdleHidden();
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const MEDAL_TONES = ['gold', 'silver', 'bronze'];
@@ -67,19 +89,38 @@ function renderTrafficHeadline(summary) {
   `;
 }
 
+function applyIdleVisibility() {
+  const target = $('#traffic-idle');
+  const toggle = $('#traffic-idle-toggle');
+  const badge = $('#traffic-idle-toggle-count');
+  const hasIdle = lastIdleCount > 0;
+
+  if (target) target.classList.toggle('hidden', idleInfoHidden || !hasIdle);
+  if (toggle) {
+    toggle.classList.toggle('hidden', !hasIdle || !idleInfoHidden);
+    toggle.setAttribute('aria-expanded', String(!idleInfoHidden && hasIdle));
+    toggle.title = idleInfoHidden
+      ? 'Tampilkan info pelanggan tanpa trafik'
+      : 'Sembunyikan info pelanggan tanpa trafik';
+  }
+  if (badge) {
+    badge.textContent = String(lastIdleCount);
+    badge.classList.toggle('hidden', !hasIdle);
+  }
+}
+
 function renderIdleCustomers(data) {
   const target = $('#traffic-idle');
   if (!target) return;
   const rows = (data.routers || [])
     .flatMap((router) => (router.idleCustomers || []).map((row) => ({ ...row, routerName: router.name })));
-  const count = Number(data.summary?.idleCustomers) || rows.length;
-  if (!count) {
+  lastIdleCount = Number(data.summary?.idleCustomers) || rows.length;
+  applyIdleVisibility();
+
+  if (!lastIdleCount) {
     target.innerHTML = '';
-    target.classList.add('hidden');
     return;
   }
-
-  target.classList.remove('hidden');
   const chips = rows.slice(0, 6).map((row) => `
     <span class="idle-chip">
       <strong>${escapeHtml(row.name)}</strong>
@@ -87,14 +128,14 @@ function renderIdleCustomers(data) {
       ${row.routerName ? `<span class="idle-chip-router">${escapeHtml(row.routerName)}</span>` : ''}
     </span>`).join('');
   const shown = Math.min(rows.length, 6);
-  const more = count > shown
-    ? `<span class="idle-more">+${count - shown} lainnya</span>`
+  const more = lastIdleCount > shown
+    ? `<span class="idle-more">+${lastIdleCount - shown} lainnya</span>`
     : '';
 
   target.innerHTML = `
-    <span class="idle-icon">${icon('alert')}</span>
+    <button type="button" class="idle-icon" data-idle-hide aria-label="Sembunyikan info pelanggan tanpa trafik" title="Sembunyikan info ini">${icon('alert')}</button>
     <div class="idle-body">
-      <strong>${count} pelanggan tanpa trafik</strong>
+      <strong>${lastIdleCount} pelanggan tanpa trafik</strong>
       <span>Queue aktif tapi 0 bps pada 2 pembacaan beruntun — kemungkinan pelanggan off atau sedang idle.</span>
       <div class="idle-chips">${chips}${more}</div>
     </div>`;
@@ -393,7 +434,25 @@ export async function loadTrafficHistory(silent = false) {
   }
 }
 
+function setIdleHidden(hidden) {
+  idleInfoHidden = hidden;
+  writeIdleHidden(hidden);
+  applyIdleVisibility();
+}
+
 function setupTrafficToggles() {
+  const idlePanel = $('#traffic-idle');
+  if (idlePanel) {
+    idlePanel.addEventListener('click', (event) => {
+      if (event.target.closest('[data-idle-hide]')) setIdleHidden(true);
+    });
+  }
+
+  const idleToggle = $('#traffic-idle-toggle');
+  if (idleToggle) {
+    idleToggle.addEventListener('click', () => setIdleHidden(!idleInfoHidden));
+  }
+
   const topButton = $('#top-more-toggle');
   if (topButton) {
     topButton.addEventListener('click', () => {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261129c" />
+    <link rel="stylesheet" href="/style.css?v=20261129d" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -160,6 +160,7 @@
                 <div class="traffic-status">
                   <span id="traffic-live" class="live-badge"><span class="live-dot"></span><span id="traffic-live-text">Live</span></span>
                   <span id="traffic-time" class="muted">-</span>
+                  <button id="traffic-idle-toggle" class="ghost small hidden" aria-controls="traffic-idle" aria-expanded="false" title="Tampilkan info pelanggan tanpa trafik"><svg class="icon"><use href="#i-alert"/></svg><span>Info off</span><span id="traffic-idle-toggle-count" class="toggle-count hidden">0</span></button>
                   <button id="traffic-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
                 </div>
               </div>
@@ -547,6 +548,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261129c"></script>
+    <script type="module" src="/js/app.js?v=20261129d"></script>
   </body>
 </html>
