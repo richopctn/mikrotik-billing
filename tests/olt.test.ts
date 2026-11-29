@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { classifyOptical, matchCustomer, normalizeText, parseOnuTable } from '../src/services/olt.service';
+
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = process.env.DATABASE_URL || 'file:./test-olt.db';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(48);
+process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || 'ab'.repeat(32);
+
+const { classifyOptical, matchCustomer, normalizeText, parseOnuTable } =
+  await import('../src/services/olt.service');
 
 const sampleHtml = `
 <html><head><script>
@@ -29,7 +36,7 @@ describe('OLT EPON parser', () => {
   });
 });
 
-describe('KLASIFIKASI redaman', () => {
+describe('Klasifikasi redaman', () => {
   it('memetakan level Rx dBm', () => {
     expect(classifyOptical(-18, true).level).toBe('bagus');
     expect(classifyOptical(-22.5, true).level).toBe('waspada');
