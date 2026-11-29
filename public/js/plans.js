@@ -1,6 +1,6 @@
 import {
   api, confirmDialog, escapeHtml, fmtMoney, icon, loadMeta, openForm, renderTable, showToast, state,
-} from './core.js?v=20261129k';
+} from './core.js?v=20261129l';
 
 export function planForm(row) {
   const fields = [

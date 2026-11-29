@@ -1,6 +1,6 @@
 import {
   $, escapeHtml, fmtBits, fmtBytes, openContentModal,
-} from './core.js?v=20261129k';
+} from './core.js?v=20261129l';
 
 export function rateInfo(bps, maxBps) {
   const value = Math.max(0, Number(bps) || 0);
