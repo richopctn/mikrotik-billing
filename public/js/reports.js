@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, fmtDate, fmtMoney, renderStats, renderTable, showToast, state,
-} from './core.js?v=20261129n';
+} from './core.js?v=20261129o';
 
 const pad = (value) => String(value).padStart(2, '0');
 const isoDate = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;

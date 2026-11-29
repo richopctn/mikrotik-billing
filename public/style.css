@@ -51,6 +51,8 @@
   --icon-rose: #e11d48;
   --icon-indigo: #4f46e5;
   --icon-slate: #64748b;
+  --icon-teal: #0d9488;
+  --teal-soft: #ccfbf1;
 }
 
 * { box-sizing: border-box; }
@@ -80,7 +82,14 @@ h3 { font-size: 14px; display: flex; align-items: center; gap: 8px; color: var(-
   height: 18px;
   flex: 0 0 auto;
   vertical-align: middle;
+  /* Sprite memakai currentColor; tanpa ini warna ikon jadi gelap/hitam. */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+.icon use { fill: none; stroke: currentColor; }
 
 .screen { min-height: 100vh; }
 .hidden { display: none !important; }
@@ -1141,15 +1150,35 @@ nav button[data-tone="cyan"] { --tone: var(--icon-cyan); --tone-soft: var(--cyan
 nav button[data-tone="indigo"] { --tone: var(--icon-indigo); --tone-soft: var(--indigo-soft); }
 nav button[data-tone="rose"] { --tone: var(--icon-rose); --tone-soft: var(--rose-soft); }
 nav button[data-tone="slate"] { --tone: var(--icon-slate); --tone-soft: var(--slate-soft); }
-nav button .icon { width: 18px; height: 18px; color: var(--tone); opacity: 0.9; }
+nav button[data-tone="teal"] { --tone: var(--icon-teal); --tone-soft: var(--teal-soft); }
+nav button .icon {
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  opacity: 1;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
 nav button:hover { background: var(--tone-soft); color: var(--tone); }
+nav button:hover .icon {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.09);
+}
 nav button.active {
   background: var(--tone-soft);
   color: var(--tone);
   box-shadow: none;
   font-weight: 700;
 }
-nav button.active .icon { color: var(--tone); opacity: 1; }
+nav button.active .icon {
+  border-color: var(--tone);
+  color: var(--tone);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+}
 nav button.active::before {
   content: '';
   position: absolute;
@@ -1207,8 +1236,8 @@ main .section > .panel + .panel { margin-top: 16px; }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-zap"]) { color: var(--icon-amber); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-file"]) { color: var(--icon-indigo); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-chart"]) { color: var(--icon-green); }
-:is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-settings"]) { color: var(--icon-slate); }
-:is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-database"]) { color: var(--icon-purple); }
+:is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-settings"]) { color: var(--icon-blue); }
+:is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-database"]) { color: var(--icon-teal); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-key"]) { color: var(--icon-amber); }
 
 button.ghost > .icon { color: var(--icon-blue); }
@@ -1439,7 +1468,8 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
     overflow: visible;
     max-height: none;
   }
-  nav button { flex: 1 1 calc(50% - 4px); white-space: normal; }
+  nav button { flex: 1 1 calc(50% - 4px); gap: 8px; padding: 9px 10px; white-space: normal; }
+  nav button .icon { width: 26px; height: 26px; padding: 5px; }
   nav button.active::before { display: none; }
   .nav-label { display: none; }
   main { width: 100%; }
