@@ -1,7 +1,7 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, openForm, renderTable, showToast, toLocalInput,
-} from './core.js?v=20261129e';
+} from './core.js?v=20261129f';
 
 const paymentRowsById = new Map();
 

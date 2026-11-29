@@ -1,12 +1,14 @@
 import {
-  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, showToast,
-} from './core.js?v=20261129e';
+  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, openContentModal, showToast,
+} from './core.js?v=20261129f';
 
 let trafficTimer = null;
 let historyTimer = null;
 let showAllTop = false;
 let showAllInterfaces = false;
 let latestRouters = [];
+let latestTopCustomers = [];
+let selectedTopId = null;
 let lastIdleCount = 0;
 
 const IDLE_HIDE_KEY = 'billing_idle_info_hidden';
@@ -183,7 +185,7 @@ function updateToggle(button, expanded, label, enabled) {
 }
 
 function topCard(row, index) {
-  return `<article class="top-card">
+  return `<article class="top-card top-clickable" data-top-customer="${Number(row.id) || 0}" role="button" tabindex="0" aria-label="Lihat traffic ${escapeHtml(row.name)}">
     <div class="top-card-head">
       ${rankBadge(index)}
       <div class="top-identity">
@@ -197,7 +199,7 @@ function topCard(row, index) {
 }
 
 function topRow(row, index) {
-  return `<article class="top-row">
+  return `<article class="top-row top-clickable" data-top-customer="${Number(row.id) || 0}" role="button" tabindex="0" aria-label="Lihat traffic ${escapeHtml(row.name)}">
     ${rankBadge(index)}
     <div class="top-row-main">
       <div class="top-row-head">
@@ -210,8 +212,66 @@ function topRow(row, index) {
   </article>`;
 }
 
+function topDetailMarkup(row) {
+  const totalBps = (Number(row.downloadBps) || 0) + (Number(row.uploadBps) || 0);
+  const detail = (label, value, tone = '') => `
+    <div class="top-detail-item ${tone}">
+      <span>${label}</span>
+      <strong>${escapeHtml(value)}</strong>
+    </div>`;
+
+  return `
+    <div class="top-detail-head">
+      <div class="top-identity">
+        <h3>${escapeHtml(row.name)}</h3>
+        <div class="top-meta">${metaChips(row)}</div>
+      </div>
+      ${statusBadge(row.status)}
+    </div>
+    <div class="top-detail-stats">
+      <div class="chart-stat down"><span>Download</span><strong>${escapeHtml(fmtBits(row.downloadBps))}</strong></div>
+      <div class="chart-stat up"><span>Upload</span><strong>${escapeHtml(fmtBits(row.uploadBps))}</strong></div>
+      <div class="chart-stat time"><span>Total traffic</span><strong>${escapeHtml(fmtBits(totalBps))}</strong></div>
+    </div>
+    <div class="top-detail-rates">
+      ${rateLine('↓ Download', row.downloadBps, row.maxDownloadBps, 'down')}
+      ${rateLine('↑ Upload', row.uploadBps, row.maxUploadBps, 'up')}
+    </div>
+    <div class="top-detail-grid">
+      ${detail('Total transfer', fmtBytes((Number(row.downloadBytes) || 0) + (Number(row.uploadBytes) || 0)))}
+      ${detail('Transfer download', fmtBytes(row.downloadBytes), 'down')}
+      ${detail('Transfer upload', fmtBytes(row.uploadBytes), 'up')}
+      ${detail('Batas paket', `${fmtBits(row.maxDownloadBps)} ↓ / ${fmtBits(row.maxUploadBps)} ↑`)}
+      ${detail('IP address', row.ipAddress || '-')}
+      ${detail('Router', row.routerName || '-')}
+      ${detail('Paket', row.planName || '-')}
+      ${detail('Kode pelanggan', row.code || '-')}
+    </div>
+    <p class="muted top-detail-note">Angka diambil dari queue RouterOS dan diperbarui otomatis tiap 5 detik selama popup ini dibuka.</p>`;
+}
+
+function refreshTopDetail() {
+  if (selectedTopId === null) return;
+  const modal = $('#modal');
+  if (!modal || modal.classList.contains('hidden')) {
+    selectedTopId = null;
+    return;
+  }
+  const row = latestTopCustomers.find((item) => item.id === selectedTopId);
+  const form = $('#modal-form');
+  if (row && form) form.innerHTML = topDetailMarkup(row);
+}
+
+function openTopCustomerDetail(id) {
+  const row = latestTopCustomers.find((item) => item.id === id);
+  if (!row) return;
+  selectedTopId = id;
+  openContentModal('Traffic pelanggan', topDetailMarkup(row), '560px');
+}
+
 function renderTopCustomers(rows) {
   const target = $('#traffic-top');
+  latestTopCustomers = rows;
   const hasMore = rows.length > 3;
   updateToggle($('#top-more-toggle'), showAllTop, 'Lihat semua', hasMore);
   if (!rows.length) {
@@ -353,6 +413,7 @@ export async function loadTraffic(silent = false) {
       .slice(0, 8);
 
     renderTopCustomers(topCustomers);
+    refreshTopDetail();
 
     latestRouters = data.routers;
     renderRouterSummary(latestRouters);
@@ -456,6 +517,23 @@ function setIdleHidden(hidden) {
 }
 
 function setupTrafficToggles() {
+  const topTarget = $('#traffic-top');
+  if (topTarget) {
+    const openFrom = (element) => openTopCustomerDetail(Number(element.dataset.topCustomer));
+    topTarget.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-top-customer]');
+      if (card) openFrom(card);
+    });
+    topTarget.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const card = event.target.closest('[data-top-customer]');
+      if (card) {
+        event.preventDefault();
+        openFrom(card);
+      }
+    });
+  }
+
   const idlePanel = $('#traffic-idle');
   if (idlePanel) {
     idlePanel.addEventListener('click', (event) => {
@@ -516,4 +594,7 @@ export function stopTrafficPolling() {
   historyTimer = null;
 }
 
-window.addEventListener('billing:logout', stopTrafficPolling);
+window.addEventListener('billing:logout', () => {
+  stopTrafficPolling();
+  selectedTopId = null;
+});

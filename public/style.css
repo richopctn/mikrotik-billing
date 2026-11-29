@@ -581,6 +581,25 @@ button:disabled:hover { transform: none; box-shadow: none; }
 .top-row-head strong { max-width: 100%; color: var(--title); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-row .top-rates { grid-column: 2; margin-top: 6px; }
 .top-empty { margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; }
+.top-clickable { cursor: pointer; }
+.top-clickable:focus-visible { outline: 2px solid var(--primary-border); outline-offset: 2px; }
+.top-row.top-clickable:hover { border-color: var(--primary-border); background: var(--primary-soft); }
+
+.top-detail-head { display: flex; align-items: flex-start; gap: 10px; }
+.top-detail-head h3 { margin: 0; color: var(--title); font-size: 15px; overflow-wrap: anywhere; }
+.top-detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 10px; }
+.top-detail-rates { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+.top-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.top-detail-item { min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.top-detail-item span { display: block; color: var(--muted); font-size: 10px; }
+.top-detail-item strong { display: block; margin-top: 2px; color: var(--text); font-size: 12px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.top-detail-item.down strong { color: var(--icon-blue); }
+.top-detail-item.up strong { color: var(--ok); }
+.top-detail-note { margin: 12px 0 0; font-size: 10px; }
+@media (max-width: 600px) {
+  .top-detail-stats,
+  .top-detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Interface router dikelompokkan per router dengan status dot dan meter traffic. */
 .iface-list { display: grid; gap: 14px; }

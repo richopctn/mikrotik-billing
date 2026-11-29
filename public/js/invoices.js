@@ -1,7 +1,7 @@
 import {
   $, api, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, renderStats, renderTable, showToast,
-} from './core.js?v=20261129e';
+} from './core.js?v=20261129f';
 
 const INVOICE_STATUS = {
   LUNAS: 'LUNAS',
