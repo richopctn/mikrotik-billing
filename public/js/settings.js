@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, showToast,
-} from './core.js?v=20261128z';
+} from './core.js?v=20261129a';
 
 const FIELDS = [
   'ispName', 'ispAddress', 'ispPhone', 'bankName', 'bankAccount', 'bankHolder',

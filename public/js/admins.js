@@ -1,16 +1,16 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, openForm, renderTable, showToast,
-} from './core.js?v=20261128z';
+} from './core.js?v=20261129a';
 
 function adminForm(row) {
   const fields = row
     ? [
         { name: 'name', label: 'Nama', required: true },
         { name: 'role', label: 'Role', required: true },
-        { name: 'password', label: 'Password baru (kosongkan jika tidak diubah)', type: 'password' },
+        { name: 'password', label: 'Password baru / reset (kosongkan jika tidak diubah)', type: 'password' },
       ]
     : [
-        { name: 'username', label: 'Username', required: true, placeholder: 'operator1' },
+        { name: 'username', label: 'Username (huruf kecil)', required: true, placeholder: 'operator1' },
         { name: 'name', label: 'Nama', required: true },
         { name: 'password', label: 'Password (minimal 8 karakter)', type: 'password', required: true },
         { name: 'role', label: 'Role', required: true },
@@ -21,6 +21,7 @@ function adminForm(row) {
       method: row ? 'PUT' : 'POST',
       body: data,
     });
+    showToast(row ? 'Admin diperbarui' : `Admin dibuat dengan username ${String(data.username).trim().toLowerCase()}`);
     await loadAdmins();
   });
 }

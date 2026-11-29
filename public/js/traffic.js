@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, showToast,
-} from './core.js?v=20261128z';
+} from './core.js?v=20261129a';
 
 let trafficTimer = null;
 let historyTimer = null;

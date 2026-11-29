@@ -17,7 +17,9 @@ const toAuthUser = (admin: { id: number; username: string; role: string }): Auth
 });
 
 export async function login(input: LoginInput): Promise<{ token: string; admin: AuthUser }> {
-  const admin = await prisma.admin.findUnique({ where: { username: input.username } });
+  // Username saat dibuat selalu dinormalisasi, jadi login harus memakai aturan yang sama.
+  const username = input.username.trim().toLowerCase();
+  const admin = await prisma.admin.findUnique({ where: { username } });
   if (!admin || !(await bcrypt.compare(input.password, admin.passwordHash))) {
     throw httpError.unauthorized('Username atau password salah');
   }

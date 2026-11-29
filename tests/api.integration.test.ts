@@ -265,6 +265,23 @@ describe('API integration', () => {
     expect(csv.text).toContain('Tanggal');
   });
 
+  it('login menerima username huruf besar atau spasi', async () => {
+    const created = await request(app)
+      .post('/api/admins')
+      .set(await auth())
+      .send({ username: 'CaseUser', name: 'Case User', password: 'rahasia123' });
+    expect(created.status).toBe(201);
+    expect(created.body.data.username).toBe('caseuser');
+
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ username: '  CASEUSER  ', password: 'rahasia123' });
+    expect(login.status).toBe(200);
+    expect(login.body.data.admin.username).toBe('caseuser');
+
+    await request(app).delete(`/api/admins/${created.body.data.id}`).set(await auth());
+  });
+
   it('manajemen admin bisa membuat, mengubah, dan menghapus akun', async () => {
     const created = await request(app)
       .post('/api/admins')
