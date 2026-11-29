@@ -1,7 +1,7 @@
 import {
   $, api, closeModal, escapeHtml, fmtDate, icon, openContentModal, showToast,
-} from './core.js?v=20261129s';
-import { focusCustomer } from './customers.js?v=20261129s';
+} from './core.js?v=20261129u';
+import { focusCustomer } from './customers.js?v=20261129u';
 
 const LEVEL_ICONS = {
   kuat: 'zap',

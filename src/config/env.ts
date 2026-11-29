@@ -54,6 +54,7 @@ const schema = z.object({
   OLT_PASSWORD: z.string().default(''),
   OLT_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).default(8000),
   OLT_CACHE_MS: z.coerce.number().int().min(0).default(30_000),
+  OLT_SYNC_INTERVAL_MS: z.coerce.number().int().min(10_000).default(30_000),
   OLT_NAME: z.string().default('OLT 1 · Utama'),
   OLT2_BASE_URL: z.string().default('http://192.168.58.164'),
   OLT2_NAME: z.string().default('OLT 2 · Wora Wari'),

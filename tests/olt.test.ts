@@ -6,6 +6,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(48);
 process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || 'ab'.repeat(32);
 
 const {
+  buildOltConnectionMap,
   classifyOptical,
   linkKey,
   listOltSources,
@@ -79,6 +80,39 @@ describe('Dua sumber OLT', () => {
   it('membedakan kunci hubungan manual tiap OLT', () => {
     expect(linkKey('utama', '0/1/1:1')).toBe('oltLink:utama:0/1/1:1');
     expect(linkKey('wora-wari', '0/1/1:1')).toBe('oltLink:wora-wari:0/1/1:1');
+  });
+});
+
+describe('Sinkron status jalur OLT ke billing', () => {
+  it('menggabungkan dua OLT dan mengutamakan ONU yang down', () => {
+    const map = buildOltConnectionMap([
+      {
+        sourceId: 'utama',
+        sourceName: 'OLT 1 · Utama',
+        generatedAt: '2026-11-29T09:00:00.000Z',
+        onus: [
+          { id: '0/1/1:1', name: 'sugeng', online: true, rxDbm: -21.25, customer: { id: 1 } },
+          { id: '0/1/1:2', name: 'damis', online: true, rxDbm: -18, customer: { id: 2 } },
+        ],
+      },
+      {
+        sourceId: 'wora-wari',
+        sourceName: 'OLT 2 · Wora Wari',
+        generatedAt: '2026-11-29T09:01:00.000Z',
+        onus: [
+          { id: '0/1/1:9', name: 'sugeng', online: false, rxDbm: null, customer: { id: 1 } },
+        ],
+      },
+    ]);
+
+    expect(map.size).toBe(2);
+    expect(map.get(1)).toMatchObject({
+      sourceId: 'wora-wari',
+      online: false,
+      rxDbm: null,
+      detectedAt: '2026-11-29T09:01:00.000Z',
+    });
+    expect(map.get(2)).toMatchObject({ sourceId: 'utama', online: true, rxDbm: -18 });
   });
 });
 

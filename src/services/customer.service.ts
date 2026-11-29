@@ -8,6 +8,7 @@ import {
   type ProvisionAction,
 } from '../mikrotik/provisioner';
 import { logAudit } from './audit.service';
+import { getOltConnection, getOltConnectionMap, getOltConnectionStats } from './olt.service';
 import { buildProvisionTarget } from './provision-target';
 
 type CustomerWithRelations = Customer & { plan: Plan | null; router: RouterDevice };
@@ -29,10 +30,37 @@ export interface CustomerInput {
 export interface ListCustomerParams {
   search?: string;
   status?: string;
+  /** Filter status koneksi hasil pembacaan OLT, bukan status tagihan. */
+  connection?: 'DOWN';
   routerId?: number;
   planId?: number;
   page?: number;
   limit?: number;
+}
+
+export type CustomerConnectionView = {
+  state: 'UP' | 'DOWN' | 'UNKNOWN';
+  label: string;
+  source?: string;
+  onuId?: string;
+  onuName?: string;
+  rxDbm?: number | null;
+  detectedAt?: string;
+};
+
+/** Status koneksi turunan OLT. Tidak mengubah status tagihan/queue di RouterOS. */
+export function customerConnectionView(id: number): CustomerConnectionView {
+  const info = getOltConnection(id);
+  if (!info) return { state: 'UNKNOWN', label: 'Tidak terhubung OLT' };
+  return {
+    state: info.online ? 'UP' : 'DOWN',
+    label: info.online ? 'ONLINE' : 'DOWN',
+    source: info.sourceName,
+    onuId: info.onuId,
+    onuName: info.onuName,
+    rxDbm: info.rxDbm,
+    detectedAt: info.detectedAt,
+  };
 }
 
 async function findDetailed(id: number): Promise<CustomerWithRelations> {
@@ -122,6 +150,12 @@ export async function listCustomers(params: ListCustomerParams = {}) {
     ];
   }
   if (params.status) where.status = params.status;
+  if (params.connection === 'DOWN') {
+    const downIds = [...getOltConnectionMap().entries()]
+      .filter(([, info]) => !info.online)
+      .map(([customerId]) => customerId);
+    where.id = { in: downIds };
+  }
   if (params.routerId) where.routerId = params.routerId;
   if (params.planId) where.planId = params.planId;
 
@@ -139,7 +173,12 @@ export async function listCustomers(params: ListCustomerParams = {}) {
     prisma.customer.count({ where }),
   ]);
 
-  return { data, total, page, limit };
+  return {
+    data: data.map((row) => ({ ...row, connection: customerConnectionView(row.id) })),
+    total,
+    page,
+    limit,
+  };
 }
 
 export async function getCustomerStats() {
@@ -156,11 +195,13 @@ export async function getCustomerStats() {
     PENDING: count('PENDING'),
     SUSPENDED: count('SUSPENDED'),
     EXPIRED: count('EXPIRED'),
+    DOWN: getOltConnectionStats().down,
   };
 }
 
 export async function getCustomer(id: number) {
-  return findDetailed(id);
+  const customer = await findDetailed(id);
+  return { ...customer, connection: customerConnectionView(id) };
 }
 
 export async function createCustomer(input: CustomerInput, actor = 'admin') {

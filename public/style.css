@@ -820,6 +820,10 @@ button:disabled:hover { transform: none; box-shadow: none; }
 .customer-summary .summary-icon.purple { background: var(--purple-soft); color: var(--icon-purple); }
 .customer-summary .summary-icon.green { background: var(--ok-soft); color: var(--ok); }
 .customer-summary .summary-icon.amber { background: var(--warn-soft); color: var(--warn); }
+.customer-summary .summary-icon.red { background: var(--danger-soft); color: var(--danger); }
+.customer-summary .summary-item.down strong { color: var(--danger); }
+.customer-summary .summary-link { padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; font: inherit; }
+.customer-summary .summary-link:hover strong { text-decoration: underline; }
 
 .pagination { margin-top: 14px; gap: 12px; }
 .pagination button { min-width: 116px; }
@@ -849,7 +853,7 @@ td.actions button:first-child { margin-left: 0; }
 .badge .icon { width: 13px; height: 13px; }
 .badge.ACTIVE, .badge.APPROVED, .badge.ONLINE { background: var(--ok-soft); color: var(--ok); }
 .badge.PENDING { background: var(--warn-soft); color: var(--warn); }
-.badge.EXPIRED, .badge.SUSPENDED, .badge.REJECTED, .badge.OFFLINE { background: var(--danger-soft); color: var(--danger); }
+.badge.EXPIRED, .badge.SUSPENDED, .badge.REJECTED, .badge.OFFLINE, .badge.DOWN { background: var(--danger-soft); color: var(--danger); }
 
 .modal {
   position: fixed;
@@ -1271,7 +1275,7 @@ button.ghost.danger > .icon { color: var(--icon-rose); }
 
 .badge.LUNAS, .badge.ACTIVE, .badge.APPROVED, .badge.ONLINE { background: var(--ok-soft); color: var(--ok); }
 .badge.JATUH_TEMPO, .badge.PENDING { background: var(--warn-soft); color: var(--warn); }
-.badge.BELUM_BAYAR, .badge.EXPIRED, .badge.SUSPENDED, .badge.REJECTED, .badge.OFFLINE { background: var(--danger-soft); color: var(--danger); }
+.badge.BELUM_BAYAR, .badge.EXPIRED, .badge.SUSPENDED, .badge.REJECTED, .badge.OFFLINE, .badge.DOWN { background: var(--danger-soft); color: var(--danger); }
 .badge.TANPA_PAKET, .badge.ADMIN, .badge.OPERATOR { background: var(--code-soft); color: var(--code-text); }
 
 /* Laporan keuangan */

@@ -1,8 +1,8 @@
 import {
   $, api, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, renderStats, renderTable, showToast,
-} from './core.js?v=20261129s';
-import { openBillingWhatsApp } from './whatsapp.js?v=20261129s';
+} from './core.js?v=20261129u';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129u';
 
 const INVOICE_STATUS = {
   LUNAS: 'LUNAS',

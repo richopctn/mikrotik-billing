@@ -57,6 +57,7 @@ router.get(
       data: await listCustomers({
         search: optionalString(req.query.search),
         status: optionalString(req.query.status),
+        connection: req.query.connection === 'DOWN' ? 'DOWN' : undefined,
         routerId: req.query.routerId ? positiveInt(req.query.routerId, 0) : undefined,
         planId: req.query.planId ? positiveInt(req.query.planId, 0) : undefined,
         page: positiveInt(req.query.page, 1),

@@ -1,11 +1,11 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, icon, openForm,
   statusIcons, openContentModal, setWarningBanner, showToast, state,
-} from './core.js?v=20261129s';
+} from './core.js?v=20261129u';
 import {
   customerTrafficSection, renderCustomerTrafficIntoForm,
-} from './traffic-detail.js?v=20261129s';
-import { openBillingWhatsApp } from './whatsapp.js?v=20261129s';
+} from './traffic-detail.js?v=20261129u';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129u';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const FILTER_KEYS = ['search', 'status', 'routerId', 'page', 'limit'];
@@ -14,6 +14,7 @@ const filters = { search: '', status: '', routerId: '', page: 1, limit: 25 };
 const selectedIds = new Set();
 const trafficById = new Map();
 let searchTimer = null;
+let customerPollTimer = null;
 let trafficRefreshTimer = null;
 let trafficRequestActive = false;
 let trafficLoaded = false;
@@ -199,7 +200,9 @@ function fmtShortTime(value) {
 }
 
 function needsAttention(row) {
-  return (row.status && row.status !== 'ACTIVE') || Boolean(row.lastSyncError);
+  return (row.status && row.status !== 'ACTIVE')
+    || Boolean(row.lastSyncError)
+    || row.connection?.state === 'DOWN';
 }
 
 function renderCustomerSummary(stats) {
@@ -223,6 +226,10 @@ function renderCustomerSummary(stats) {
         <span class="summary-icon amber">${icon('alert')}</span>
         <div><strong>${attention}</strong><span>perlu tindakan</span></div>
       </div>
+      <button type="button" class="summary-item summary-link${stats.DOWN ? ' down' : ''}" data-filter-down title="Tampilkan pelanggan yang jalurnya down di OLT">
+        <span class="summary-icon red">${icon('router')}</span>
+        <div><strong>${Number(stats.DOWN) || 0}</strong><span>jalur down</span></div>
+      </button>
     </div>`;
 }
 
@@ -276,6 +283,10 @@ function stopTrafficRefresh() {
 
 function openCustomerDetail(row) {
   stopTrafficRefresh();
+  const connection = row.connection || null;
+  const connectionText = connection?.state === 'UNKNOWN'
+    ? 'Tidak terhubung OLT'
+    : `${connection.state === 'DOWN' ? 'DOWN' : 'ONLINE'}${connection.source ? ` · ${connection.source}` : ''}${connection.onuId ? ` · ONU ${connection.onuId}` : ''}`;
   const fields = [
     ['Kode', row.code],
     ['Nama', row.name],
@@ -286,6 +297,8 @@ function openCustomerDetail(row) {
     ['Router', row.router?.name || '-'],
     ['Paket', row.plan?.name || '-'],
     ['Status', row.status || '-'],
+    ['Koneksi OLT', connectionText],
+    ['Rx OLT', connection?.rxDbm === null || connection?.rxDbm === undefined ? '-' : `${connection.rxDbm} dBm`],
     ['Aktif s/d', fmtDate(row.activeUntil)],
     ['Sinkron terakhir', fmtDate(row.lastSyncAt)],
     ['Catatan', row.notes || '-'],
@@ -350,9 +363,14 @@ function renderCustomerList(rows) {
     const item = document.createElement('div');
     item.className = 'customer-list-item';
     item.dataset.status = String(row.status || '');
+    item.dataset.connection = String(row.connection?.state || '');
     item.dataset.id = String(row.id);
 
-    const badge = `<span class="badge ${escapeHtml(row.status || '')}">${icon(statusIcons[row.status] || 'activity')}${escapeHtml(row.status || '-')}</span>`;
+    const connection = row.connection || null;
+    const lineDown = connection?.state === 'DOWN';
+    const badge = lineDown
+      ? `<span class="badge DOWN" title="Jalur putus di ${escapeHtml(connection.source || 'OLT')} · ONU ${escapeHtml(connection.onuId || '-')}">${icon('alert')}DOWN</span>`
+      : `<span class="badge ${escapeHtml(row.status || '')}">${icon(statusIcons[row.status] || 'activity')}${escapeHtml(row.status || '-')}</span>`;
     const syncButton = row.lastSyncError
       ? `<button type="button" class="sync-error-link" data-sync-error="${escapeHtml(row.id)}" title="${escapeHtml(row.lastSyncError)}">${icon('alert')}</button>`
       : '';
@@ -361,6 +379,7 @@ function renderCustomerList(rows) {
       row.router?.name ? `<span class="customer-chip">${icon('router')}${escapeHtml(row.router.name)}</span>` : '',
       row.plan?.name ? `<span class="customer-chip">${icon('box')}${escapeHtml(row.plan.name)}</span>` : '',
       row.macAddress ? `<span class="customer-chip">MAC ${escapeHtml(row.macAddress)}</span>` : '',
+      lineDown ? `<span class="customer-chip" title="Status tagihan tidak diubah">Tagihan: ${escapeHtml(row.status || '-')}</span>` : '',
     ].filter(Boolean).join('');
     const syncLabel = row.lastSyncError
       ? 'Sinkron gagal'
@@ -500,7 +519,8 @@ function getRowActions() {
 export async function loadCustomers() {
   const params = new URLSearchParams();
   if (filters.search) params.set('search', filters.search);
-  if (filters.status) params.set('status', filters.status);
+  if (filters.status === 'DOWN') params.set('connection', 'DOWN');
+  else if (filters.status) params.set('status', filters.status);
   if (filters.routerId) params.set('routerId', filters.routerId);
   params.set('page', String(filters.page));
   params.set('limit', String(filters.limit));
@@ -545,6 +565,22 @@ export async function loadCustomers() {
 export function reloadCustomers(resetPage = false) {
   if (resetPage) filters.page = 1;
   loadCustomers().catch((error) => showToast(error.message, true));
+}
+
+/** Segarkan badge jalur DOWN tanpa mengganggu pilihan/checkbox yang sedang dipakai. */
+export function startCustomerPolling() {
+  stopCustomerPolling();
+  customerPollTimer = setInterval(() => {
+    if (selectedIds.size) return;
+    const modal = document.querySelector('#modal');
+    if (modal && !modal.classList.contains('hidden')) return;
+    loadCustomers().catch(() => {});
+  }, 30_000);
+}
+
+export function stopCustomerPolling() {
+  if (customerPollTimer) clearInterval(customerPollTimer);
+  customerPollTimer = null;
 }
 
 /** Dipakai menu OLT: arahkan daftar pelanggan ke kode tertentu lalu buka menunya. */
@@ -597,6 +633,17 @@ export function initCustomers() {
       if (key === 'limit') filters.limit = Number(event.target.value) || 25;
       reloadCustomers(true);
     });
+  });
+  $('#customer-stats').addEventListener('click', (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest('[data-filter-down]')
+      : null;
+    if (!button) return;
+    filters.status = filters.status === 'DOWN' ? '' : 'DOWN';
+    filters.page = 1;
+    applyFiltersToInputs();
+    persistFilters();
+    reloadCustomers(true);
   });
   $('#customer-prev').addEventListener('click', () => {
     if (filters.page > 1) {

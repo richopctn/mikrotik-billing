@@ -1,5 +1,6 @@
 import { env } from '../config/env';
 import { prisma } from '../lib/prisma';
+import { getOltConnectionStats } from './olt.service';
 
 export const SETTING_KEYS = [
   'ispName',
@@ -56,6 +57,7 @@ export async function updateSettings(patch: Partial<Settings>): Promise<Settings
 
 /** Informasi lingkungan yang aman ditampilkan (tanpa secret/token). */
 export function getRuntimeStatus() {
+  const olt = getOltConnectionStats();
   return {
     isolirUrl: env.ISOLATION_URL,
     isolationMode: env.HOTSPOT_INTERFACE ? 'Hotspot' : 'Firewall / NAT redirect',
@@ -70,6 +72,8 @@ export function getRuntimeStatus() {
     oltSourceCount:
       Number(Boolean(env.OLT_USERNAME && env.OLT_PASSWORD))
       + Number(Boolean(env.OLT2_USERNAME && env.OLT2_PASSWORD)),
+    oltDownCustomers: olt.down,
+    oltLastSyncAt: olt.lastSyncedAt || '-',
     trustProxy: env.TRUST_PROXY,
     publicPaymentProofs: true,
   };

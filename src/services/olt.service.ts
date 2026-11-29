@@ -1,5 +1,6 @@
 import { env } from '../config/env';
 import { HttpError, httpError } from '../lib/http-error';
+import { logger } from '../lib/logger';
 import { prisma } from '../lib/prisma';
 import { logAudit } from './audit.service';
 
@@ -154,8 +155,94 @@ export type OltSummary = {
   onus: OltOnu[];
 };
 
+export type OltConnectionInfo = {
+  customerId: number;
+  sourceId: OltSourceId;
+  sourceName: string;
+  onuId: string;
+  onuName: string;
+  online: boolean;
+  rxDbm: number | null;
+  detectedAt: string;
+};
+
+type ConnectionSource = {
+  sourceId: OltSourceId;
+  sourceName: string;
+  generatedAt?: string;
+  onus: Array<{
+    id: string;
+    name: string;
+    online: boolean;
+    rxDbm: number | null;
+    customer: { id: number } | null;
+  }>;
+};
+
 const caches = new Map<OltSourceId, { at: number; data: OltSummary }>();
 const pending = new Map<OltSourceId, Promise<OltSummary>>();
+const connectionsBySource = new Map<OltSourceId, Map<number, OltConnectionInfo>>();
+let lastConnectionSyncAt: string | null = null;
+const connectionFailures = new Map<OltSourceId, string>();
+
+/** Gabungkan data tiap OLT. Kalau satu pelanggan punya ONU down, status DOWN yang menang. */
+export function buildOltConnectionMap(
+  sources: ConnectionSource[],
+  detectedAt = new Date().toISOString(),
+): Map<number, OltConnectionInfo> {
+  const result = new Map<number, OltConnectionInfo>();
+  for (const source of sources) {
+    for (const onu of source.onus) {
+      if (!onu.customer) continue;
+      const info: OltConnectionInfo = {
+        customerId: onu.customer.id,
+        sourceId: source.sourceId,
+        sourceName: source.sourceName,
+        onuId: onu.id,
+        onuName: onu.name,
+        online: onu.online,
+        rxDbm: onu.rxDbm,
+        detectedAt: source.generatedAt || detectedAt,
+      };
+      const current = result.get(info.customerId);
+      if (!current || (current.online && !info.online)) result.set(info.customerId, info);
+    }
+  }
+  return result;
+}
+
+function mergedConnections(): Map<number, OltConnectionInfo> {
+  const sources: ConnectionSource[] = [...connectionsBySource.entries()].map(([sourceId, map]) => ({
+    sourceId,
+    sourceName: SOURCE_CONFIG[sourceId].name,
+    onus: [...map.values()].map((info) => ({
+      id: info.onuId,
+      name: info.onuName,
+      online: info.online,
+      rxDbm: info.rxDbm,
+      customer: { id: info.customerId },
+    })),
+  }));
+  return buildOltConnectionMap(sources, lastConnectionSyncAt || undefined);
+}
+
+export function getOltConnection(customerId: number): OltConnectionInfo | null {
+  return mergedConnections().get(customerId) ?? null;
+}
+
+export function getOltConnectionMap(): Map<number, OltConnectionInfo> {
+  return mergedConnections();
+}
+
+export function getOltConnectionStats() {
+  const all = [...mergedConnections().values()];
+  return {
+    linked: all.length,
+    online: all.filter((info) => info.online).length,
+    down: all.filter((info) => !info.online).length,
+    lastSyncedAt: lastConnectionSyncAt,
+  };
+}
 
 /** Nilai OLT bisa berupa `--`, `-inf`, atau teks lain. Kembalikan null agar tidak dibaca sebagai 0 dBm. */
 function asNumber(value: string | number | undefined | null): number | null {
@@ -445,13 +532,47 @@ export async function getOltSummary(source: unknown = 'utama', force = false): P
   const task = buildSummary(id)
     .then((data) => {
       caches.set(id, { at: Date.now(), data });
+      connectionsBySource.set(id, buildOltConnectionMap([data]));
+      lastConnectionSyncAt = new Date().toISOString();
+      if (connectionFailures.delete(id)) logger.info(`OLT ${data.sourceName} kembali terhubung`);
       return data;
+    })
+    .catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      if (connectionFailures.get(id) !== message) {
+        logger.warn(`Gagal sinkron status ${SOURCE_CONFIG[id].name}: ${message}`);
+      }
+      connectionFailures.set(id, message);
+      throw error;
     })
     .finally(() => {
       pending.delete(id);
     });
   pending.set(id, task);
   return task;
+}
+
+/** Dipanggil job background: segarkan status koneksi semua OLT yang aktif. */
+export async function refreshOltConnectionStatus(): Promise<ReturnType<typeof getOltConnectionStats>> {
+  const configured = OLT_SOURCE_IDS.filter((id) => {
+    const config = SOURCE_CONFIG[id];
+    return Boolean(config.username && config.password);
+  });
+
+  if (!configured.length) {
+    connectionsBySource.clear();
+    lastConnectionSyncAt = null;
+    return getOltConnectionStats();
+  }
+
+  for (const id of configured) {
+    try {
+      await getOltSummary(id, true);
+    } catch {
+      // Error sudah dicatat getOltSummary; OLT lain tetap diproses.
+    }
+  }
+  return getOltConnectionStats();
 }
 
 export async function updateOltLink(
@@ -483,6 +604,8 @@ export async function updateOltLink(
     });
   }
   caches.delete(id);
+  connectionsBySource.delete(id);
+  await getOltSummary(id, true).catch(() => {});
 
   const detail =
     customerId === null

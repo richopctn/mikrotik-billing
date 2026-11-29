@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, setWarningBanner, showToast,
-} from './core.js?v=20261129s';
+} from './core.js?v=20261129u';
 
 const FIELDS = [
   'ispName', 'ispAddress', 'ispPhone', 'bankName', 'bankAccount', 'bankHolder',
@@ -17,6 +17,8 @@ const STATUS_LABELS = {
   telegramEnabled: 'Notifikasi Telegram',
   oltEnabled: 'Koneksi OLT EPON',
   oltSourceCount: 'Jumlah OLT aktif',
+  oltDownCustomers: 'Pelanggan jalur down',
+  oltLastSyncAt: 'Sinkron OLT terakhir',
   trustProxy: 'Percaya proxy (Cloudflare)',
   publicPaymentProofs: 'Bukti bayar publik',
 };
