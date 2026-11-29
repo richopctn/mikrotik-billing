@@ -1,6 +1,6 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, openForm, renderTable, showToast,
-} from './core.js?v=20261129r';
+} from './core.js?v=20261129s';
 
 function adminForm(row) {
   const fields = row

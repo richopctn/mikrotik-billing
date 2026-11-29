@@ -5,8 +5,15 @@ process.env.DATABASE_URL = process.env.DATABASE_URL || 'file:./test-olt.db';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(48);
 process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || 'ab'.repeat(32);
 
-const { classifyOptical, matchCustomer, normalizeText, parseOnuTable } =
-  await import('../src/services/olt.service');
+const {
+  classifyOptical,
+  linkKey,
+  listOltSources,
+  matchCustomer,
+  normalizeText,
+  parseOnuTable,
+  resolveOltSource,
+} = await import('../src/services/olt.service');
 
 const sampleHtml = `
 <html><head><script>
@@ -34,6 +41,19 @@ describe('OLT EPON parser', () => {
   it('menolak halaman yang bukan tabel ONU', () => {
     expect(() => parseOnuTable('<html>login</html>')).toThrow();
   });
+
+  it('membaca `-inf` dan `--` sebagai nilai kosong, bukan 0 dBm', () => {
+    const html = `
+      var onutable=new Array(
+      '0/1/1:2','damis','58:60:10:09:48:20','Up','4853','cce4','5','43.00','3.00','11.00','2.08','-inf',241820,1,0,593,'2026-01-20 14:15:41','2026-01-20 14:15:26',
+      '0/1/1:8','bagong','14:ad:ca:49:55:c0','Down','0101','9127','5','--','--','--','--','--',0,0,0,999,'0000-00-00 00:00:00','0000-00-00 00:00:00'
+      );`;
+    const rows = parseOnuTable(html);
+    expect(rows[0].rxDbm).toBeNull();
+    expect(rows[0].txDbm).toBe(2.08);
+    expect(rows[1].rxDbm).toBeNull();
+    expect(rows[1].temperatureC).toBeNull();
+  });
 });
 
 describe('Klasifikasi redaman', () => {
@@ -43,6 +63,22 @@ describe('Klasifikasi redaman', () => {
     expect(classifyOptical(-25.5, true).level).toBe('lemah');
     expect(classifyOptical(-28, true).level).toBe('kritis');
     expect(classifyOptical(-28, false).level).toBe('offline');
+    expect(classifyOptical(null, true).level).toBe('tidak-dibaca');
+    expect(classifyOptical(null, false).level).toBe('offline');
+  });
+});
+
+describe('Dua sumber OLT', () => {
+  it('mengenali OLT utama dan Wora Wari', () => {
+    expect(listOltSources().map((source) => source.id)).toEqual(['utama', 'wora-wari']);
+    expect(resolveOltSource(undefined)).toBe('utama');
+    expect(resolveOltSource('wora-wari')).toBe('wora-wari');
+    expect(() => resolveOltSource('salah')).toThrow();
+  });
+
+  it('membedakan kunci hubungan manual tiap OLT', () => {
+    expect(linkKey('utama', '0/1/1:1')).toBe('oltLink:utama:0/1/1:1');
+    expect(linkKey('wora-wari', '0/1/1:1')).toBe('oltLink:wora-wari:0/1/1:1');
   });
 });
 

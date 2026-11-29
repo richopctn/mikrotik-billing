@@ -1,7 +1,7 @@
 import {
   $, api, closeModal, escapeHtml, fmtDate, icon, openContentModal, showToast,
-} from './core.js?v=20261129r';
-import { focusCustomer } from './customers.js?v=20261129r';
+} from './core.js?v=20261129s';
+import { focusCustomer } from './customers.js?v=20261129s';
 
 const LEVEL_ICONS = {
   kuat: 'zap',
@@ -9,17 +9,25 @@ const LEVEL_ICONS = {
   waspada: 'alert',
   lemah: 'alert',
   kritis: 'x',
+  'tidak-dibaca': 'activity',
   offline: 'x',
 };
 
 const filters = { search: '', level: '', link: '' };
+let currentSource = 'utama';
 let summary = null;
 let searchTimer = null;
 let pollingTimer = null;
 
 function fixed(value, digits = 2) {
+  if (value === null || value === undefined || value === '') return '-';
   const number = Number(value);
   return Number.isFinite(number) ? number.toFixed(digits) : '-';
+}
+
+function measured(value, unit, digits = 2) {
+  const text = fixed(value, digits);
+  return text === '-' ? '-' : `${text} ${unit}`;
 }
 
 function badge(onu) {
@@ -36,14 +44,54 @@ function customerLabel(onu) {
   return onu.blocked ? 'Ditandai tanpa pelanggan' : '<span class="muted">Belum terhubung</span>';
 }
 
+function renderSources() {
+  const wrap = $('#olt-source-tabs');
+  const sources = summary.sources || [];
+  wrap.innerHTML = sources.map((source) => `
+    <button type="button" role="tab" data-source="${escapeHtml(source.id)}"
+      class="${source.id === currentSource ? 'active' : ''}"
+      aria-selected="${source.id === currentSource}"
+      ${source.enabled ? '' : 'disabled title="Kredensial OLT belum diisi di server"'}>
+      ${icon('signal')}<span>${escapeHtml(source.name)}</span>
+    </button>`).join('');
+
+  wrap.querySelectorAll('button[data-source]').forEach((button) => {
+    button.addEventListener('click', () => switchSource(button.dataset.source));
+  });
+}
+
+function resetFilters() {
+  filters.search = '';
+  filters.level = '';
+  filters.link = '';
+  $('#olt-search').value = '';
+  $('#olt-level-filter').value = '';
+  $('#olt-link-filter').value = '';
+}
+
+function switchSource(id) {
+  if (!id || id === currentSource) {
+    loadOlt(true).catch(() => {});
+    return;
+  }
+  currentSource = id;
+  resetFilters();
+  summary = null;
+  $('#olt-list').innerHTML = '<p class="muted">Memuat data ONU…</p>';
+  $('#olt-page-info').textContent = '-';
+  loadOlt(true).catch(() => {});
+}
+
 function renderSummary() {
   const levels = summary.levels || {};
   const weak = Number(levels.lemah || 0) + Number(levels.kritis || 0);
+  const unknown = Number(levels['tidak-dibaca'] || 0);
   const items = [
     { label: 'Total ONU', value: summary.total, tone: 'purple', glyph: 'users' },
     { label: 'Online', value: summary.online, tone: 'green', glyph: 'check' },
     { label: 'Offline', value: summary.offline, tone: 'amber', glyph: 'alert' },
     { label: 'Redaman lemah/kritis', value: weak, tone: 'amber', glyph: 'activity' },
+    { label: 'Tidak terbaca', value: unknown, tone: 'slate', glyph: 'activity' },
     { label: 'Terhubung pelanggan', value: summary.linked, tone: 'purple', glyph: 'users' },
     { label: 'Port PON', value: summary.ponPorts, tone: 'green', glyph: 'router' },
   ];
@@ -69,9 +117,11 @@ function visibleOnus() {
 }
 
 function renderList() {
+  if (!summary) return;
   const wrap = $('#olt-list');
   const rows = visibleOnus();
-  $('#olt-page-info').textContent = `${rows.length} dari ${summary.total || 0} ONU · sumber ${summary.source || '-'}`;
+  const sourceName = summary.sourceName || summary.sourceId || '-';
+  $('#olt-page-info').textContent = `${rows.length} dari ${summary.total || 0} ONU · ${sourceName} (${summary.source || '-'})`;
 
   if (!rows.length) {
     wrap.innerHTML = `
@@ -82,12 +132,7 @@ function renderList() {
         <button type="button" class="small ghost" id="olt-reset-filter">${icon('refresh')}<span>Reset filter</span></button>
       </div>`;
     $('#olt-reset-filter')?.addEventListener('click', () => {
-      filters.search = '';
-      filters.level = '';
-      filters.link = '';
-      $('#olt-search').value = '';
-      $('#olt-level-filter').value = '';
-      $('#olt-link-filter').value = '';
+      resetFilters();
       renderList();
     });
     return;
@@ -126,6 +171,7 @@ function renderList() {
 }
 
 function render() {
+  renderSources();
   renderSummary();
   renderList();
   $('#olt-time').textContent = summary.generatedAt
@@ -133,22 +179,26 @@ function render() {
     : '-';
   const badge = $('#nav-count-olt');
   if (badge) {
-    const weak = Number(summary.levels?.lemah || 0) + Number(summary.levels?.kritis || 0);
-    badge.textContent = String(weak);
-    badge.classList.toggle('hidden', weak === 0);
+    const levels = summary.levels || {};
+    const weak = Number(levels.lemah || 0) + Number(levels.kritis || 0);
+    const unknown = Number(levels['tidak-dibaca'] || 0);
+    const total = weak + unknown;
+    badge.textContent = String(total);
+    badge.classList.toggle('hidden', total === 0);
   }
 }
 
 function detailFields(onu) {
   const fields = [
+    ['OLT', summary.sourceName || summary.sourceId || '-'],
     ['ID ONU', onu.id],
     ['Port PON', onu.pon],
     ['MAC address', onu.mac],
     ['Status OLT', onu.status],
-    ['Daya terima (Rx)', `${fixed(onu.rxDbm)} dBm`],
-    ['Daya kirim (Tx)', `${fixed(onu.txDbm)} dBm`],
-    ['Suhu ONU', `${fixed(onu.temperatureC, 1)} °C`],
-    ['Estimasi jarak', `${onu.distanceM} m`],
+    ['Daya terima (Rx)', measured(onu.rxDbm, 'dBm')],
+    ['Daya kirim (Tx)', measured(onu.txDbm, 'dBm')],
+    ['Suhu ONU', measured(onu.temperatureC, '°C', 1)],
+    ['Estimasi jarak', onu.distanceM === null ? '-' : `${onu.distanceM} m`],
     ['RTT', `${onu.rtt}`],
     ['Jumlah port', `${onu.ports}`],
     ['Waktu aktif', `${onu.uptimeSeconds} detik`],
@@ -165,8 +215,8 @@ function detailFields(onu) {
 }
 
 function openDetail(onu) {
-  const rx = Number(onu.rxDbm) || 0;
-  const gauge = Math.max(3, Math.min(100, ((rx + 30) / 25) * 100));
+  const rx = onu.rxDbm;
+  const gauge = rx === null ? 3 : Math.max(3, Math.min(100, ((rx + 30) / 25) * 100));
   const options = (summary.customers || [])
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -179,7 +229,7 @@ function openDetail(onu) {
     `<div class="olt-detail-head">
        <div>
          <div class="olt-rx-big">${fixed(rx)} <span>dBm</span></div>
-         <p class="muted">Daya redaman yang diterima OLT dari ONU.</p>
+         <p class="muted">Daya redaman yang diterima ${escapeHtml(summary.sourceName || 'OLT')} dari ONU.</p>
        </div>
        ${badge(onu)}
      </div>
@@ -196,7 +246,7 @@ function openDetail(onu) {
            ${options}
          </select>
        </label>
-       <p class="muted">Pilihan manual menimpa kecocokan otomatis berdasarkan nama/kode pelanggan.</p>
+       <p class="muted">Pilihan manual menimpa kecocokan otomatis berdasarkan nama/kode pelanggan. Hubungan disimpan per OLT.</p>
      </div>
      <div class="customer-detail-actions olt-detail-actions">
        ${onu.customer ? `<button type="button" id="olt-open-customer" class="ok">${icon('users', 'Buka pelanggan')}</button>` : ''}
@@ -219,7 +269,10 @@ function openDetail(onu) {
     const value = $('#olt-link-select').value;
     const customerId = value === '' ? null : Number(value);
     try {
-      await api('/olt/link', { method: 'PUT', body: { onuId: onu.id, customerId } });
+      await api('/olt/link', {
+        method: 'PUT',
+        body: { source: currentSource, onuId: onu.id, customerId },
+      });
       closeModal();
       showToast('Hubungan ONU tersimpan');
       await loadOlt(true);
@@ -230,7 +283,10 @@ function openDetail(onu) {
 
   $('#olt-link-reset')?.addEventListener('click', async () => {
     try {
-      await api('/olt/link', { method: 'PUT', body: { onuId: onu.id, customerId: null } });
+      await api('/olt/link', {
+        method: 'PUT',
+        body: { source: currentSource, onuId: onu.id, customerId: null },
+      });
       closeModal();
       showToast('Kembali ke pencocokan otomatis');
       await loadOlt(true);
@@ -242,7 +298,10 @@ function openDetail(onu) {
 
 export async function loadOlt(force = false) {
   try {
-    const data = await api(`/olt${force ? '?force=1' : ''}`);
+    const params = new URLSearchParams();
+    params.set('olt', currentSource);
+    if (force) params.set('force', '1');
+    const data = await api(`/olt?${params.toString()}`);
     summary = data;
     $('#olt-error').textContent = '';
     render();

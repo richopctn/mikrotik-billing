@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261129r" />
+    <link rel="stylesheet" href="/style.css?v=20261129s" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -265,7 +265,7 @@
             <div class="page-title row-between">
               <div>
                 <h2><svg class="icon"><use href="#i-signal"/></svg> OLT &amp; redaman</h2>
-                <p class="muted">Daya redaman per ONU/pelanggan, dibaca langsung dari OLT EPON.</p>
+                <p class="muted">Daya redaman per ONU/pelanggan dari 2 OLT EPON: utama dan Wora Wari.</p>
               </div>
               <div class="olt-title-actions">
                 <span id="olt-time" class="dashboard-date muted">-</span>
@@ -278,6 +278,7 @@
 
             <section class="panel olt-panel">
               <div class="panel-head olt-panel-head">
+                <div id="olt-source-tabs" class="olt-source-tabs" role="tablist" aria-label="Pilih OLT"></div>
                 <div class="toolbar">
                   <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="olt-search" aria-label="Cari ONU" placeholder="Cari nama / ID / MAC / pelanggan" /></div>
                   <select id="olt-level-filter" aria-label="Filter kondisi redaman">
@@ -287,6 +288,7 @@
                     <option value="waspada">Waspada</option>
                     <option value="bagus">Bagus</option>
                     <option value="kuat">Sangat kuat</option>
+                    <option value="tidak-dibaca">Tidak terbaca</option>
                     <option value="offline">Offline</option>
                   </select>
                   <select id="olt-link-filter" aria-label="Filter hubungan pelanggan">
@@ -626,6 +628,6 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/js/app.js?v=20261129r"></script>
+    <script type="module" src="/js/app.js?v=20261129s"></script>
   </body>
 </html>

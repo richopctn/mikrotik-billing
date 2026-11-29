@@ -8,9 +8,87 @@ const LINK_PREFIX = 'oltLink:';
 const ARRAY_RE = /var\s+onutable\s*=\s*new\s+Array\(([\s\S]*?)\);/i;
 const TOKEN_RE = /'((?:\\.|[^'\\])*)'|(-?\d+(?:\.\d+)?)/g;
 
-export type OpticalLevel = 'kuat' | 'bagus' | 'waspada' | 'lemah' | 'kritis' | 'offline';
+export type OltSourceId = 'utama' | 'wora-wari';
 
-type RawOnu = {
+export type OltSource = {
+  id: OltSourceId;
+  name: string;
+  baseUrl: string;
+  enabled: boolean;
+};
+
+export type OpticalLevel =
+  | 'kuat'
+  | 'bagus'
+  | 'waspada'
+  | 'lemah'
+  | 'kritis'
+  | 'tidak-dibaca'
+  | 'offline';
+
+type SourceConfig = {
+  name: string;
+  baseUrl: string;
+  username: string;
+  password: string;
+};
+
+const SOURCE_CONFIG: Record<OltSourceId, SourceConfig> = {
+  utama: {
+    name: env.OLT_NAME,
+    baseUrl: env.OLT_BASE_URL,
+    username: env.OLT_USERNAME,
+    password: env.OLT_PASSWORD,
+  },
+  'wora-wari': {
+    name: env.OLT2_NAME,
+    baseUrl: env.OLT2_BASE_URL,
+    username: env.OLT2_USERNAME,
+    password: env.OLT2_PASSWORD,
+  },
+};
+
+export const OLT_SOURCE_IDS = Object.keys(SOURCE_CONFIG) as OltSourceId[];
+
+export function resolveOltSource(value: unknown): OltSourceId {
+  if (value === undefined || value === null || value === '') return 'utama';
+  if (typeof value === 'string' && (OLT_SOURCE_IDS as string[]).includes(value)) {
+    return value as OltSourceId;
+  }
+  throw httpError.badRequest('OLT tidak dikenali');
+}
+
+export function listOltSources(): OltSource[] {
+  return OLT_SOURCE_IDS.map((id) => {
+    const config = SOURCE_CONFIG[id];
+    return {
+      id,
+      name: config.name,
+      baseUrl: config.baseUrl.replace(/\/+$/, ''),
+      enabled: Boolean(config.username && config.password),
+    };
+  });
+}
+
+/** Kunci override manual. Format lama (`oltLink:<onuId>`) tetap dibaca sebagai OLT utama. */
+export function linkKey(sourceId: OltSourceId, onuId: string): string {
+  return `${LINK_PREFIX}${sourceId}:${onuId}`;
+}
+
+function parseLinkKey(key: string): { sourceId: OltSourceId; onuId: string } | null {
+  if (!key.startsWith(LINK_PREFIX)) return null;
+  const rest = key.slice(LINK_PREFIX.length);
+  for (const id of OLT_SOURCE_IDS) {
+    const prefix = `${id}:`;
+    if (rest.startsWith(prefix)) {
+      const onuId = rest.slice(prefix.length);
+      return onuId ? { sourceId: id, onuId } : null;
+    }
+  }
+  return rest ? { sourceId: 'utama', onuId: rest } : null;
+}
+
+export type RawOnu = {
   id: string;
   name: string;
   mac: string;
@@ -18,9 +96,9 @@ type RawOnu = {
   version: string;
   chipId: string;
   ports: number;
-  temperatureC: number;
-  rxDbm: number;
-  txDbm: number;
+  temperatureC: number | null;
+  rxDbm: number | null;
+  txDbm: number | null;
   uptimeSeconds: number;
   offlineCount: number;
   dyingGasp: boolean;
@@ -46,7 +124,7 @@ export type OltCustomerMatch = OltCustomer & {
 
 export type OltOnu = RawOnu & {
   pon: string;
-  distanceM: number;
+  distanceM: number | null;
   online: boolean;
   optical: {
     level: OpticalLevel;
@@ -62,6 +140,9 @@ export type OltOnu = RawOnu & {
 export type OltSummary = {
   generatedAt: string;
   source: string;
+  sourceId: OltSourceId;
+  sourceName: string;
+  sources: OltSource[];
   customers: Array<Pick<OltCustomer, 'id' | 'code' | 'name' | 'status'>>;
   total: number;
   online: number;
@@ -73,12 +154,20 @@ export type OltSummary = {
   onus: OltOnu[];
 };
 
-let cache: { at: number; data: OltSummary } | null = null;
-let pending: Promise<OltSummary> | null = null;
+const caches = new Map<OltSourceId, { at: number; data: OltSummary }>();
+const pending = new Map<OltSourceId, Promise<OltSummary>>();
 
-function asNumber(value: string | number | undefined): number {
+/** Nilai OLT bisa berupa `--`, `-inf`, atau teks lain. Kembalikan null agar tidak dibaca sebagai 0 dBm. */
+function asNumber(value: string | number | undefined | null): number | null {
+  if (value === undefined || value === null || value === '--' || value === '-inf' || value === 'inf') {
+    return null;
+  }
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function asCount(value: string | number | undefined | null): number {
+  return asNumber(value) ?? 0;
 }
 
 function unescapeValue(value: string): string {
@@ -108,14 +197,14 @@ export function parseOnuTable(html: string): RawOnu[] {
       status: String(value[3] ?? '').trim(),
       version: String(value[4] ?? '').trim(),
       chipId: String(value[5] ?? '').trim(),
-      ports: asNumber(value[6] as number | undefined),
+      ports: asCount(value[6] as number | undefined),
       temperatureC: asNumber(value[7] as number | undefined),
       rxDbm: asNumber(value[11] as number | undefined),
       txDbm: asNumber(value[10] as number | undefined),
-      uptimeSeconds: asNumber(value[12] as number | undefined),
-      offlineCount: asNumber(value[13] as number | undefined),
-      dyingGasp: asNumber(value[14] as number | undefined) === 1,
-      rtt: asNumber(value[15] as number | undefined),
+      uptimeSeconds: asCount(value[12] as number | undefined),
+      offlineCount: asCount(value[13] as number | undefined),
+      dyingGasp: asCount(value[14] as number | undefined) === 1,
+      rtt: asCount(value[15] as number | undefined),
       registerTime: String(value[16] ?? '').trim(),
       deregisterTime: String(value[17] ?? '').trim(),
     });
@@ -125,8 +214,11 @@ export function parseOnuTable(html: string): RawOnu[] {
   return rows;
 }
 
-export function classifyOptical(rxDbm: number, online: boolean): OltOnu['optical'] {
+export function classifyOptical(rxDbm: number | null, online: boolean): OltOnu['optical'] {
   if (!online) return { level: 'offline', label: 'Offline', tone: 'slate' };
+  if (rxDbm === null) {
+    return { level: 'tidak-dibaca', label: 'Tidak terbaca', tone: 'slate' };
+  }
   if (rxDbm >= -8) return { level: 'kuat', label: 'Sangat kuat', tone: 'warn' };
   if (rxDbm >= -21) return { level: 'bagus', label: 'Bagus', tone: 'ok' };
   if (rxDbm >= -24) return { level: 'waspada', label: 'Waspada', tone: 'warn' };
@@ -197,15 +289,16 @@ export function matchCustomer(
   return { best: toMatch(best), candidates: scored.slice(0, 3).map(toMatch) };
 }
 
-async function fetchOnuHtml(): Promise<string> {
-  if (!env.OLT_USERNAME || !env.OLT_PASSWORD) {
-    throw httpError.badRequest('Kredensial OLT belum diisi di pengaturan server');
+async function fetchOnuHtml(sourceId: OltSourceId): Promise<string> {
+  const config = SOURCE_CONFIG[sourceId];
+  if (!config.username || !config.password) {
+    throw httpError.badRequest(`Kredensial ${config.name} belum diisi di pengaturan server`);
   }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), env.OLT_REQUEST_TIMEOUT_MS);
-  const base = env.OLT_BASE_URL.replace(/\/+$/, '');
-  const auth = Buffer.from(`${env.OLT_USERNAME}:${env.OLT_PASSWORD}`).toString('base64');
+  const base = config.baseUrl.replace(/\/+$/, '');
+  const auth = Buffer.from(`${config.username}:${config.password}`).toString('base64');
 
   try {
     const response = await fetch(`${base}${ONU_LIST_PATH}`, {
@@ -213,14 +306,16 @@ async function fetchOnuHtml(): Promise<string> {
       signal: controller.signal,
     });
     if (!response.ok) {
-      if (response.status === 401) throw httpError.badRequest('Login OLT ditolak. Cek username/password OLT.');
-      throw httpError.badRequest(`OLT mengembalikan HTTP ${response.status}`);
+      if (response.status === 401) {
+        throw httpError.badRequest(`Login ${config.name} ditolak. Cek username/password OLT.`);
+      }
+      throw httpError.badRequest(`${config.name} mengembalikan HTTP ${response.status}`);
     }
     return await response.text();
   } catch (error) {
     if (error instanceof HttpError) throw error;
     const message = error instanceof Error ? error.message : String(error);
-    throw httpError.badRequest(`Gagal menghubungi OLT: ${message}`);
+    throw httpError.badRequest(`Gagal menghubungi ${config.name}: ${message}`);
   } finally {
     clearTimeout(timer);
   }
@@ -250,7 +345,7 @@ async function loadCustomers(): Promise<OltCustomer[]> {
   }));
 }
 
-async function loadLinks(): Promise<Map<string, number>> {
+async function loadLinks(sourceId: OltSourceId): Promise<Map<string, number>> {
   const rows = await prisma.setting.findMany({
     where: { key: { startsWith: LINK_PREFIX } },
     select: { key: true, value: true },
@@ -258,18 +353,19 @@ async function loadLinks(): Promise<Map<string, number>> {
   const links = new Map<string, number>();
   for (const row of rows) {
     const customerId = Number(row.value);
-    if (Number.isInteger(customerId) && customerId >= 0) {
-      links.set(row.key.slice(LINK_PREFIX.length), customerId);
-    }
+    if (!Number.isInteger(customerId) || customerId < 0) continue;
+    const parsed = parseLinkKey(row.key);
+    if (parsed && parsed.sourceId === sourceId) links.set(parsed.onuId, customerId);
   }
   return links;
 }
 
-async function buildSummary(): Promise<OltSummary> {
+async function buildSummary(sourceId: OltSourceId): Promise<OltSummary> {
+  const config = SOURCE_CONFIG[sourceId];
   const [html, customers, links] = await Promise.all([
-    fetchOnuHtml(),
+    fetchOnuHtml(sourceId),
     loadCustomers(),
-    loadLinks(),
+    loadLinks(sourceId),
   ]);
 
   const raw = parseOnuTable(html);
@@ -288,7 +384,9 @@ async function buildSummary(): Promise<OltSummary> {
     return {
       ...row,
       pon: row.id.split(':')[0] || '-',
-      distanceM: Math.max(0, Math.round(row.temperatureC * 1.6393)),
+      distanceM: row.temperatureC === null
+        ? null
+        : Math.max(0, Math.round(row.temperatureC * 1.6393)),
       online,
       optical: classifyOptical(row.rxDbm, online),
       customer,
@@ -300,7 +398,11 @@ async function buildSummary(): Promise<OltSummary> {
 
   onus.sort((a, b) => {
     if (a.online !== b.online) return a.online ? 1 : -1;
-    return a.rxDbm - b.rxDbm;
+    const rxA = a.rxDbm;
+    const rxB = b.rxDbm;
+    if (rxA === null) return rxB === null ? a.name.localeCompare(b.name) : 1;
+    if (rxB === null) return -1;
+    return rxA - rxB;
   });
 
   const levels: Record<OpticalLevel, number> = {
@@ -309,13 +411,17 @@ async function buildSummary(): Promise<OltSummary> {
     waspada: 0,
     lemah: 0,
     kritis: 0,
+    'tidak-dibaca': 0,
     offline: 0,
   };
   for (const onu of onus) levels[onu.optical.level] += 1;
 
   return {
     generatedAt: new Date().toISOString(),
-    source: env.OLT_BASE_URL.replace(/\/+$/, ''),
+    source: config.baseUrl.replace(/\/+$/, ''),
+    sourceId,
+    sourceName: config.name,
+    sources: listOltSources(),
     customers: customers.map(({ id, code, name, status }) => ({ id, code, name, status })),
     total: onus.length,
     online: onus.filter((onu) => onu.online).length,
@@ -328,33 +434,41 @@ async function buildSummary(): Promise<OltSummary> {
   };
 }
 
-export async function getOltSummary(force = false): Promise<OltSummary> {
-  const fresh = cache && Date.now() - cache.at < env.OLT_CACHE_MS;
-  if (!force && fresh && cache) return cache.data;
-  if (pending) return pending;
+export async function getOltSummary(source: unknown = 'utama', force = false): Promise<OltSummary> {
+  const id = resolveOltSource(source);
+  const cached = caches.get(id);
+  if (!force && cached && Date.now() - cached.at < env.OLT_CACHE_MS) return cached.data;
 
-  pending = buildSummary()
+  const existing = pending.get(id);
+  if (existing) return existing;
+
+  const task = buildSummary(id)
     .then((data) => {
-      cache = { at: Date.now(), data };
+      caches.set(id, { at: Date.now(), data });
       return data;
     })
     .finally(() => {
-      pending = null;
+      pending.delete(id);
     });
-
-  return pending;
+  pending.set(id, task);
+  return task;
 }
 
 export async function updateOltLink(
+  source: unknown,
   onuId: string,
   customerId: number | null,
   actor: string,
 ): Promise<void> {
-  const summary = await getOltSummary();
+  const id = resolveOltSource(source);
+  const summary = await getOltSummary(id);
   const onu = summary.onus.find((item) => item.id === onuId);
   if (!onu) throw httpError.notFound('ONU tidak ditemukan di OLT');
 
-  const key = `${LINK_PREFIX}${onuId}`;
+  const key = linkKey(id, onuId);
+  const legacyKey = `${LINK_PREFIX}${onuId}`;
+  if (id === 'utama') await prisma.setting.deleteMany({ where: { key: legacyKey } });
+
   if (customerId === null) {
     await prisma.setting.deleteMany({ where: { key } });
   } else {
@@ -368,7 +482,7 @@ export async function updateOltLink(
       create: { key, value: String(customerId) },
     });
   }
-  cache = null;
+  caches.delete(id);
 
   const detail =
     customerId === null
@@ -380,7 +494,7 @@ export async function updateOltLink(
     action: customerId === null ? 'OLT_UNLINK' : 'OLT_LINK',
     entity: 'OltOnu',
     actor,
-    detail: `${onuId} → ${detail}`,
+    detail: `${summary.sourceName} · ${onuId} → ${detail}`,
     customerId: customerId && customerId > 0 ? customerId : undefined,
   });
 }

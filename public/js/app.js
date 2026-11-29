@@ -1,19 +1,19 @@
 import {
   $, api, closeModal, loadMeta, logout, showToast, state,
-} from './core.js?v=20261129r';
-import { initCustomers, loadCustomers } from './customers.js?v=20261129r';
-import { loadDashboard } from './dashboard.js?v=20261129r';
-import { initPayments, loadPayments } from './payments.js?v=20261129r';
-import { planForm, loadPlans } from './plans.js?v=20261129r';
-import { routerForm, loadRouters } from './routers.js?v=20261129r';
-import { loadLogs, initAudit } from './audit.js?v=20261129r';
-import { initOlt, loadOlt, startOltPolling, stopOltPolling } from './olt.js?v=20261129r';
-import { initInvoices, loadInvoices } from './invoices.js?v=20261129r';
-import { initReports, loadReport } from './reports.js?v=20261129r';
-import { initBackups, loadBackups } from './backups.js?v=20261129r';
-import { initSettings, loadSettings } from './settings.js?v=20261129r';
-import { initAdmins, loadAdmins } from './admins.js?v=20261129r';
-import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129r';
+} from './core.js?v=20261129s';
+import { initCustomers, loadCustomers } from './customers.js?v=20261129s';
+import { loadDashboard } from './dashboard.js?v=20261129s';
+import { initPayments, loadPayments } from './payments.js?v=20261129s';
+import { planForm, loadPlans } from './plans.js?v=20261129s';
+import { routerForm, loadRouters } from './routers.js?v=20261129s';
+import { loadLogs, initAudit } from './audit.js?v=20261129s';
+import { initOlt, loadOlt, startOltPolling, stopOltPolling } from './olt.js?v=20261129s';
+import { initInvoices, loadInvoices } from './invoices.js?v=20261129s';
+import { initReports, loadReport } from './reports.js?v=20261129s';
+import { initBackups, loadBackups } from './backups.js?v=20261129s';
+import { initSettings, loadSettings } from './settings.js?v=20261129s';
+import { initAdmins, loadAdmins } from './admins.js?v=20261129s';
+import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129s';
 
 function showSection(name) {
   document.querySelectorAll('.section').forEach((section) => section.classList.add('hidden'));
