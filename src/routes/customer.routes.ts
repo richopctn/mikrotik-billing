@@ -15,6 +15,7 @@ import {
   suspendCustomer,
   syncCustomerStatus,
   updateCustomer,
+  updateCustomerPhone,
 } from '../services/customer.service';
 
 const router = Router();
@@ -97,6 +98,18 @@ router.get(
   '/stats',
   asyncHandler(async (_req, res) => {
     res.json({ success: true, data: await getCustomerStats() });
+  }),
+);
+
+router.put(
+  '/:id/phone',
+  validateBody(z.object({ phone: z.string().max(50).nullable() }).strict()),
+  asyncHandler(async (req, res) => {
+    const actor = req.admin?.username ?? 'admin';
+    res.json({
+      success: true,
+      data: await updateCustomerPhone(Number(req.params.id), req.body.phone, actor),
+    });
   }),
 );
 

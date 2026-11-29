@@ -105,6 +105,36 @@ describe('API integration', () => {
     expect(response.status).toBe(400);
   });
 
+  it('nomor WA bisa disimpan tanpa sinkron RouterOS', async () => {
+    const customer = await prisma.customer.create({
+      data: {
+        code: 'TEST-WA',
+        name: 'Pelanggan WA',
+        ipAddress: '10.10.10.20',
+        routerId,
+        status: 'PENDING',
+        phone: null,
+      },
+    });
+    const syncBefore = await prisma.auditLog.count({
+      where: { action: { startsWith: 'SYNC_' } },
+    });
+
+    const response = await request(app)
+      .put(`/api/customers/${customer.id}/phone`)
+      .set(await auth())
+      .send({ phone: '6281234567890' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.phone).toBe('6281234567890');
+    expect(await prisma.customer.findUniqueOrThrow({ where: { id: customer.id } })).toMatchObject({
+      phone: '6281234567890',
+    });
+    expect(
+      await prisma.auditLog.count({ where: { action: { startsWith: 'SYNC_' } } }),
+    ).toBe(syncBefore);
+  });
+
   it('approve pembayaran idempoten', async () => {
     const plan = await prisma.plan.create({
       data: {

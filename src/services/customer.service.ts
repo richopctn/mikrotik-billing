@@ -297,6 +297,27 @@ export async function updateCustomer(
   return getCustomer(id);
 }
 
+/** Simpan nomor WA tanpa menyentuh queue/address-list RouterOS. */
+export async function updateCustomerPhone(
+  id: number,
+  phone: string | null,
+  actor = 'admin',
+) {
+  const current = await prisma.customer.findUnique({ where: { id } });
+  if (!current) throw httpError.notFound('Pelanggan tidak ditemukan');
+
+  await prisma.customer.update({ where: { id }, data: { phone } });
+  await logAudit({
+    action: 'UPDATE_CUSTOMER',
+    entity: 'Customer',
+    entityId: id,
+    customerId: id,
+    actor,
+    detail: JSON.stringify({ phone }),
+  });
+  return getCustomer(id);
+}
+
 export async function activateCustomer(id: number, actor = 'admin') {
   const customer = await findDetailed(id);
   if (!customer.plan) throw httpError.badRequest('Pelanggan belum memiliki paket');

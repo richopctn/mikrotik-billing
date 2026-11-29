@@ -191,6 +191,10 @@ button.ghost:hover { background: var(--surface-soft); }
 button.small { padding: 7px 11px; font-size: 12px; }
 button.danger { background: linear-gradient(135deg, #dc2626, #c2410c); box-shadow: none; }
 button.ok { background: linear-gradient(135deg, #047857, #0f766e); box-shadow: none; }
+button.wa,
+button.wa-action { background: linear-gradient(135deg, #0f9d78, #25d366); box-shadow: none; }
+button.wa .icon,
+button.wa-action .icon { color: #fff; }
 button + button { margin-left: 8px; }
 .login-card button { width: 100%; margin-top: 8px; }
 .login-card button + button { margin-left: 0; }
@@ -838,6 +842,11 @@ td.actions button:first-child { margin-left: 0; }
 .customer-empty { margin: 0; padding: 11px 12px; font-size: 12px; }
 .manual-payment-form .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .manual-payment-form .form-actions button + button { margin-left: 0; }
+.wa-phone-form p { margin: 0 0 14px; line-height: 1.5; }
+.wa-phone-form label { display: block; margin-bottom: 4px; }
+.wa-phone-form label span { display: block; margin-bottom: 6px; color: var(--text-soft); font-size: 12px; font-weight: 700; }
+.wa-phone-form .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.wa-phone-form .form-actions button + button { margin-left: 0; }
 
 .import-note { margin: 0 0 12px; }
 .import-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }

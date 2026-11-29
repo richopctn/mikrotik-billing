@@ -1,7 +1,8 @@
 import {
   $, api, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, renderStats, renderTable, showToast,
-} from './core.js?v=20261129i';
+} from './core.js?v=20261129k';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129k';
 
 const INVOICE_STATUS = {
   LUNAS: 'LUNAS',
@@ -63,6 +64,7 @@ function invoiceHtml(row, settings) {
     </div>
     <div class="form-actions no-print">
       <button type="button" id="invoice-print">${icon('download', 'Cetak / simpan PDF')}</button>
+      <button type="button" id="invoice-wa" class="wa-action">${icon('whatsapp', 'Tagih via WhatsApp')}</button>
     </div>`;
 }
 
@@ -70,6 +72,8 @@ function openInvoice(row, settings) {
   openContentModal(`Tagihan ${invoiceNumber(row, settings)}`, invoiceHtml(row, settings), '900px');
   const button = $('#invoice-print');
   if (button) button.addEventListener('click', () => window.print());
+  const waButton = $('#invoice-wa');
+  if (waButton) waButton.addEventListener('click', () => openBillingWhatsApp(row, settings));
 }
 
 export async function loadInvoices() {
@@ -97,6 +101,12 @@ export async function loadInvoices() {
   ], visible, [
     { label: 'Lihat', icon: 'eye', run: (row) => openInvoice(row, settings) },
     { label: 'Cetak', icon: 'download', className: 'ok', run: (row) => openInvoice(row, settings) },
+    {
+      label: 'WA',
+      icon: 'whatsapp',
+      className: 'wa',
+      run: (row) => openBillingWhatsApp(row, settings),
+    },
   ]);
 }
 
