@@ -101,9 +101,22 @@ h3 { font-size: 14px; display: flex; align-items: center; gap: 8px; color: var(-
   align-items: center;
 }
 
-.login-intro .brand-logo.hero { width: 290px; height: auto; margin-bottom: 22px; }
-.login-intro h1 { max-width: 460px; }
-.login-intro > p { color: var(--muted); font-size: 15px; max-width: 460px; line-height: 1.7; }
+.login-intro .brand-logo.hero { width: 290px; height: auto; margin-bottom: 18px; }
+.login-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 11px;
+  border: 1px solid var(--primary-border);
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.login-intro h1 { max-width: 520px; }
+.login-intro > p { color: var(--muted); font-size: 15px; max-width: 520px; line-height: 1.7; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .chips span {
@@ -128,7 +141,28 @@ h3 { font-size: 14px; display: flex; align-items: center; gap: 8px; color: var(-
   box-shadow: var(--shadow);
 }
 
-.login-card h2 { margin-bottom: 4px; }
+.login-card h2 { margin-bottom: 6px; font-size: 21px; }
+.login-card .muted { line-height: 1.6; }
+.login-card input::placeholder { color: #94a3b8; }
+.login-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.login-card-head .card-icon { margin-bottom: 0; }
+.admin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--ok-soft);
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 700;
+}
+.admin-pill .icon { width: 14px; height: 14px; color: var(--ok); }
+.login-divider { position: relative; margin: 16px 0 6px; text-align: center; }
+.login-divider::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--line); }
+.login-divider span { position: relative; padding: 0 10px; background: var(--surface); color: var(--muted); font-size: 11px; }
+.login-footnote { margin: 10px 0 0; text-align: center; }
 
 .card-icon {
   width: 42px;
@@ -1165,6 +1199,7 @@ main .section > .panel + .panel { margin-top: 16px; }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-calendar"]) { color: var(--icon-blue); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-alert"]) { color: var(--icon-amber); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-shield"]) { color: var(--icon-rose); }
+:is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-whatsapp"]) { color: #16a34a; }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-zap"]) { color: var(--icon-amber); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-file"]) { color: var(--icon-indigo); }
 :is(.chips, .card-icon, .avatar, .page-title h2, .panel h3, .traffic-panel h2, .search-box) .icon:has(use[href="#i-chart"]) { color: var(--icon-green); }

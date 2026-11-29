@@ -1,6 +1,6 @@
 import {
   $, api, closeModal, fmtDate, fmtMoney, icon, openContentModal, showToast,
-} from './core.js?v=20261129l';
+} from './core.js?v=20261129m';
 
 /** Nomor WA harus E.164 tanpa tanda +: 0812… / 812… / +62 812… -> 62812… */
 export function normalizeWaNumber(value) {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261129l" />
+    <link rel="stylesheet" href="/style.css?v=20261129m" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -48,23 +48,29 @@
       <div class="login-wrap">
         <div class="login-intro">
           <img src="/kaliwarunet-logo.svg" alt="Kaliwarunet" class="brand-logo hero" />
-          <h1>Billing pelanggan yang rapi, cepat, dan terhubung ke MikroTik.</h1>
-          <p>Kelola pelanggan static IP, paket, pembayaran, dan sinkronisasi RouterOS 6/7 dalam satu tempat.</p>
+          <span class="login-eyebrow">Billing WiFi Kaliwarunet</span>
+          <h1>Tagihan rapi, pelanggan terkontrol.</h1>
+          <p>Kelola pelanggan, invoice, pembayaran, dan traffic WiFi harian dari satu dashboard. Tagih pelanggan langsung lewat WhatsApp.</p>
           <div class="chips">
-            <span><svg class="icon"><use href="#i-zap"/></svg> Auto provisioning</span>
+            <span><svg class="icon"><use href="#i-whatsapp"/></svg> Tagih via WhatsApp</span>
+            <span><svg class="icon"><use href="#i-activity"/></svg> Monitoring traffic</span>
             <span><svg class="icon"><use href="#i-shield"/></svg> Aman & terenkripsi</span>
-            <span><svg class="icon"><use href="#i-activity"/></svg> Real-time</span>
           </div>
         </div>
 
         <form id="login-form" class="card login-card">
-          <div class="card-icon"><svg class="icon"><use href="#i-lock"/></svg></div>
-          <h2>Masuk ke Dashboard</h2>
-          <p class="muted">Gunakan akun administrator Anda.</p>
-          <label><span>Username</span><input name="username" value="admin" required autocomplete="username" /></label>
-          <label><span>Password</span><input name="password" type="password" required autocomplete="current-password" /></label>
-          <button type="submit"><svg class="icon"><use href="#i-logout"/></svg><span>Masuk</span></button>
+          <div class="login-card-head">
+            <div class="card-icon"><svg class="icon"><use href="#i-lock"/></svg></div>
+            <span class="admin-pill"><svg class="icon"><use href="#i-shield"/></svg> Area admin</span>
+          </div>
+          <h2>Selamat datang kembali</h2>
+          <p class="muted">Masuk untuk membuka dashboard billing Kaliwarunet.</p>
+          <label><span>Username</span><input name="username" placeholder="kanaya" required autocomplete="username" /></label>
+          <label><span>Kata sandi</span><input name="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password" /></label>
+          <button type="submit"><svg class="icon"><use href="#i-key"/></svg><span>Masuk dashboard</span></button>
+          <div class="login-divider"><span>atau</span></div>
           <button type="button" id="show-public" class="ghost"><svg class="icon"><use href="#i-upload"/></svg><span>Kirim bukti pembayaran</span></button>
+          <p class="login-footnote muted">Pelanggan tidak perlu akun — cukup kirim bukti transfer.</p>
           <p id="login-error" class="error"></p>
         </form>
       </div>
@@ -582,6 +588,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261129l"></script>
+    <script type="module" src="/js/app.js?v=20261129m"></script>
   </body>
 </html>
