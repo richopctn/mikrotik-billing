@@ -64,6 +64,7 @@ export function getRuntimeStatus() {
     backupRetention: env.BACKUP_RETENTION,
     trafficRetentionDays: env.TRAFFIC_SAMPLE_RETENTION_DAYS,
     telegramEnabled: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+    oltEnabled: Boolean(env.OLT_USERNAME && env.OLT_PASSWORD),
     trustProxy: env.TRUST_PROXY,
     publicPaymentProofs: true,
   };

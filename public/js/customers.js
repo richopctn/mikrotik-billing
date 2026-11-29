@@ -1,11 +1,11 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, icon, openForm,
   statusIcons, openContentModal, setWarningBanner, showToast, state,
-} from './core.js?v=20261129q';
+} from './core.js?v=20261129r';
 import {
   customerTrafficSection, renderCustomerTrafficIntoForm,
-} from './traffic-detail.js?v=20261129q';
-import { openBillingWhatsApp } from './whatsapp.js?v=20261129q';
+} from './traffic-detail.js?v=20261129r';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129r';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const FILTER_KEYS = ['search', 'status', 'routerId', 'page', 'limit'];
@@ -545,6 +545,17 @@ export async function loadCustomers() {
 export function reloadCustomers(resetPage = false) {
   if (resetPage) filters.page = 1;
   loadCustomers().catch((error) => showToast(error.message, true));
+}
+
+/** Dipakai menu OLT: arahkan daftar pelanggan ke kode tertentu lalu buka menunya. */
+export function focusCustomer(code) {
+  filters.search = String(code || '');
+  filters.status = '';
+  filters.routerId = '';
+  filters.page = 1;
+  applyFiltersToInputs();
+  persistFilters();
+  document.querySelector('nav button[data-section="customers"]')?.click();
 }
 
 export function initCustomers() {

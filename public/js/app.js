@@ -1,18 +1,19 @@
 import {
   $, api, closeModal, loadMeta, logout, showToast, state,
-} from './core.js?v=20261129q';
-import { initCustomers, loadCustomers } from './customers.js?v=20261129q';
-import { loadDashboard } from './dashboard.js?v=20261129q';
-import { initPayments, loadPayments } from './payments.js?v=20261129q';
-import { planForm, loadPlans } from './plans.js?v=20261129q';
-import { routerForm, loadRouters } from './routers.js?v=20261129q';
-import { loadLogs, initAudit } from './audit.js?v=20261129q';
-import { initInvoices, loadInvoices } from './invoices.js?v=20261129q';
-import { initReports, loadReport } from './reports.js?v=20261129q';
-import { initBackups, loadBackups } from './backups.js?v=20261129q';
-import { initSettings, loadSettings } from './settings.js?v=20261129q';
-import { initAdmins, loadAdmins } from './admins.js?v=20261129q';
-import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129q';
+} from './core.js?v=20261129r';
+import { initCustomers, loadCustomers } from './customers.js?v=20261129r';
+import { loadDashboard } from './dashboard.js?v=20261129r';
+import { initPayments, loadPayments } from './payments.js?v=20261129r';
+import { planForm, loadPlans } from './plans.js?v=20261129r';
+import { routerForm, loadRouters } from './routers.js?v=20261129r';
+import { loadLogs, initAudit } from './audit.js?v=20261129r';
+import { initOlt, loadOlt, startOltPolling, stopOltPolling } from './olt.js?v=20261129r';
+import { initInvoices, loadInvoices } from './invoices.js?v=20261129r';
+import { initReports, loadReport } from './reports.js?v=20261129r';
+import { initBackups, loadBackups } from './backups.js?v=20261129r';
+import { initSettings, loadSettings } from './settings.js?v=20261129r';
+import { initAdmins, loadAdmins } from './admins.js?v=20261129r';
+import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129r';
 
 function showSection(name) {
   document.querySelectorAll('.section').forEach((section) => section.classList.add('hidden'));
@@ -30,6 +31,7 @@ function showSection(name) {
     plans: loadPlans,
     routers: loadRouters,
     invoices: loadInvoices,
+    olt: loadOlt,
     reports: loadReport,
     backups: loadBackups,
     settings: loadSettings,
@@ -39,6 +41,8 @@ function showSection(name) {
 
   if (name === 'dashboard' || name === 'traffic') startTrafficPolling();
   else stopTrafficPolling();
+  if (name === 'olt') startOltPolling();
+  else stopOltPolling();
 
   if (loaders[name]) loaders[name]().catch((error) => showToast(error.message, true));
 }
@@ -131,6 +135,7 @@ $('#traffic-reload').addEventListener('click', () => {
 });
 
 initCustomers();
+initOlt();
 initPayments();
 initInvoices();
 initReports();

@@ -48,6 +48,12 @@ const schema = z.object({
   // Kosongkan untuk memakai firewall/NAT redirect. Isi nama interface untuk Hotspot.
   HOTSPOT_INTERFACE: z.string().default(''),
   HOTSPOT_PROFILE: z.string().default('default'),
+  // OLT EPON (GoAhead Web GUI). Kredensial hanya dipakai server, tidak dikirim ke browser.
+  OLT_BASE_URL: z.string().default('http://192.168.44.10'),
+  OLT_USERNAME: z.string().default(''),
+  OLT_PASSWORD: z.string().default(''),
+  OLT_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).default(8000),
+  OLT_CACHE_MS: z.coerce.number().int().min(0).default(30_000),
 });
 
 const parsed = schema.safeParse(process.env);
