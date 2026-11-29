@@ -5,6 +5,15 @@ import { prisma } from '../lib/prisma';
 import { logAudit } from './audit.service';
 import { provisionCustomer } from './customer.service';
 
+/** Actor bisa berupa nama string (publik) atau admin lengkap dengan id. */
+export type PaymentActor = string | { username: string; id?: number };
+
+const actorName = (actor: PaymentActor): string =>
+  typeof actor === 'string' ? actor : actor.username;
+
+const actorId = (actor: PaymentActor): number | null =>
+  typeof actor === 'object' && Number.isInteger(actor.id) ? actor.id! : null;
+
 export interface CreatePaymentInput {
   customerId: number;
   amount: number;
@@ -56,7 +65,7 @@ export async function getPayment(id: number) {
   return payment;
 }
 
-export async function createPayment(input: CreatePaymentInput, actor = 'admin') {
+export async function createPayment(input: CreatePaymentInput, actor: PaymentActor = 'admin') {
   const customer = await prisma.customer.findUnique({ where: { id: input.customerId } });
   if (!customer) throw httpError.badRequest('Pelanggan tidak ditemukan');
 
@@ -79,7 +88,7 @@ export async function createPayment(input: CreatePaymentInput, actor = 'admin') 
     entity: 'Payment',
     entityId: payment.id,
     customerId: customer.id,
-    actor,
+    actor: actorName(actor),
     detail: `Pembayaran ${customer.code} sebesar ${input.amount}`,
   });
 
@@ -87,7 +96,7 @@ export async function createPayment(input: CreatePaymentInput, actor = 'admin') 
 }
 
 /** Dipakai admin: pembayaran manual langsung disetujui dan masa aktif diperpanjang. */
-export async function createManualPayment(input: CreatePaymentInput, actor = 'admin') {
+export async function createManualPayment(input: CreatePaymentInput, actor: PaymentActor = 'admin') {
   const customer = await prisma.customer.findUnique({
     where: { id: input.customerId },
     include: { plan: true },
@@ -106,13 +115,30 @@ export async function createPublicPayment(
   const customer = await prisma.customer.findUnique({ where: { code: input.code } });
   if (!customer) throw httpError.badRequest('Kode pelanggan tidak ditemukan');
 
+  // Dedupe: referensi atau file bukti yang sama tidak boleh dibuat dua kali.
+  const reference = input.referenceNo?.trim();
+  if (reference) {
+    const byReference = await prisma.payment.findFirst({
+      where: { customerId: customer.id, referenceNo: reference },
+      select: { id: true },
+    });
+    if (byReference) throw httpError.conflict('Nomor referensi ini sudah dikirim');
+  }
+  if (input.proofPath) {
+    const byProof = await prisma.payment.findFirst({
+      where: { proofPath: input.proofPath },
+      select: { id: true },
+    });
+    if (byProof) throw httpError.conflict('Bukti bayar ini sudah dikirim');
+  }
+
   return createPayment(
     {
       customerId: customer.id,
       amount: input.amount,
       method: input.method,
       bankName: input.bankName,
-      referenceNo: input.referenceNo,
+      referenceNo: reference || null,
       paidAt: input.paidAt,
       note: input.note,
       proofPath: input.proofPath,
@@ -121,8 +147,9 @@ export async function createPublicPayment(
   );
 }
 
-export async function approvePayment(id: number, reviewer: string) {
-  const reviewedBy = Number.isFinite(Number(reviewer)) ? Number(reviewer) : null;
+export async function approvePayment(id: number, reviewer: PaymentActor) {
+  const reviewedBy = actorId(reviewer);
+  const reviewerName = actorName(reviewer);
   let customerId = 0;
   let period: { start: Date; end: Date } | undefined;
 
@@ -170,7 +197,7 @@ export async function approvePayment(id: number, reviewer: string) {
 
   let syncError: string | null = null;
   try {
-    await provisionCustomer(customerId, 'activate', reviewer);
+    await provisionCustomer(customerId, 'activate', reviewerName);
   } catch (error) {
     syncError = error instanceof Error ? error.message : String(error);
   }
@@ -180,14 +207,15 @@ export async function approvePayment(id: number, reviewer: string) {
     entity: 'Payment',
     entityId: id,
     customerId,
-    actor: reviewer,
+    actor: reviewerName,
     detail: `Periode ${period!.start.toISOString()} s.d. ${period!.end.toISOString()}`,
   });
 
   return { ...approved, syncError };
 }
 
-export async function rejectPayment(id: number, reviewer: string, reason?: string) {
+export async function rejectPayment(id: number, reviewer: PaymentActor, reason?: string) {
+  const reviewerName = actorName(reviewer);
   const payment = await getPayment(id);
   if (payment.status !== 'PENDING') {
     throw httpError.conflict(`Pembayaran sudah ${payment.status}`);
@@ -197,7 +225,7 @@ export async function rejectPayment(id: number, reviewer: string, reason?: strin
     where: { id, status: 'PENDING' },
     data: {
       status: 'REJECTED',
-      reviewedBy: Number.isFinite(Number(reviewer)) ? Number(reviewer) : null,
+      reviewedBy: actorId(reviewer),
       reviewedAt: new Date(),
       rejectionReason: reason ?? null,
     },
@@ -210,7 +238,7 @@ export async function rejectPayment(id: number, reviewer: string, reason?: strin
     entity: 'Payment',
     entityId: id,
     customerId: payment.customerId,
-    actor: reviewer,
+    actor: reviewerName,
     detail: reason ?? 'Tanpa alasan',
   });
 

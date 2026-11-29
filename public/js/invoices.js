@@ -1,8 +1,8 @@
 import {
   $, api, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, renderStats, renderTable, showToast,
-} from './core.js?v=20261129m';
-import { openBillingWhatsApp } from './whatsapp.js?v=20261129m';
+} from './core.js?v=20261129n';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129n';
 
 const INVOICE_STATUS = {
   LUNAS: 'LUNAS',
@@ -63,7 +63,7 @@ function invoiceHtml(row, settings) {
       <p class="invoice-footer">${escapeHtml(settings.invoiceFooter || '')}</p>
     </div>
     <div class="form-actions no-print">
-      <button type="button" id="invoice-print">${icon('download', 'Cetak / simpan PDF')}</button>
+      <button type="button" id="invoice-print">${icon('printer', 'Cetak / simpan PDF')}</button>
       <button type="button" id="invoice-wa" class="wa-action">${icon('whatsapp', 'Tagih via WhatsApp')}</button>
     </div>`;
 }
@@ -100,9 +100,9 @@ export async function loadInvoices() {
     { key: 'status', label: 'Status', badge: true, render: (row) => INVOICE_STATUS[row.status] || row.status },
   ], visible, [
     { label: 'Lihat', icon: 'eye', run: (row) => openInvoice(row, settings) },
-    { label: 'Cetak', icon: 'download', className: 'ok', run: (row) => openInvoice(row, settings) },
+    { label: 'Buka & cetak', icon: 'printer', className: 'ok', run: (row) => openInvoice(row, settings) },
     {
-      label: 'WA',
+      label: 'Tagih WA',
       icon: 'whatsapp',
       className: 'wa',
       run: (row) => openBillingWhatsApp(row, settings),

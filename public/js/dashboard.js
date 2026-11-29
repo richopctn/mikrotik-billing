@@ -1,6 +1,6 @@
 import {
   api, fmtDate, fmtMoney, renderStats, renderTable, setWarningBanner, state,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 
 function decorateEmptyState(selector, icon, title, description, section, action) {
   const cell = document.querySelector(`${selector} tbody td`);
@@ -56,7 +56,7 @@ export async function loadDashboard() {
   const customerBadge = document.querySelector('#nav-count-customers');
   if (customerBadge) customerBadge.textContent = String(data.summary.totalCustomers ?? '-');
   const invoiceBadge = document.querySelector('#nav-count-invoices');
-  if (invoiceBadge) invoiceBadge.textContent = String((data.expiringSoon || []).length);
+  if (invoiceBadge) invoiceBadge.textContent = String(data.summary?.totalCustomers ?? '-');
 
   renderTable('#expiring-table', [
     { key: 'code', label: 'Kode' },

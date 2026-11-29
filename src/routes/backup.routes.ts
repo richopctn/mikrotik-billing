@@ -12,9 +12,11 @@ import {
   resolveBackupFile,
 } from '../services/backup.service';
 import { restoreDatabase } from '../services/restore.service';
+import { positiveId } from '../lib/params';
 
 const router = Router();
-router.use(requireAuth);
+// Semua operasi backup/restore bersifat sensitif, bukan hanya restore & hapus.
+router.use(requireAuth, requireAdminRole);
 
 const restoreUpload = multer({
   storage: multer.memoryStorage(),
@@ -50,7 +52,7 @@ router.post(
 router.post(
   '/router/:id',
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await backupRouterConfig(Number(req.params.id)) });
+    res.json({ success: true, data: await backupRouterConfig(positiveId(req.params.id)) });
   }),
 );
 
@@ -65,6 +67,7 @@ router.post(
       req.file.buffer,
       req.admin?.username ?? 'admin',
       includeAdmins,
+      req.file.originalname,
     );
     res.json({ success: true, data });
   }),

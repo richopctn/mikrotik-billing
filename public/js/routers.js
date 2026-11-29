@@ -1,8 +1,8 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, icon, loadMeta,
   openContentModal, openForm, renderTable, showToast,
-} from './core.js?v=20261129m';
-import { loadCustomers } from './customers.js?v=20261129m';
+} from './core.js?v=20261129n';
+import { loadCustomers } from './customers.js?v=20261129n';
 
 function diagnoseItem(ok, label, detail = '') {
   return `<li class="diagnose-item ${ok ? 'ok' : 'bad'}">
@@ -70,11 +70,11 @@ export function routerForm(row) {
   const fields = [
     { name: 'name', label: 'Nama router', required: true },
     { name: 'host', label: 'Host / IP', required: true },
-    { name: 'port', label: 'Port API', type: 'number', required: true },
+    { name: 'port', label: 'Port API (8728 · TLS 8729)', type: 'number', required: true },
     { name: 'user', label: 'User API', required: true },
     {
       name: 'password',
-      label: row ? 'Password API (kosongkan jika tidak diubah)' : 'Password API',
+      label: row ? 'Kata sandi API (kosongkan jika tidak diubah)' : 'Kata sandi API',
       type: 'password',
       required: !row,
     },
@@ -87,7 +87,7 @@ export function routerForm(row) {
 
   const values = {
     ...(row || {}),
-    port: row?.port ?? 8728,
+    port: row?.port ?? (row?.useTls ? 8729 : 8728),
     password: '',
     activeList: row?.activeList ?? 'billing-active',
     expiredList: row?.expiredList ?? 'billing-expired',
@@ -185,7 +185,7 @@ export async function openImport(router) {
   actions.className = 'form-actions';
   const submit = document.createElement('button');
   submit.type = 'submit';
-  submit.innerHTML = icon('download', 'Import terpilih');
+  submit.innerHTML = icon('upload', 'Import terpilih');
   actions.appendChild(submit);
   form.appendChild(actions);
 
@@ -232,7 +232,7 @@ export async function loadRouters() {
     { key: 'status', label: 'Status', badge: true },
   ], data, [
     {
-      label: 'Test',
+      label: 'Uji koneksi',
       icon: 'zap',
       run: async (row) => {
         try {
@@ -257,7 +257,7 @@ export async function loadRouters() {
     },
     {
       label: 'Import',
-      icon: 'download',
+      icon: 'upload',
       run: async (row) => {
         const confirmed = await confirmDialog({
           title: 'Import pelanggan',

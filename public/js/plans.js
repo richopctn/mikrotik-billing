@@ -1,16 +1,16 @@
 import {
   api, confirmDialog, escapeHtml, fmtMoney, icon, loadMeta, openForm, renderTable, showToast, state,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 
 export function planForm(row) {
   const fields = [
     { name: 'name', label: 'Nama paket', required: true },
     { name: 'price', label: 'Harga (Rp)', type: 'number', step: '1000', required: true },
     { name: 'durationDays', label: 'Masa aktif (hari)', type: 'number', required: true },
-    { name: 'maxLimit', label: 'Max limit (mis. 10M/20M)', required: true },
-    { name: 'burstLimit', label: 'Burst limit' },
-    { name: 'burstThreshold', label: 'Burst threshold' },
-    { name: 'burstTime', label: 'Burst time' },
+    { name: 'maxLimit', label: 'Batas kecepatan (mis. 10M/20M)', required: true },
+    { name: 'burstLimit', label: 'Batas burst' },
+    { name: 'burstThreshold', label: 'Ambang burst' },
+    { name: 'burstTime', label: 'Waktu burst' },
     {
       name: 'routerId',
       label: 'Router (opsional)',
@@ -49,7 +49,7 @@ export async function loadPlans() {
     { key: 'name', label: 'Nama' },
     { key: 'price', label: 'Harga', render: (row) => `Rp ${fmtMoney(row.price)}` },
     { key: 'durationDays', label: 'Masa aktif', render: (row) => `${row.durationDays} hari` },
-    { key: 'maxLimit', label: 'Max limit' },
+    { key: 'maxLimit', label: 'Batas kecepatan' },
     { key: 'router', label: 'Router', render: (row) => row.router?.name || 'Semua' },
   ], data, [
     { label: 'Edit', icon: 'edit', run: (row) => planForm(row) },

@@ -1,7 +1,7 @@
 import {
   $, api, closeModal, confirmDialog, escapeHtml, fmtDate, fmtMoney, icon,
   openContentModal, openForm, renderTable, showToast, toLocalInput,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 
 const paymentRowsById = new Map();
 
@@ -197,7 +197,7 @@ export async function loadPayments() {
 
   if (status !== 'APPROVED' && status !== 'REJECTED') {
     actions.push({
-      label: 'Approve',
+      label: 'Setujui',
       icon: 'check',
       className: 'ok',
       run: async (row) => {

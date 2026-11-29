@@ -17,6 +17,13 @@ export interface RouterInput {
   queuePrefix?: string;
 }
 
+/** Jangan kirim secret terenkripsi ke browser; UI tidak memerlukannya. */
+export function sanitizeRouter<T extends { passwordEncrypted?: string | null }>(router: T) {
+  const safe = { ...router } as T & { passwordEncrypted?: string | null };
+  delete safe.passwordEncrypted;
+  return safe as Omit<T, 'passwordEncrypted'>;
+}
+
 export async function listRouters() {
   return prisma.routerDevice.findMany({
     include: { _count: { select: { customers: true, plans: true } } },

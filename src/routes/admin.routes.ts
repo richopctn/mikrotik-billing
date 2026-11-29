@@ -5,6 +5,7 @@ import { validateBody } from '../lib/validate';
 import { requireAdminRole, requireAuth } from '../middleware/auth';
 import { createAdmin, deleteAdmin, listAdmins, updateAdmin } from '../services/admin.service';
 import { logAudit } from '../services/audit.service';
+import { positiveId } from '../lib/params';
 
 const router = Router();
 router.use(requireAuth, requireAdminRole);
@@ -51,7 +52,7 @@ router.put(
       .strict(),
   ),
   asyncHandler(async (req, res) => {
-    const id = Number(req.params.id);
+    const id = positiveId(req.params.id);
     const admin = await updateAdmin(id, req.body);
     await logAudit({
       action: 'UPDATE_ADMIN',
@@ -67,7 +68,7 @@ router.put(
 router.delete(
   '/:id',
   asyncHandler(async (req, res) => {
-    const id = Number(req.params.id);
+    const id = positiveId(req.params.id);
     const removed = await deleteAdmin(id, req.admin!.id);
     await logAudit({
       action: 'DELETE_ADMIN',

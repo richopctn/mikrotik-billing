@@ -1,19 +1,19 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, openForm, renderTable, showToast,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 
 function adminForm(row) {
   const fields = row
     ? [
         { name: 'name', label: 'Nama', required: true },
-        { name: 'role', label: 'Role', required: true },
-        { name: 'password', label: 'Password baru / reset (kosongkan jika tidak diubah)', type: 'password' },
+        { name: 'role', label: 'Peran', required: true },
+        { name: 'password', label: 'Kata sandi baru / reset (kosongkan jika tidak diubah)', type: 'password' },
       ]
     : [
         { name: 'username', label: 'Username (huruf kecil)', required: true, placeholder: 'operator1' },
         { name: 'name', label: 'Nama', required: true },
-        { name: 'password', label: 'Password (minimal 8 karakter)', type: 'password', required: true },
-        { name: 'role', label: 'Role', required: true },
+        { name: 'password', label: 'Kata sandi (minimal 8 karakter)', type: 'password', required: true },
+        { name: 'role', label: 'Peran', required: true },
       ];
 
   openForm(row ? `Edit admin ${row.username}` : 'Tambah admin', fields, row || { role: 'admin' }, async (data) => {
@@ -31,7 +31,7 @@ export async function loadAdmins() {
   renderTable('#admins-table', [
     { key: 'username', label: 'Username', html: (row) => `<span class="cell-main">${escapeHtml(row.username)}</span>` },
     { key: 'name', label: 'Nama' },
-    { key: 'role', label: 'Role', badge: true, render: (row) => String(row.role || '').toUpperCase() },
+    { key: 'role', label: 'Peran', badge: true, render: (row) => String(row.role || '').toUpperCase() },
     { key: 'createdAt', label: 'Dibuat', render: (row) => fmtDate(row.createdAt) },
   ], rows, [
     { label: 'Edit', icon: 'edit', run: (row) => adminForm(row) },
@@ -72,7 +72,7 @@ export function initAdmins() {
     try {
       await api('/auth/password', { method: 'POST', body: payload });
       form.reset();
-      showToast('Password berhasil diubah');
+      showToast('Kata sandi berhasil diubah');
     } catch (error) {
       showToast(error.message, true);
     }

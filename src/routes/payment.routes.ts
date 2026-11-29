@@ -1,15 +1,18 @@
-import { Router } from 'express';
+import fs from 'node:fs';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../lib/async-handler';
+import { positiveId } from '../lib/params';
 import { validateBody } from '../lib/validate';
 import { requireAuth } from '../middleware/auth';
-import { proofUrl, uploadProof } from '../middleware/upload';
+import { proofUrl, uploadProof, validateProofFile } from '../middleware/upload';
 import {
   approvePayment,
   createManualPayment,
   createPayment,
   listPayments,
   rejectPayment,
+  type PaymentActor,
 } from '../services/payment.service';
 
 const router = Router();
@@ -34,6 +37,29 @@ const rejectSchema = z.object({
   reason: z.string().optional(),
 });
 
+function validateBodyOrCleanup(req: Request, res: Response, next: NextFunction) {
+  validateBody(createSchema)(req, res, (error) => {
+    if (error) {
+      if (req.file) fs.rmSync(req.file.path, { force: true });
+      return next(error);
+    }
+    next();
+  });
+}
+
+function checkProof(req: Request, _res: Response, next: NextFunction) {
+  try {
+    validateProofFile(req.file);
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+function actor(req: Request): PaymentActor {
+  return { username: req.admin?.username ?? 'admin', id: req.admin?.id };
+}
+
 router.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -57,12 +83,13 @@ router.get(
 router.post(
   '/',
   uploadProof.single('proof'),
-  validateBody(createSchema),
+  checkProof,
+  validateBodyOrCleanup,
   asyncHandler(async (req, res) => {
     const payment = await createPayment({
       ...req.body,
       proofPath: proofUrl(req.file),
-    }, req.admin?.username ?? 'admin');
+    }, actor(req));
     res.status(201).json({ success: true, data: payment });
   }),
 );
@@ -71,7 +98,7 @@ router.post(
   '/manual',
   validateBody(createSchema),
   asyncHandler(async (req, res) => {
-    const payment = await createManualPayment(req.body, req.admin?.username ?? 'admin');
+    const payment = await createManualPayment(req.body, actor(req));
     res.status(201).json({ success: true, data: payment });
   }),
 );
@@ -81,7 +108,7 @@ router.post(
   asyncHandler(async (req, res) => {
     res.json({
       success: true,
-      data: await approvePayment(Number(req.params.id), req.admin?.username ?? 'admin'),
+      data: await approvePayment(positiveId(req.params.id), actor(req)),
     });
   }),
 );
@@ -93,8 +120,8 @@ router.post(
     res.json({
       success: true,
       data: await rejectPayment(
-        Number(req.params.id),
-        req.admin?.username ?? 'admin',
+        positiveId(req.params.id),
+        actor(req),
         req.body.reason,
       ),
     });

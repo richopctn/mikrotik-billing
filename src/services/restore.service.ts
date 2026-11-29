@@ -7,6 +7,7 @@ import { HttpError, httpError } from '../lib/http-error';
 import { logger } from '../lib/logger';
 import { prisma } from '../lib/prisma';
 import { logAudit } from './audit.service';
+import { backupDatabase } from './backup.service';
 
 const SQLITE_HEADER = Buffer.from('SQLite format 3\0', 'utf8');
 
@@ -14,6 +15,7 @@ export interface RestoreResult {
   file: string;
   counts: Record<string, number>;
   adminsRestored: boolean;
+  safetyBackup: string;
   note: string;
 }
 
@@ -38,10 +40,15 @@ export async function restoreDatabase(
   buffer: Buffer,
   actor: string,
   includeAdmins = false,
+  fileName = 'backup.db',
 ): Promise<RestoreResult> {
   if (!buffer?.length || buffer.length < 100 || !buffer.subarray(0, 16).equals(SQLITE_HEADER)) {
     throw httpError.badRequest('File bukan backup database SQLite yang valid');
   }
+
+  // Snapshot database live sebelum menimpa data, supaya restore bisa dibatalkan.
+  const safety = await backupDatabase();
+  const originalName = path.basename(String(fileName)).replace(/[\r\n]/g, ' ').slice(0, 120);
 
   await fs.mkdir(backupDir(), { recursive: true });
   const staging = path.join(backupDir(), `restore-${stamp()}-${randomBytes(3).toString('hex')}.db`);
@@ -120,18 +127,19 @@ export async function restoreDatabase(
       action: 'RESTORE_DATABASE',
       entity: 'Backup',
       actor,
-      detail: `Pulihkan ${counts.customers} pelanggan, ${counts.payments} pembayaran dari ${path.basename(staging)}`,
+      detail: `Pulihkan ${counts.customers} pelanggan, ${counts.payments} pembayaran dari ${originalName} (snapshot ${safety.file})`,
     });
 
-    logger.info('Restore database selesai', { actor, counts, includeAdmins });
+    logger.info('Restore database selesai', { actor, counts, includeAdmins, safety: safety.file });
 
     return {
       file: `restore-${stamp()}.db`,
       counts,
       adminsRestored: includeAdmins,
-      note: includeAdmins
+      safetyBackup: safety.file,
+      note: `${includeAdmins
         ? 'Semua data termasuk akun admin berhasil dipulihkan.'
-        : 'Data billing dipulihkan. Akun admin yang sedang dipakai sengaja tidak ditimpa.',
+        : 'Data billing dipulihkan. Akun admin yang sedang dipakai sengaja tidak ditimpa.'} Snapshot sebelum restore: ${safety.file}.`,
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;

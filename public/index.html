@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261129m" />
+    <link rel="stylesheet" href="/style.css?v=20261129n" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -53,7 +53,7 @@
           <p>Kelola pelanggan, invoice, pembayaran, dan traffic WiFi harian dari satu dashboard. Tagih pelanggan langsung lewat WhatsApp.</p>
           <div class="chips">
             <span><svg class="icon"><use href="#i-whatsapp"/></svg> Tagih via WhatsApp</span>
-            <span><svg class="icon"><use href="#i-activity"/></svg> Monitoring traffic</span>
+            <span><svg class="icon"><use href="#i-activity"/></svg> Monitoring trafik</span>
             <span><svg class="icon"><use href="#i-shield"/></svg> Aman & terenkripsi</span>
           </div>
         </div>
@@ -130,21 +130,21 @@
 
           <div class="nav-label">Operasional</div>
           <button data-section="dashboard" data-tone="blue" class="active"><svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span></button>
-          <button data-section="traffic" data-tone="cyan"><svg class="icon"><use href="#i-activity"/></svg><span>Monitoring traffic</span><span class="nav-badge hidden" id="nav-count-idle">-</span></button>
+          <button data-section="traffic" data-tone="cyan"><svg class="icon"><use href="#i-activity"/></svg><span>Monitoring trafik</span><span class="nav-badge hidden" id="nav-count-idle">-</span></button>
           <button data-section="customers" data-tone="purple"><svg class="icon"><use href="#i-users"/></svg><span>Pelanggan</span><span class="nav-badge" id="nav-count-customers">-</span></button>
           <button data-section="payments" data-tone="green"><svg class="icon"><use href="#i-card"/></svg><span>Pembayaran</span></button>
           <button data-section="plans" data-tone="amber"><svg class="icon"><use href="#i-box"/></svg><span>Paket</span></button>
           <button data-section="routers" data-tone="cyan"><svg class="icon"><use href="#i-router"/></svg><span>Router</span><span class="nav-badge" id="nav-count-routers">-</span></button>
 
           <div class="nav-label">Keuangan</div>
-          <button data-section="invoices" data-tone="indigo"><svg class="icon"><use href="#i-file"/></svg><span>Tagihan &amp; invoice</span><span class="nav-badge" id="nav-count-invoices">-</span></button>
+          <button data-section="invoices" data-tone="indigo"><svg class="icon"><use href="#i-file"/></svg><span>Tagihan &amp; invoice</span><span class="nav-badge" id="nav-count-invoices" title="Total tagihan">-</span></button>
           <button data-section="reports" data-tone="rose"><svg class="icon"><use href="#i-chart"/></svg><span>Laporan keuangan</span></button>
 
           <div class="nav-label">Sistem</div>
           <button data-section="backups" data-tone="slate"><svg class="icon"><use href="#i-database"/></svg><span>Backup &amp; pulihkan</span></button>
           <button data-section="settings" data-tone="slate"><svg class="icon"><use href="#i-settings"/></svg><span>Pengaturan aplikasi</span></button>
           <button data-section="admins" data-tone="rose"><svg class="icon"><use href="#i-shield"/></svg><span>Manajemen admin</span></button>
-          <button data-section="logs" data-tone="amber"><svg class="icon"><use href="#i-activity"/></svg><span>Log aktivitas</span></button>
+          <button data-section="logs" data-tone="amber"><svg class="icon"><use href="#i-file"/></svg><span>Log aktivitas</span></button>
         </nav>
 
         <main>
@@ -163,8 +163,8 @@
             <section class="panel traffic-teaser">
               <div class="traffic-teaser-head row-between">
                 <div>
-                  <h3><svg class="icon"><use href="#i-activity"/></svg> Traffic berjalan</h3>
-                  <p class="muted">Ringkasan singkat. Grafik dan detail pelanggan ada di menu Monitoring traffic.</p>
+                  <h3><svg class="icon"><use href="#i-activity"/></svg> Trafik berjalan</h3>
+                  <p class="muted">Ringkasan singkat. Grafik dan detail pelanggan ada di menu Monitoring trafik.</p>
                 </div>
                 <div class="traffic-teaser-actions">
                   <span class="live-badge mini"><span class="live-dot"></span><span>Live</span></span>
@@ -203,7 +203,7 @@
               <section class="panel router-panel">
                 <div class="traffic-hero-head">
                   <h3><svg class="icon"><use href="#i-router"/></svg> Router &amp; interface</h3>
-                  <button id="iface-more-toggle" class="ghost small" aria-expanded="false"><svg class="icon"><use href="#i-router"/></svg><span>Lihat interface</span></button>
+                  <button id="iface-more-toggle" class="ghost small" aria-controls="interface-table" aria-expanded="false"><svg class="icon"><use href="#i-router"/></svg><span>Lihat interface</span></button>
                 </div>
                 <div id="router-summary" class="router-summary"></div>
                 <div id="interface-table" class="iface-list iface-compact"></div>
@@ -214,8 +214,8 @@
           <section id="section-traffic" class="section hidden">
             <div class="page-title row-between">
               <div>
-                <h2><svg class="icon"><use href="#i-activity"/></svg> Monitoring traffic</h2>
-                <p class="muted">Traffic langsung, riwayat 60 menit, dan kondisi pelanggan per router.</p>
+                <h2><svg class="icon"><use href="#i-activity"/></svg> Monitoring trafik</h2>
+                <p class="muted">Trafik langsung, riwayat 60 menit, dan kondisi pelanggan per router.</p>
               </div>
               <span class="dashboard-date muted">Diperbarui tiap 5 detik</span>
             </div>
@@ -223,14 +223,14 @@
             <section class="panel traffic-panel">
               <div class="panel-head row-between">
                 <div>
-                  <h2><svg class="icon"><use href="#i-activity"/></svg> Traffic berjalan</h2>
-                  <p class="muted">Ringkasan traffic langsung dari seluruh router.</p>
+                  <h2><svg class="icon"><use href="#i-activity"/></svg> Trafik berjalan</h2>
+                  <p class="muted">Ringkasan trafik langsung dari seluruh router.</p>
                 </div>
                 <div class="traffic-status">
                   <span id="traffic-live" class="live-badge"><span class="live-dot"></span><span id="traffic-live-text">Live</span></span>
                   <span id="traffic-time" class="muted">-</span>
-                  <button id="traffic-idle-toggle" class="ghost small hidden" aria-controls="traffic-idle" aria-expanded="false" title="Tampilkan info pelanggan tanpa trafik"><svg class="icon"><use href="#i-alert"/></svg><span>Info off</span><span id="traffic-idle-toggle-count" class="toggle-count hidden">0</span></button>
-                  <button id="traffic-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                  <button id="traffic-idle-toggle" class="ghost small hidden" aria-controls="traffic-idle" aria-expanded="false" title="Tampilkan info pelanggan tanpa trafik"><svg class="icon"><use href="#i-alert"/></svg><span>Tampilkan info</span><span id="traffic-idle-toggle-count" class="toggle-count hidden">0</span></button>
+                  <button id="traffic-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
                 </div>
               </div>
               <div id="traffic-headline" class="traffic-headline"></div>
@@ -238,20 +238,20 @@
               <div class="traffic-hero">
                 <section class="traffic-chart-block">
                   <div class="traffic-hero-head">
-                    <h3><svg class="icon"><use href="#i-chart"/></svg> Riwayat traffic 60 menit</h3>
+                    <h3><svg class="icon"><use href="#i-chart"/></svg> Riwayat trafik 60 menit</h3>
                     <span class="chart-note muted">Chip atas = pembacaan langsung, grafik = sampel per menit.</span>
                   </div>
                   <div id="traffic-history" class="traffic-history">
-                    <p class="muted">Memuat riwayat traffic...</p>
+                    <p class="muted">Memuat riwayat trafik...</p>
                   </div>
                   <div id="traffic-chart-stats" class="traffic-chart-stats"></div>
                 </section>
                 <section class="traffic-top-block">
                   <div class="traffic-hero-head">
-                    <h3><svg class="icon"><use href="#i-users"/></svg> Top pelanggan</h3>
-                    <button id="top-more-toggle" class="ghost small" aria-expanded="false"><svg class="icon"><use href="#i-users"/></svg><span>Lihat semua</span></button>
+                    <h3><svg class="icon"><use href="#i-users"/></svg> Pelanggan teratas</h3>
+                    <button id="top-more-toggle" class="ghost small" aria-controls="traffic-top" aria-expanded="false"><svg class="icon"><use href="#i-users"/></svg><span>Lihat semua</span></button>
                   </div>
-                  <p class="muted top-hint">Diurutkan dari total traffic 5 menit terakhir.</p>
+                  <p class="muted top-hint">Diurutkan dari total trafik 5 menit terakhir.</p>
                   <div id="traffic-top" class="top-customers"></div>
                 </section>
               </div>
@@ -274,21 +274,21 @@
             <section class="panel customer-panel">
               <div class="panel-head customer-panel-head">
                 <div class="toolbar">
-                  <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="customer-search" placeholder="Cari kode/nama/IP/telepon" /></div>
-                  <select id="customer-status-filter">
+                  <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="customer-search" aria-label="Cari pelanggan" placeholder="Cari kode/nama/IP/telepon" /></div>
+                  <select id="customer-status-filter" aria-label="Filter status pelanggan">
                     <option value="">Semua status</option>
-                    <option value="ACTIVE">Active</option>
-                    <option value="PENDING">Pending</option>
-                    <option value="SUSPENDED">Suspended</option>
-                    <option value="EXPIRED">Expired</option>
+                    <option value="ACTIVE">Aktif</option>
+                    <option value="PENDING">Tertunda</option>
+                    <option value="SUSPENDED">Ditangguhkan</option>
+                    <option value="EXPIRED">Kedaluwarsa</option>
                   </select>
-                  <select id="customer-router-filter"><option value="">Semua router</option></select>
-                  <select id="customer-limit">
+                  <select id="customer-router-filter" aria-label="Filter router"><option value="">Semua router</option></select>
+                  <select id="customer-limit" aria-label="Jumlah per halaman">
                     <option value="25">25 / halaman</option>
                     <option value="50">50 / halaman</option>
                     <option value="100">100 / halaman</option>
                   </select>
-                  <button id="customer-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                  <button id="customer-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
                 </div>
                 <div class="customer-head-row">
                   <span id="customer-page-info" class="muted">-</span>
@@ -301,7 +301,7 @@
               <div id="customer-bulk" class="bulk-toolbar hidden">
                 <span id="customer-bulk-count" class="muted">0 dipilih</span>
                 <button type="button" class="small ok" data-bulk="activate"><svg class="icon"><use href="#i-check"/></svg><span>Aktifkan</span></button>
-                <button type="button" class="small ghost" data-bulk="suspend"><svg class="icon"><use href="#i-lock"/></svg><span>Suspend</span></button>
+                <button type="button" class="small ghost" data-bulk="suspend"><svg class="icon"><use href="#i-lock"/></svg><span>Tangguhkan</span></button>
                 <button type="button" class="small ghost" data-bulk="sync"><svg class="icon"><use href="#i-refresh"/></svg><span>Sinkron</span></button>
                 <button type="button" class="small danger" data-bulk="delete"><svg class="icon"><use href="#i-trash"/></svg><span>Hapus</span></button>
               </div>
@@ -338,13 +338,13 @@
               </div>
               <div class="toolbar">
                 <button id="payment-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah manual</span></button>
-                <select id="payment-filter">
+                <select id="payment-filter" aria-label="Filter status pembayaran">
                   <option value="">Semua status</option>
-                  <option value="PENDING">Pending</option>
-                  <option value="APPROVED">Approved</option>
-                  <option value="REJECTED">Rejected</option>
+                  <option value="PENDING">Menunggu</option>
+                  <option value="APPROVED">Disetujui</option>
+                  <option value="REJECTED">Ditolak</option>
                 </select>
-                <button id="payment-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                <button id="payment-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
               </div>
             </div>
             <div class="table-wrap">
@@ -362,14 +362,14 @@
                 <p class="muted">Tagihan pelanggan berdasarkan paket dan masa aktif. Klik invoice untuk mencetak.</p>
               </div>
               <div class="toolbar">
-                <select id="invoice-filter">
+                <select id="invoice-filter" aria-label="Filter status invoice">
                   <option value="">Semua status</option>
                   <option value="LUNAS">Lunas</option>
                   <option value="JATUH_TEMPO">Jatuh tempo</option>
                   <option value="BELUM_BAYAR">Belum bayar</option>
                   <option value="TANPA_PAKET">Tanpa paket</option>
                 </select>
-                <button id="invoice-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                <button id="invoice-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
               </div>
             </div>
             <div id="invoice-stats" class="grid stats-grid"></div>
@@ -390,7 +390,7 @@
               <div class="toolbar">
                 <label class="date-filter"><span>Dari</span><input id="report-from" type="date" /></label>
                 <label class="date-filter"><span>S/d</span><input id="report-to" type="date" /></label>
-                <button id="report-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                <button id="report-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
                 <button id="report-export" class="small"><svg class="icon"><use href="#i-download"/></svg><span>Ekspor CSV</span></button>
               </div>
             </div>
@@ -428,11 +428,14 @@
                 <h2><svg class="icon"><use href="#i-box"/></svg> Paket</h2>
                 <p class="muted">Harga, masa aktif, dan kecepatan pelanggan.</p>
               </div>
-              <button id="plan-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah paket</span></button>
+              <div class="toolbar">
+                <button id="plan-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah paket</span></button>
+                <button id="plan-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
+              </div>
             </div>
             <div class="table-wrap">
               <table id="plans-table">
-                <thead><tr><th>Nama</th><th>Harga</th><th>Masa aktif</th><th>Max limit</th><th>Router</th><th>Aksi</th></tr></thead>
+                <thead><tr><th>Nama</th><th>Harga</th><th>Masa aktif</th><th>Batas kecepatan</th><th>Router</th><th>Aksi</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
@@ -444,7 +447,10 @@
                 <h2><svg class="icon"><use href="#i-router"/></svg> Router MikroTik</h2>
                 <p class="muted">Koneksi API RouterOS 6 dan 7.</p>
               </div>
-              <button id="router-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah router</span></button>
+              <div class="toolbar">
+                <button id="router-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah router</span></button>
+                <button id="router-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
+              </div>
             </div>
             <div class="table-wrap">
               <table id="routers-table">
@@ -462,8 +468,8 @@
               </div>
               <div class="toolbar">
                 <button id="backup-database" class="ghost small"><svg class="icon"><use href="#i-database"/></svg><span>Backup database</span></button>
-                <button id="backup-all"><svg class="icon"><use href="#i-plus"/></svg><span>Backup semua</span></button>
-                <button id="backup-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                <button id="backup-all"><svg class="icon"><use href="#i-database"/></svg><span>Backup semua</span></button>
+                <button id="backup-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
               </div>
             </div>
             <section class="panel">
@@ -493,6 +499,7 @@
                 <p class="muted">Identitas ISP, rekening pembayaran, dan teks invoice yang tampil untuk pelanggan.</p>
               </div>
             </div>
+            <div id="settings-warning" class="hidden"></div>
             <div class="settings-grid">
               <form id="settings-form" class="panel settings-form">
                 <h3><svg class="icon"><use href="#i-users"/></svg> Identitas penyedia</h3>
@@ -526,7 +533,7 @@
                 <p class="muted">Kelola akun yang bisa mengakses billing serta ubah password Anda.</p>
               </div>
               <div class="toolbar">
-                <button id="admin-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+                <button id="admin-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
                 <button id="admin-add"><svg class="icon"><use href="#i-plus"/></svg><span>Tambah admin</span></button>
               </div>
             </div>
@@ -534,7 +541,7 @@
               <h3><svg class="icon"><use href="#i-users"/></svg> Daftar administrator</h3>
               <div class="table-wrap">
                 <table id="admins-table">
-                  <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+                  <thead><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Dibuat</th><th>Aksi</th></tr></thead>
                   <tbody></tbody>
                 </table>
               </div>
@@ -542,9 +549,9 @@
             <section class="panel password-panel">
               <h3><svg class="icon"><use href="#i-key"/></svg> Ubah password saya</h3>
               <form id="password-form">
-                <label><span>Password saat ini</span><input name="currentPassword" type="password" required autocomplete="current-password" /></label>
-                <label><span>Password baru (minimal 8 karakter)</span><input name="newPassword" type="password" minlength="8" required autocomplete="new-password" /></label>
-                <div class="form-actions"><button type="submit"><svg class="icon"><use href="#i-lock"/></svg><span>Update password</span></button></div>
+                <label><span>Kata sandi saat ini</span><input name="currentPassword" type="password" required autocomplete="current-password" /></label>
+                <label><span>Kata sandi baru (minimal 8 karakter)</span><input name="newPassword" type="password" minlength="8" required autocomplete="new-password" /></label>
+                <div class="form-actions"><button type="submit"><svg class="icon"><use href="#i-lock"/></svg><span>Perbarui kata sandi</span></button></div>
               </form>
             </section>
           </section>
@@ -557,16 +564,16 @@
               </div>
             </div>
             <div class="toolbar audit-toolbar">
-              <div class="search-box"><svg class="icon"><use href="#i-users"/></svg><input id="audit-actor" placeholder="Cari aktor" /></div>
-              <div class="search-box"><svg class="icon"><use href="#i-activity"/></svg><input id="audit-action" placeholder="Cari aksi" /></div>
+              <div class="search-box"><svg class="icon"><use href="#i-users"/></svg><input id="audit-actor" aria-label="Cari aktor" placeholder="Cari aktor" /></div>
+              <div class="search-box"><svg class="icon"><use href="#i-activity"/></svg><input id="audit-action" aria-label="Cari aksi" placeholder="Cari aksi" /></div>
               <label class="date-filter"><span>Dari</span><input id="audit-from" type="date" /></label>
               <label class="date-filter"><span>S/d</span><input id="audit-to" type="date" /></label>
-              <select id="audit-limit">
+              <select id="audit-limit" aria-label="Jumlah baris log">
                 <option value="100">100 baris</option>
                 <option value="50">50 baris</option>
                 <option value="200">200 baris</option>
               </select>
-              <button id="audit-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+              <button id="audit-reload" class="ghost small"><svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span></button>
             </div>
             <div class="table-wrap">
               <table id="logs-table">
@@ -579,7 +586,7 @@
       </div>
     </div>
 
-    <div id="modal" class="modal hidden">
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="card modal-card">
         <h2 id="modal-title"></h2>
         <form id="modal-form"></form>
@@ -587,7 +594,7 @@
       </div>
     </div>
 
-    <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261129m"></script>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/js/app.js?v=20261129n"></script>
   </body>
 </html>

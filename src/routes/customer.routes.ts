@@ -17,6 +17,7 @@ import {
   updateCustomer,
   updateCustomerPhone,
 } from '../services/customer.service';
+import { positiveId } from '../lib/params';
 
 const router = Router();
 router.use(requireAuth);
@@ -108,7 +109,7 @@ router.put(
     const actor = req.admin?.username ?? 'admin';
     res.json({
       success: true,
-      data: await updateCustomerPhone(Number(req.params.id), req.body.phone, actor),
+      data: await updateCustomerPhone(positiveId(req.params.id), req.body.phone, actor),
     });
   }),
 );
@@ -116,7 +117,7 @@ router.put(
 router.get(
   '/:id',
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await getCustomer(Number(req.params.id)) });
+    res.json({ success: true, data: await getCustomer(positiveId(req.params.id)) });
   }),
 );
 
@@ -127,7 +128,7 @@ router.put(
     const actor = req.admin?.username ?? 'admin';
     res.json({
       success: true,
-      data: await updateCustomer(Number(req.params.id), req.body, actor),
+      data: await updateCustomer(positiveId(req.params.id), req.body, actor),
     });
   }),
 );
@@ -135,7 +136,7 @@ router.put(
 router.delete(
   '/:id',
   asyncHandler(async (req, res) => {
-    await removeCustomer(Number(req.params.id), req.admin?.username ?? 'admin');
+    await removeCustomer(positiveId(req.params.id), req.admin?.username ?? 'admin');
     res.json({ success: true, message: 'Pelanggan dihapus' });
   }),
 );
@@ -145,7 +146,7 @@ router.post(
   asyncHandler(async (req, res) => {
     res.json({
       success: true,
-      data: await syncCustomerStatus(Number(req.params.id), req.admin?.username ?? 'admin'),
+      data: await syncCustomerStatus(positiveId(req.params.id), req.admin?.username ?? 'admin'),
     });
   }),
 );
@@ -155,7 +156,7 @@ router.post(
   asyncHandler(async (req, res) => {
     res.json({
       success: true,
-      data: await activateCustomer(Number(req.params.id), req.admin?.username ?? 'admin'),
+      data: await activateCustomer(positiveId(req.params.id), req.admin?.username ?? 'admin'),
     });
   }),
 );
@@ -166,7 +167,7 @@ router.post(
     res.json({
       success: true,
       data: await suspendCustomer(
-        Number(req.params.id),
+        positiveId(req.params.id),
         req.admin?.username ?? 'admin',
         'SUSPENDED',
       ),

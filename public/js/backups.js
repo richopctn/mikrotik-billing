@@ -1,6 +1,6 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtBytes, fmtDate, renderTable, showToast, state,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 
 async function downloadBackup(name) {
   try {

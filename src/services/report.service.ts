@@ -129,7 +129,9 @@ export async function getReportSummary(range: ReportRange): Promise<ReportSummar
 }
 
 function csvCell(value: unknown): string {
-  const text = String(value ?? '');
+  let text = String(value ?? '');
+  // Excel menjalankan sel yang diawali karakter ini sebagai rumus.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 

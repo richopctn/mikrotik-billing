@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, showToast,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 import {
   metaChips,
   openCustomerTraffic,
@@ -8,7 +8,7 @@ import {
   rateLine,
   renderCustomerTrafficIntoForm,
   statusBadge,
-} from './traffic-detail.js?v=20261129m';
+} from './traffic-detail.js?v=20261129n';
 
 let trafficTimer = null;
 let historyTimer = null;
@@ -60,9 +60,9 @@ function headlineMarkup(summary) {
   return `
     <span class="headline-item down"><svg class="icon"><use href="#i-download"/></svg><strong>${escapeHtml(fmtBits(summary.rxBps))}</strong><span>Uplink ↓</span></span>
     <span class="headline-item up"><svg class="icon"><use href="#i-upload"/></svg><strong>${escapeHtml(fmtBits(summary.txBps))}</strong><span>Uplink ↑</span></span>
-    <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>pelanggan bertraffic</span></span>
+    <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>pelanggan bertrafik</span></span>
     <span class="headline-item idle"><svg class="icon"><use href="#i-alert"/></svg><strong>${Number(summary.idleCustomers) || 0}</strong><span>tanpa trafik</span></span>
-    <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer uplink</span></span>
+    <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer data</span></span>
   `;
 }
 
@@ -442,7 +442,7 @@ export async function loadTrafficHistory(silent = false) {
     renderSparkline(samples);
     renderChartStats(samples);
   } catch (error) {
-    $('#traffic-history').innerHTML = '<p class="muted">Riwayat traffic belum tersedia.</p>';
+    $('#traffic-history').innerHTML = '<p class="muted">Riwayat trafik belum tersedia.</p>';
     $('#traffic-chart-stats').innerHTML = '';
     if (!silent) showToast(error.message, true);
   }

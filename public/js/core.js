@@ -16,6 +16,13 @@ export const escapeHtml = (value) =>
     "'": '&#39;',
   }[char]));
 
+/** Decode entitas HTML sekali sebelum dipakai sebagai teks (textContent). */
+export const asText = (value) => {
+  const node = document.createElement('textarea');
+  node.innerHTML = String(value ?? '');
+  return node.value;
+};
+
 export function icon(name, label = '') {
   const svg = `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   return label ? `${svg}<span>${escapeHtml(label)}</span>` : svg;
@@ -242,7 +249,7 @@ export function closeModal() {
 
 export function openForm(title, fields, values, onSubmit) {
   resetModal();
-  $('#modal-title').textContent = title;
+  $('#modal-title').textContent = asText(title);
   const form = $('#modal-form');
 
   fields.forEach((field) => {
@@ -320,7 +327,7 @@ export function openForm(title, fields, values, onSubmit) {
 
 export function openContentModal(title, html, maxWidth = '') {
   resetModal();
-  $('#modal-title').textContent = title;
+  $('#modal-title').textContent = asText(title);
   $('.modal-card').style.maxWidth = maxWidth;
   $('#modal-form').innerHTML = html;
   $('#modal').classList.remove('hidden');
@@ -329,12 +336,12 @@ export function openContentModal(title, html, maxWidth = '') {
 export function confirmDialog({ title = 'Konfirmasi', message = '', confirmLabel = 'Ya', danger = false } = {}) {
   return new Promise((resolve) => {
     resetModal();
-    $('#modal-title').textContent = title;
+    $('#modal-title').textContent = asText(title);
 
     const form = $('#modal-form');
     const paragraph = document.createElement('p');
     paragraph.className = 'confirm-dialog-message';
-    paragraph.textContent = message;
+    paragraph.textContent = asText(message);
     form.appendChild(paragraph);
 
     const actions = document.createElement('div');

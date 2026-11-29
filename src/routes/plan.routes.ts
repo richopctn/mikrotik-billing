@@ -10,6 +10,7 @@ import {
   listPlans,
   updatePlan,
 } from '../services/plan.service';
+import { positiveId } from '../lib/params';
 
 const router = Router();
 router.use(requireAuth);
@@ -45,7 +46,7 @@ router.post(
 router.get(
   '/:id',
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await getPlan(Number(req.params.id)) });
+    res.json({ success: true, data: await getPlan(positiveId(req.params.id)) });
   }),
 );
 
@@ -53,14 +54,14 @@ router.put(
   '/:id',
   validateBody(schema.partial()),
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await updatePlan(Number(req.params.id), req.body) });
+    res.json({ success: true, data: await updatePlan(positiveId(req.params.id), req.body) });
   }),
 );
 
 router.delete(
   '/:id',
   asyncHandler(async (req, res) => {
-    await deletePlan(Number(req.params.id));
+    await deletePlan(positiveId(req.params.id));
     res.json({ success: true, message: 'Paket dihapus' });
   }),
 );

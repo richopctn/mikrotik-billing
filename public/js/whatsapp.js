@@ -1,6 +1,6 @@
 import {
   $, api, closeModal, fmtDate, fmtMoney, icon, openContentModal, showToast,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 
 /** Nomor WA harus E.164 tanpa tanda +: 0812… / 812… / +62 812… -> 62812… */
 export function normalizeWaNumber(value) {
@@ -37,10 +37,11 @@ export function billingWhatsappMessage(row, settings = {}) {
   if (amount > 0) lines.push(`Jumlah: Rp ${fmtMoney(amount)}`);
   if (dueDate) lines.push(`Jatuh tempo: ${fmtDate(dueDate)}`);
   if (bank) lines.push(`Pembayaran: ${bank}`);
+  else lines.push('Pembayaran: transfer ke rekening Kaliwarunet yang telah diberikan admin.');
   lines.push('');
   if (instruction) lines.push(instruction);
   lines.push(
-    'Setelah transfer, kirim bukti bayar lewat menu Kirim Bukti Pembayaran di https://billing.kaliwarunet.my.id',
+    `Setelah transfer, kirim bukti bayar lewat menu Kirim bukti pembayaran di ${location.origin}`,
     '',
     'Terima kasih.',
   );

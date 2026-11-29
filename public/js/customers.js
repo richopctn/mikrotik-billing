@@ -1,11 +1,11 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, icon, openForm, statusIcons,
   openContentModal, renderTable, setWarningBanner, showToast, state,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 import {
   customerTrafficSection, renderCustomerTrafficIntoForm,
-} from './traffic-detail.js?v=20261129m';
-import { openBillingWhatsApp } from './whatsapp.js?v=20261129m';
+} from './traffic-detail.js?v=20261129n';
+import { openBillingWhatsApp } from './whatsapp.js?v=20261129n';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const VIEW_KEY = 'billing_customer_view';
@@ -23,7 +23,7 @@ let viewMode = localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'cards';
 
 const bulkLabels = {
   activate: 'diaktifkan',
-  suspend: 'disuspend',
+  suspend: 'ditangguhkan',
   sync: 'disinkron',
   delete: 'dihapus',
 };
@@ -94,9 +94,9 @@ async function runBulk(action) {
 
   if (action === 'delete' || action === 'suspend') {
     const confirmed = await confirmDialog({
-      title: action === 'delete' ? 'Hapus pelanggan terpilih' : 'Suspend pelanggan terpilih',
+      title: action === 'delete' ? 'Hapus pelanggan terpilih' : 'Tangguhkan pelanggan terpilih',
       message: `${ids.length} pelanggan akan ${bulkLabels[action]}. Lanjutkan?`,
-      confirmLabel: action === 'delete' ? 'Hapus' : 'Suspend',
+      confirmLabel: action === 'delete' ? 'Hapus' : 'Tangguhkan',
       danger: true,
     });
     if (!confirmed) return;
@@ -431,6 +431,8 @@ function applyViewMode() {
   $('#customer-table-wrap').classList.toggle('hidden', cards);
   $('#customer-view-cards').classList.toggle('active', cards);
   $('#customer-view-table').classList.toggle('active', !cards);
+  const tableLabel = $('#customer-view-table span');
+  if (tableLabel) tableLabel.textContent = window.innerWidth <= 1340 ? 'Daftar' : 'Tabel';
 }
 
 function getRowActions() {
@@ -473,16 +475,16 @@ function getRowActions() {
       },
     },
     {
-      label: 'Suspend',
+      label: 'Tangguhkan',
       icon: 'lock',
       className: 'danger',
       iconOnly: true,
       visible: (row) => row.status === 'ACTIVE',
       run: async (row) => {
         const confirmed = await confirmDialog({
-          title: 'Suspend pelanggan',
+          title: 'Tangguhkan pelanggan',
           message: `Nonaktifkan ${escapeHtml(row.code)}?`,
-          confirmLabel: 'Suspend',
+          confirmLabel: 'Tangguhkan',
           danger: true,
         });
         if (!confirmed) return;
@@ -729,6 +731,7 @@ export function initCustomers() {
     localStorage.setItem(VIEW_KEY, viewMode);
     applyViewMode();
   });
+  window.addEventListener('resize', applyViewMode);
   $('#customer-bulk').addEventListener('click', (event) => {
     const button = event.target instanceof Element
       ? event.target.closest('[data-bulk]')

@@ -1,6 +1,6 @@
 import {
-  $, api, escapeHtml, showToast,
-} from './core.js?v=20261129m';
+  $, api, escapeHtml, setWarningBanner, showToast,
+} from './core.js?v=20261129n';
 
 const FIELDS = [
   'ispName', 'ispAddress', 'ispPhone', 'bankName', 'bankAccount', 'bankHolder',
@@ -34,6 +34,14 @@ export async function loadSettings() {
     const input = $(`#settings-form [name="${key}"]`);
     if (input) input.value = settings[key] ?? '';
   });
+
+  const bankReady = ['bankName', 'bankAccount', 'bankHolder']
+    .every((key) => String(settings[key] || '').trim());
+  setWarningBanner(
+    '#settings-warning',
+    'Rekening pembayaran belum lengkap',
+    bankReady ? [] : ['Isi nama bank, nomor rekening, dan atas nama agar pesan WA serta invoice menampilkan tujuan transfer.'],
+  );
 
   $('#settings-status').innerHTML = Object.entries(status)
     .map(([key, value]) => `

@@ -1,18 +1,18 @@
 import {
   $, api, closeModal, loadMeta, logout, showToast, state,
-} from './core.js?v=20261129m';
-import { initCustomers, loadCustomers } from './customers.js?v=20261129m';
-import { loadDashboard } from './dashboard.js?v=20261129m';
-import { initPayments, loadPayments } from './payments.js?v=20261129m';
-import { planForm, loadPlans } from './plans.js?v=20261129m';
-import { routerForm, loadRouters } from './routers.js?v=20261129m';
-import { loadLogs, initAudit } from './audit.js?v=20261129m';
-import { initInvoices, loadInvoices } from './invoices.js?v=20261129m';
-import { initReports, loadReport } from './reports.js?v=20261129m';
-import { initBackups, loadBackups } from './backups.js?v=20261129m';
-import { initSettings, loadSettings } from './settings.js?v=20261129m';
-import { initAdmins, loadAdmins } from './admins.js?v=20261129m';
-import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129m';
+} from './core.js?v=20261129n';
+import { initCustomers, loadCustomers } from './customers.js?v=20261129n';
+import { loadDashboard } from './dashboard.js?v=20261129n';
+import { initPayments, loadPayments } from './payments.js?v=20261129n';
+import { planForm, loadPlans } from './plans.js?v=20261129n';
+import { routerForm, loadRouters } from './routers.js?v=20261129n';
+import { loadLogs, initAudit } from './audit.js?v=20261129n';
+import { initInvoices, loadInvoices } from './invoices.js?v=20261129n';
+import { initReports, loadReport } from './reports.js?v=20261129n';
+import { initBackups, loadBackups } from './backups.js?v=20261129n';
+import { initSettings, loadSettings } from './settings.js?v=20261129n';
+import { initAdmins, loadAdmins } from './admins.js?v=20261129n';
+import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129n';
 
 function showSection(name) {
   document.querySelectorAll('.section').forEach((section) => section.classList.add('hidden'));
@@ -122,7 +122,9 @@ document.addEventListener('click', (event) => {
 });
 
 $('#plan-add').addEventListener('click', () => planForm(null));
+$('#plan-reload')?.addEventListener('click', () => loadPlans());
 $('#router-add').addEventListener('click', () => routerForm(null));
+$('#router-reload')?.addEventListener('click', () => loadRouters());
 $('#traffic-reload').addEventListener('click', () => {
   loadTraffic();
   loadTrafficHistory();

@@ -9,6 +9,7 @@ import {
   deleteRouter,
   getRouter,
   listRouters,
+  sanitizeRouter,
   updateRouter,
 } from '../services/router.service';
 import { diagnoseRouter } from '../services/diagnose.service';
@@ -16,6 +17,7 @@ import {
   importRouterCustomers,
   previewRouterImport,
 } from '../services/router-import.service';
+import { positiveId } from '../lib/params';
 
 const router = Router();
 router.use(requireAuth);
@@ -36,7 +38,7 @@ const schema = z.object({
 router.get(
   '/',
   asyncHandler(async (_req, res) => {
-    res.json({ success: true, data: await listRouters() });
+    res.json({ success: true, data: (await listRouters()).map(sanitizeRouter) });
   }),
 );
 
@@ -44,21 +46,21 @@ router.post(
   '/',
   validateBody(schema),
   asyncHandler(async (req, res) => {
-    res.status(201).json({ success: true, data: await createRouter(req.body) });
+    res.status(201).json({ success: true, data: sanitizeRouter(await createRouter(req.body)) });
   }),
 );
 
 router.get(
   '/:id/diagnose',
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await diagnoseRouter(Number(req.params.id)) });
+    res.json({ success: true, data: await diagnoseRouter(positiveId(req.params.id)) });
   }),
 );
 
 router.get(
   '/:id',
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await getRouter(Number(req.params.id)) });
+    res.json({ success: true, data: sanitizeRouter(await getRouter(positiveId(req.params.id))) });
   }),
 );
 
@@ -66,14 +68,17 @@ router.put(
   '/:id',
   validateBody(schema.partial()),
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await updateRouter(Number(req.params.id), req.body) });
+    res.json({
+      success: true,
+      data: sanitizeRouter(await updateRouter(positiveId(req.params.id), req.body)),
+    });
   }),
 );
 
 router.delete(
   '/:id',
   asyncHandler(async (req, res) => {
-    await deleteRouter(Number(req.params.id));
+    await deleteRouter(positiveId(req.params.id));
     res.json({ success: true, message: 'Router dihapus' });
   }),
 );
@@ -81,14 +86,14 @@ router.delete(
 router.post(
   '/:id/test',
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await checkRouter(Number(req.params.id)) });
+    res.json({ success: true, data: await checkRouter(positiveId(req.params.id)) });
   }),
 );
 
 router.get(
   '/:id/import/preview',
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await previewRouterImport(Number(req.params.id)) });
+    res.json({ success: true, data: await previewRouterImport(positiveId(req.params.id)) });
   }),
 );
 
@@ -101,7 +106,7 @@ router.post(
   ),
   asyncHandler(async (req, res) => {
     const result = await importRouterCustomers(
-      Number(req.params.id),
+      positiveId(req.params.id),
       req.body.queueIds,
       req.admin?.username ?? 'admin',
     );

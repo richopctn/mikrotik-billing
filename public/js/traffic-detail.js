@@ -1,6 +1,6 @@
 import {
   $, escapeHtml, fmtBits, fmtBytes, openContentModal,
-} from './core.js?v=20261129m';
+} from './core.js?v=20261129n';
 
 export function rateInfo(bps, maxBps) {
   const value = Math.max(0, Number(bps) || 0);
@@ -55,7 +55,7 @@ export function customerTrafficMarkup(row) {
     <div class="top-detail-stats">
       <div class="chart-stat down"><span>Download</span><strong>${escapeHtml(fmtBits(row.downloadBps))}</strong></div>
       <div class="chart-stat up"><span>Upload</span><strong>${escapeHtml(fmtBits(row.uploadBps))}</strong></div>
-      <div class="chart-stat time"><span>Total traffic</span><strong>${escapeHtml(fmtBits(totalBps))}</strong></div>
+      <div class="chart-stat time"><span>Total trafik</span><strong>${escapeHtml(fmtBits(totalBps))}</strong></div>
     </div>
     <div class="top-detail-rates">
       ${rateLine('↓ Download', row.downloadBps, row.maxDownloadBps, 'down')}
