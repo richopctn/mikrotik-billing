@@ -16,6 +16,9 @@ interface PreviousSnapshot {
 }
 
 const previousByRouter = new Map<number, PreviousSnapshot>();
+/** Berapa kali berturut-turut sebuah queue terbaca 0 bps. */
+const zeroStreak = new Map<number, number>();
+const IDLE_STREAK = 2;
 let inFlight: Promise<LiveTraffic> | undefined;
 
 export interface TrafficTotals {
@@ -57,6 +60,7 @@ export interface TrafficRouter {
   activeCustomers: number;
   totalQueues: number;
   topCustomers: TrafficCustomer[];
+  idleCustomers: TrafficCustomer[];
 }
 
 export interface LiveTraffic {
@@ -64,6 +68,7 @@ export interface LiveTraffic {
   summary: TrafficTotals & {
     totalCustomers: number;
     activeCustomers: number;
+    idleCustomers: number;
     totalRouters: number;
     onlineRouters: number;
   };
@@ -150,6 +155,7 @@ async function collectLiveTraffic(): Promise<LiveTraffic> {
       ...totals,
       totalCustomers: customers.length,
       activeCustomers: reports.reduce((sum, router) => sum + router.activeCustomers, 0),
+      idleCustomers: reports.reduce((sum, router) => sum + router.idleCustomers.length, 0),
       totalRouters: routers.length,
       onlineRouters: reports.filter((router) => router.online).length,
     },
@@ -206,6 +212,9 @@ async function readRouter(
     });
   } catch (error) {
     previousByRouter.delete(router.id);
+    for (const [key, customer] of customers) {
+      if (key.startsWith(`${router.id}:`)) zeroStreak.delete(customer.id);
+    }
     return {
       id: router.id,
       name: router.name,
@@ -217,6 +226,7 @@ async function readRouter(
       activeCustomers: 0,
       totalQueues: 0,
       topCustomers: [],
+      idleCustomers: [],
     };
   }
 }
@@ -256,8 +266,9 @@ function summarizeQueues(
   rows: RosResponse[],
   routerId: number,
   customers: CustomerLookup,
-): Pick<TrafficRouter, 'activeCustomers' | 'totalQueues' | 'topCustomers'> {
-  const matched: TrafficCustomer[] = [];
+): Pick<TrafficRouter, 'activeCustomers' | 'totalQueues' | 'topCustomers' | 'idleCustomers'> {
+  /** Satu pelanggan bisa punya lebih dari satu queue; gabungkan supaya tidak dobel hitung. */
+  const byCustomer = new Map<number, TrafficCustomer>();
 
   for (const row of rows) {
     if (row.disabled === 'true' || row.invalid === 'true') continue;
@@ -270,8 +281,19 @@ function summarizeQueues(
     const rate = parseQueuePair(String(row.rate ?? '0/0'));
     const bytes = parseQueuePair(String(row.bytes ?? '0/0'));
     const limit = parseQueuePair(String(row['max-limit'] ?? '0/0'));
+    const existing = byCustomer.get(customer.id);
 
-    matched.push({
+    if (existing) {
+      existing.downloadBps += rate.download;
+      existing.uploadBps += rate.upload;
+      existing.downloadBytes += bytes.download;
+      existing.uploadBytes += bytes.upload;
+      existing.maxDownloadBps = Math.max(existing.maxDownloadBps, limit.download);
+      existing.maxUploadBps = Math.max(existing.maxUploadBps, limit.upload);
+      continue;
+    }
+
+    byCustomer.set(customer.id, {
       ...customer,
       ipAddress,
       downloadBps: rate.download,
@@ -283,12 +305,30 @@ function summarizeQueues(
     });
   }
 
+  const matched = [...byCustomer.values()];
   const totalRate = (item: TrafficCustomer) => item.downloadBps + item.uploadBps;
   matched.sort((a, b) => totalRate(b) - totalRate(a));
+
+  const matchedIds = new Set(matched.map((item) => item.id));
+  const routerCustomerIds = new Set(
+    [...customers.entries()]
+      .filter(([key]) => key.startsWith(`${routerId}:`))
+      .map(([, customer]) => customer.id),
+  );
+  for (const id of zeroStreak.keys()) {
+    if (routerCustomerIds.has(id) && !matchedIds.has(id)) zeroStreak.delete(id);
+  }
+  for (const item of matched) {
+    if (totalRate(item) > 0) zeroStreak.delete(item.id);
+    else zeroStreak.set(item.id, (zeroStreak.get(item.id) || 0) + 1);
+  }
 
   return {
     activeCustomers: matched.filter((item) => totalRate(item) > 0).length,
     totalQueues: rows.length,
     topCustomers: matched.slice(0, TOP_CUSTOMERS),
+    idleCustomers: matched
+      .filter((item) => (zeroStreak.get(item.id) || 0) >= IDLE_STREAK)
+      .slice(0, 12),
   };
 }

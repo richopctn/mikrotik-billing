@@ -1,6 +1,6 @@
 import {
-  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, showToast,
-} from './core.js?v=20261129a';
+  $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, showToast,
+} from './core.js?v=20261129b';
 
 let trafficTimer = null;
 let historyTimer = null;
@@ -65,6 +65,39 @@ function renderTrafficHeadline(summary) {
     <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>pelanggan bertraffic</span></span>
     <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer uplink</span></span>
   `;
+}
+
+function renderIdleCustomers(data) {
+  const target = $('#traffic-idle');
+  if (!target) return;
+  const rows = (data.routers || [])
+    .flatMap((router) => (router.idleCustomers || []).map((row) => ({ ...row, routerName: router.name })));
+  const count = Number(data.summary?.idleCustomers) || rows.length;
+  if (!count) {
+    target.innerHTML = '';
+    target.classList.add('hidden');
+    return;
+  }
+
+  target.classList.remove('hidden');
+  const chips = rows.slice(0, 6).map((row) => `
+    <span class="idle-chip">
+      <strong>${escapeHtml(row.name)}</strong>
+      <span>${escapeHtml(row.code || row.ipAddress || '-')}</span>
+      ${row.routerName ? `<span class="idle-chip-router">${escapeHtml(row.routerName)}</span>` : ''}
+    </span>`).join('');
+  const shown = Math.min(rows.length, 6);
+  const more = count > shown
+    ? `<span class="idle-more">+${count - shown} lainnya</span>`
+    : '';
+
+  target.innerHTML = `
+    <span class="idle-icon">${icon('alert')}</span>
+    <div class="idle-body">
+      <strong>${count} pelanggan tanpa trafik</strong>
+      <span>Queue aktif tapi 0 bps pada 2 pembacaan beruntun — kemungkinan pelanggan off atau sedang idle.</span>
+      <div class="idle-chips">${chips}${more}</div>
+    </div>`;
 }
 
 function renderNavStatus(summary, offlineCount) {
@@ -255,6 +288,7 @@ export async function loadTraffic(silent = false) {
     const offline = data.routers.filter((router) => !router.online);
 
     renderTrafficHeadline(summary);
+    renderIdleCustomers(data);
     renderNavStatus(summary, offline.length);
 
     const topCustomers = data.routers

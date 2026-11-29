@@ -1,18 +1,18 @@
 import {
   $, api, closeModal, loadMeta, logout, showToast, state,
-} from './core.js?v=20261129a';
-import { initCustomers, loadCustomers } from './customers.js?v=20261129a';
-import { loadDashboard } from './dashboard.js?v=20261129a';
-import { initPayments, loadPayments } from './payments.js?v=20261129a';
-import { planForm, loadPlans } from './plans.js?v=20261129a';
-import { routerForm, loadRouters } from './routers.js?v=20261129a';
-import { loadLogs, initAudit } from './audit.js?v=20261129a';
-import { initInvoices, loadInvoices } from './invoices.js?v=20261129a';
-import { initReports, loadReport } from './reports.js?v=20261129a';
-import { initBackups, loadBackups } from './backups.js?v=20261129a';
-import { initSettings, loadSettings } from './settings.js?v=20261129a';
-import { initAdmins, loadAdmins } from './admins.js?v=20261129a';
-import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129a';
+} from './core.js?v=20261129b';
+import { initCustomers, loadCustomers } from './customers.js?v=20261129b';
+import { loadDashboard } from './dashboard.js?v=20261129b';
+import { initPayments, loadPayments } from './payments.js?v=20261129b';
+import { planForm, loadPlans } from './plans.js?v=20261129b';
+import { routerForm, loadRouters } from './routers.js?v=20261129b';
+import { loadLogs, initAudit } from './audit.js?v=20261129b';
+import { initInvoices, loadInvoices } from './invoices.js?v=20261129b';
+import { initReports, loadReport } from './reports.js?v=20261129b';
+import { initBackups, loadBackups } from './backups.js?v=20261129b';
+import { initSettings, loadSettings } from './settings.js?v=20261129b';
+import { initAdmins, loadAdmins } from './admins.js?v=20261129b';
+import { loadTraffic, loadTrafficHistory, startTrafficPolling, stopTrafficPolling } from './traffic.js?v=20261129b';
 
 function showSection(name) {
   document.querySelectorAll('.section').forEach((section) => section.classList.add('hidden'));
