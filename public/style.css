@@ -398,6 +398,12 @@ main { min-width: 0; }
 .headline-item.up .icon { color: var(--ok); }
 .headline-item.users .icon { color: var(--icon-purple); }
 .headline-item.bytes .icon { color: var(--icon-amber); }
+.headline-item.idle .icon { color: var(--warn); }
+
+.traffic-teaser { margin: 18px 0 16px; }
+.traffic-teaser-head { margin-bottom: 12px; }
+.traffic-teaser-head h3 { display: inline-flex; align-items: center; gap: 7px; }
+.traffic-teaser .traffic-headline { margin-bottom: 0; }
 
 .traffic-idle {
   display: flex;

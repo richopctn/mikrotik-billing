@@ -1,7 +1,7 @@
 import {
   $, api, confirmDialog, escapeHtml, fmtDate, icon, openForm, statusIcons,
   openContentModal, renderTable, setWarningBanner, showToast, state,
-} from './core.js?v=20261129d';
+} from './core.js?v=20261129e';
 
 const STORAGE_KEY = 'billing_customer_filters';
 const VIEW_KEY = 'billing_customer_view';

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaliwarunet · Billing Pelanggan</title>
     <link rel="icon" href="/kaliwarunet-logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css?v=20261129d" />
+    <link rel="stylesheet" href="/style.css?v=20261129e" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none"
@@ -123,6 +123,7 @@
 
           <div class="nav-label">Operasional</div>
           <button data-section="dashboard" data-tone="blue" class="active"><svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span></button>
+          <button data-section="traffic" data-tone="cyan"><svg class="icon"><use href="#i-activity"/></svg><span>Monitoring traffic</span><span class="nav-badge hidden" id="nav-count-idle">-</span></button>
           <button data-section="customers" data-tone="purple"><svg class="icon"><use href="#i-users"/></svg><span>Pelanggan</span><span class="nav-badge" id="nav-count-customers">-</span></button>
           <button data-section="payments" data-tone="green"><svg class="icon"><use href="#i-card"/></svg><span>Pembayaran</span></button>
           <button data-section="plans" data-tone="amber"><svg class="icon"><use href="#i-box"/></svg><span>Paket</span></button>
@@ -151,11 +152,61 @@
             <div id="dashboard-warning" class="hidden"></div>
             <div id="stats" class="grid stats-grid"></div>
 
+            <section class="panel traffic-teaser">
+              <div class="traffic-teaser-head row-between">
+                <div>
+                  <h3><svg class="icon"><use href="#i-activity"/></svg> Traffic berjalan</h3>
+                  <p class="muted">Ringkasan singkat. Grafik dan detail pelanggan ada di menu Monitoring traffic.</p>
+                </div>
+                <button class="ghost small" data-open-section="traffic"><svg class="icon"><use href="#i-activity"/></svg><span>Buka monitoring</span></button>
+              </div>
+              <div id="traffic-teaser-stats" class="traffic-headline"></div>
+            </section>
+
+            <div class="dashboard-grid dashboard-bottom">
+              <section class="panel">
+                <h3><svg class="icon"><use href="#i-calendar"/></svg> Jatuh tempo 7 hari ke depan</h3>
+                <div class="table-wrap card-list">
+                  <table id="expiring-table">
+                    <thead><tr><th>Kode</th><th>Nama</th><th>Paket</th><th>Aktif s/d</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </section>
+              <section class="panel">
+                <h3><svg class="icon"><use href="#i-card"/></svg> Pembayaran terbaru</h3>
+                <div class="table-wrap card-list">
+                  <table id="recent-payment-table">
+                    <thead><tr><th>ID</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Waktu bayar</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </section>
+              <section class="panel router-panel">
+                <div class="traffic-hero-head">
+                  <h3><svg class="icon"><use href="#i-router"/></svg> Router &amp; interface</h3>
+                  <button id="iface-more-toggle" class="ghost small" aria-expanded="false"><svg class="icon"><use href="#i-router"/></svg><span>Lihat interface</span></button>
+                </div>
+                <div id="router-summary" class="router-summary"></div>
+                <div id="interface-table" class="iface-list iface-compact"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="section-traffic" class="section hidden">
+            <div class="page-title row-between">
+              <div>
+                <h2><svg class="icon"><use href="#i-activity"/></svg> Monitoring traffic</h2>
+                <p class="muted">Traffic langsung, riwayat 60 menit, dan kondisi pelanggan per router.</p>
+              </div>
+              <span class="dashboard-date muted">Diperbarui tiap 5 detik</span>
+            </div>
+
             <section class="panel traffic-panel">
               <div class="panel-head row-between">
                 <div>
                   <h2><svg class="icon"><use href="#i-activity"/></svg> Traffic berjalan</h2>
-                  <p class="muted">Ringkasan traffic langsung, diperbarui tiap 5 detik.</p>
+                  <p class="muted">Ringkasan traffic langsung dari seluruh router.</p>
                 </div>
                 <div class="traffic-status">
                   <span id="traffic-live" class="live-badge"><span class="live-dot"></span><span id="traffic-live-text">Live</span></span>
@@ -188,35 +239,6 @@
               </div>
               <p id="traffic-error" class="error"></p>
             </section>
-
-            <div class="dashboard-grid dashboard-bottom">
-              <section class="panel">
-                <h3><svg class="icon"><use href="#i-calendar"/></svg> Jatuh tempo 7 hari ke depan</h3>
-                <div class="table-wrap card-list">
-                  <table id="expiring-table">
-                    <thead><tr><th>Kode</th><th>Nama</th><th>Paket</th><th>Aktif s/d</th></tr></thead>
-                    <tbody></tbody>
-                  </table>
-                </div>
-              </section>
-              <section class="panel">
-                <h3><svg class="icon"><use href="#i-card"/></svg> Pembayaran terbaru</h3>
-                <div class="table-wrap card-list">
-                  <table id="recent-payment-table">
-                    <thead><tr><th>ID</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Waktu bayar</th></tr></thead>
-                    <tbody></tbody>
-                  </table>
-                </div>
-              </section>
-              <section class="panel router-panel">
-                <div class="traffic-hero-head">
-                  <h3><svg class="icon"><use href="#i-router"/></svg> Router &amp; interface</h3>
-                  <button id="iface-more-toggle" class="ghost small" aria-expanded="false"><svg class="icon"><use href="#i-router"/></svg><span>Lihat interface</span></button>
-                </div>
-                <div id="router-summary" class="router-summary"></div>
-                <div id="interface-table" class="iface-list iface-compact"></div>
-              </section>
-            </div>
           </section>
 
           <section id="section-customers" class="section hidden">
@@ -548,6 +570,6 @@
     </div>
 
     <div id="toast" class="toast"></div>
-    <script type="module" src="/js/app.js?v=20261129d"></script>
+    <script type="module" src="/js/app.js?v=20261129e"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 import {
   $, api, escapeHtml, fmtBits, fmtBytes, fmtDate, icon, showToast,
-} from './core.js?v=20261129d';
+} from './core.js?v=20261129e';
 
 let trafficTimer = null;
 let historyTimer = null;
@@ -80,13 +80,22 @@ function rateCells(row) {
   </div>`;
 }
 
-function renderTrafficHeadline(summary) {
-  $('#traffic-headline').innerHTML = `
+function headlineMarkup(summary) {
+  return `
     <span class="headline-item down"><svg class="icon"><use href="#i-download"/></svg><strong>${escapeHtml(fmtBits(summary.rxBps))}</strong><span>Uplink ↓</span></span>
     <span class="headline-item up"><svg class="icon"><use href="#i-upload"/></svg><strong>${escapeHtml(fmtBits(summary.txBps))}</strong><span>Uplink ↑</span></span>
     <span class="headline-item users"><svg class="icon"><use href="#i-users"/></svg><strong>${Number(summary.activeCustomers) || 0}</strong><span>pelanggan bertraffic</span></span>
+    <span class="headline-item idle"><svg class="icon"><use href="#i-alert"/></svg><strong>${Number(summary.idleCustomers) || 0}</strong><span>tanpa trafik</span></span>
     <span class="headline-item bytes"><svg class="icon"><use href="#i-activity"/></svg><strong>${escapeHtml(fmtBytes(summary.rxBytes + summary.txBytes))}</strong><span>total transfer uplink</span></span>
   `;
+}
+
+function renderTrafficHeadline(summary) {
+  const markup = headlineMarkup(summary);
+  for (const selector of ['#traffic-headline', '#traffic-teaser-stats']) {
+    const target = $(selector);
+    if (target) target.innerHTML = markup;
+  }
 }
 
 function applyIdleVisibility() {
@@ -116,6 +125,12 @@ function renderIdleCustomers(data) {
     .flatMap((router) => (router.idleCustomers || []).map((row) => ({ ...row, routerName: router.name })));
   lastIdleCount = Number(data.summary?.idleCustomers) || rows.length;
   applyIdleVisibility();
+
+  const navIdle = $('#nav-count-idle');
+  if (navIdle) {
+    navIdle.textContent = String(lastIdleCount);
+    navIdle.classList.toggle('hidden', !lastIdleCount);
+  }
 
   if (!lastIdleCount) {
     target.innerHTML = '';
@@ -480,13 +495,17 @@ export function startTrafficPolling() {
   stopTrafficPolling();
   loadTraffic(true);
   loadTrafficHistory(true);
+  const trafficVisible = () => ['section-dashboard', 'section-traffic']
+    .some((id) => {
+      const section = document.getElementById(id);
+      return section && !section.classList.contains('hidden');
+    });
+
   trafficTimer = setInterval(() => {
-    const section = document.getElementById('section-dashboard');
-    if (section && !section.classList.contains('hidden')) loadTraffic(true);
+    if (trafficVisible()) loadTraffic(true);
   }, 5000);
   historyTimer = setInterval(() => {
-    const section = document.getElementById('section-dashboard');
-    if (section && !section.classList.contains('hidden')) loadTrafficHistory(true);
+    if (trafficVisible()) loadTrafficHistory(true);
   }, 60000);
 }
 
