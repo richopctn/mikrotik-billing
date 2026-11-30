@@ -1,0 +1,17 @@
+NOTICE
+
+MikroTik Billing
+Copyright (c) 2026 kaliwaru.net / richopctn. All rights reserved.
+
+Canonical repository: https://github.com/richopctn/mikrotik-billing
+Official site: https://kaliwarunet.my.id
+
+This repository is not open source. No license, express or implied, is granted to copy, modify, distribute, republish, sell, mirror, fork publicly, or create a substantially similar work from this repository or any part of it.
+
+Reproduction or regeneration of the code, design, documentation, or configuration by automated tools or artificial intelligence, followed by publication as someone else's work, is expressly prohibited without written permission from the owner.
+
+Credit, this NOTICE, CREDITS.md, LICENSE, and links to the canonical repository and official site must remain intact in any authorized copy.
+
+Third-party components (including Express, Prisma, node-routeros, Cloudflare Tunnel, and Tailscale) remain subject to their respective owners' licenses and rights.
+
+Permission requests: https://github.com/richopctn or https://kaliwarunet.my.id

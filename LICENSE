@@ -1,0 +1,37 @@
+Copyright (c) 2026 kaliwaru.net / richopctn. All rights reserved.
+
+PERNYATAAN HAK CIPTA DAN BATASAN PENGGUNAAN
+============================================
+
+Repositori ini ("Proyek"), termasuk tetapi tidak terbatas pada seluruh kode sumber,
+file TypeScript/JavaScript, HTML, CSS, skema dan migrasi database, skrip deploy,
+dokumentasi, dan aset di dalamnya, adalah karya kaliwaru.net / @richopctn ("Pemilik").
+
+Repositori kanonik: https://github.com/richopctn/mikrotik-billing
+Situs resmi: https://kaliwarunet.my.id
+
+DENGAN INI DITEGAHKAN BAHWA:
+
+1. Pemilik menyimpan seluruh hak cipta dan hak terkait atas Proyek ini.
+2. Tidak diberikan lisensi, baik tersurat maupun tersirat, untuk menyalin,
+   memodifikasi, mendistribusikan, mempublikasikan ulang, menjual, atau
+   menggunakan Proyek ini atau bagian darinya untuk tujuan apa pun.
+3. Dilarang membuat mirror, fork publik, klon, atau karya turunan yang
+   substantially mirip dengan Proyek ini, termasuk dengan mengganti nama,
+   mengubah sebagian kecil kode, atau menerjemahkan ulang.
+4. Dilarang mereproduksi atau menghasilkan ulang Proyek ini memakai alat
+   otomatis, scraper, atau kecerdasan buatan (AI), lalu mempublikasikannya
+   sebagai karya sendiri tanpa izin tertulis dari Pemilik.
+5. Setiap salinan yang diizinkan harus tetap mencantumkan kredit dan pautan ke
+   repositori kanonik serta situs resmi di atas.
+
+Penggunaan komponen pihak ketiga (Express, Prisma, node-routeros, Cloudflare
+Tunnel, Tailscale, dan lainnya) tunduk pada ketentuan lisensi/hak masing-masing
+pemilik. MikroTik dan RouterOS adalah merek milik MikroTik; Proyek ini bukan
+produk resmi MikroTik.
+
+Untuk meminta izin, hubungi Pemilik melalui https://github.com/richopctn
+atau https://kaliwarunet.my.id.
+
+Pelanggaran dapat ditindaklanjuti melalui mekanisme pengaduan hak cipta
+yang tersedia pada platform tempat karya tersebut dipublikasikan.
