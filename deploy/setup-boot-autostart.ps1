@@ -10,15 +10,16 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     throw 'Jalankan PowerShell sebagai Administrator.'
 }
 
-$script = '%USERPROFILE%\start-billing.ps1'
-$token = '%USERPROFILE%\.cloudflared\tunnel-token.txt'
+$userProfile = $env:USERPROFILE
+$script = Join-Path $userProfile 'start-billing.ps1'
+$token = Join-Path $userProfile '.cloudflared\tunnel-token.txt'
 
 if (-not (Test-Path $script)) { throw "Script tidak ditemukan: $script" }
 if (-not (Test-Path $token)) { throw "Token tunnel tidak ditemukan: $token" }
 
 $action = New-ScheduledTaskAction `
     -Execute 'powershell.exe' `
-    -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%USERPROFILE%\start-billing.ps1"'
+    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
 $trigger = New-ScheduledTaskTrigger -AtStartup
 
 Register-ScheduledTask `

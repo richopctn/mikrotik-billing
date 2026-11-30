@@ -14,7 +14,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 $project = Split-Path -Parent $PSScriptRoot
 $node = 'C:\Program Files\nodejs\node.exe'
-$log = '%USERPROFILE%\billing-startup.log'
+$log = Join-Path $env:USERPROFILE 'billing-startup.log'
 
 Set-Location $project
 

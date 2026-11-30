@@ -134,9 +134,8 @@ resolver lama yang masih mengembalikan IP GitHub Pages.
 
 ## Sebelum dibuka ke publik
 
-1. **Ganti password admin bawaan segera setelah login.**
-   Setelah login, gunakan menu **Manajemen admin → Ubah password saya**. Bisa juga
-   lewat CLI:
+1. **Ganti password admin bawaan segera setelah login.** Gunakan menu
+   **Manajemen admin → Ubah password saya**. Bisa juga lewat CLI:
 
    ```bash
    npm run admin:password -- NAMA_ADMIN password-baru-anda
